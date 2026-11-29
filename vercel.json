@@ -19,10 +19,6 @@
     {
       "source": "/episode/:id/:episode",
       "destination": "/api/share-page?kind=episode&id=:id&episode=:episode"
-    },
-    {
-      "source": "/watch",
-      "destination": "/watch/index.html"
     }
   ],
   "headers": [
@@ -40,15 +36,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/watch/sw.js",
-      "headers": [
-        {
-          "key": "Service-Worker-Allowed",
-          "value": "/watch"
         }
       ]
     }
