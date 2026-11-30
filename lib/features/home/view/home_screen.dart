@@ -176,6 +176,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 : (watchedCount > 0 ? watchedCount + 1 : 1);
 
         final local = progressRepo.getProgress(mediaId);
+        final checkpoint = CloudWatchProgressSync.parseNotes(entry.notes);
+        // A full-duration checkpoint explicitly confirms completion on another
+        // device. Do not mistake it for the legacy eager episode-count update.
+        final confirmedCompleted =
+            checkpoint != null &&
+            checkpoint.duration > 0 &&
+            checkpoint.seconds >= checkpoint.duration &&
+            checkpoint.episode <= watchedCount;
+        bool confirmedByCloud(int episode) =>
+            confirmedCompleted && checkpoint.episode >= episode;
 
         // A remote tracker only stores a whole episode number; it cannot
         // represent an in-progress local playback position. Keep the newest
@@ -199,7 +209,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             final isEligible =
                 episode.episodeNumber >= nextEpisode ||
                 (episode.episodeNumber == watchedCount && isFresh);
-            if (!isUnfinished || !isEligible) continue;
+            if (!isUnfinished ||
+                !isEligible ||
+                confirmedByCloud(episode.episodeNumber)) {
+              continue;
+            }
             final currentTime =
                 unfinishedLocalEpisode?.watchedAt ?? DateTime(0);
             final candidateTime = episode.watchedAt ?? DateTime(0);
@@ -225,7 +239,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               localEpisode != null &&
               localPosition > 0 &&
               !isEpisodeProgressEffectivelyComplete(localEpisode);
-          if (hasUnfinishedLocalEpisode) {
+          if (hasUnfinishedLocalEpisode &&
+              !confirmedByCloud(local.currentEpisode)) {
             continue;
           }
         }
@@ -262,10 +277,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ? media.highResCoverImage
                 : media.highResCoverImage;
 
-        final targetEpNum = unfinishedLocalEpisode?.episodeNumber ?? nextEpisode;
+        final targetEpNum =
+            unfinishedLocalEpisode?.episodeNumber ?? nextEpisode;
         if (local != null &&
             local.currentEpisode == targetEpNum &&
             local.episodesProgress.length >= watchedCount &&
+            !confirmedCompleted &&
             watchedCount > 0) {
           continue;
         }
@@ -706,33 +723,55 @@ class _ContinueWatchingSection extends ConsumerWidget {
             // ahead while a local position sync is still settling. Never let
             // that transient value replace a fresh, genuinely unfinished local
             // episode; otherwise Continue Watching jumps ahead or disappears.
-            final freshLocalPartial =
-                local.episodesProgress.values.any((ep) {
-                  final watchedAt = ep.watchedAt;
-                  final position = ep.progressInSeconds ?? 0;
-                  return position > 0 &&
-                      !isEpisodeProgressEffectivelyComplete(ep) &&
-                      watchedAt != null &&
-                      DateTime.now().difference(watchedAt).abs() <
-                          const Duration(hours: 24);
-                });
+            final freshLocalPartial = local.episodesProgress.values.any((ep) {
+              final watchedAt = ep.watchedAt;
+              final position = ep.progressInSeconds ?? 0;
+              return position > 0 &&
+                  !isEpisodeProgressEffectivelyComplete(ep) &&
+                  watchedAt != null &&
+                  DateTime.now().difference(watchedAt).abs() <
+                      const Duration(hours: 24);
+            });
+            final checkpoint = CloudWatchProgressSync.parseNotes(
+              cloudItem.notes,
+            );
+            final confirmedCompleted =
+                checkpoint != null &&
+                checkpoint.duration > 0 &&
+                checkpoint.seconds >= checkpoint.duration &&
+                checkpoint.episode <= cloudItem.progress &&
+                checkpoint.episode >= local.currentEpisode;
             final cloudOnlyOneAhead =
                 cloudEntry.currentEpisode <= local.currentEpisode + 1;
-            final targetEp = (local.currentEpisode < cloudEntry.currentEpisode &&
-                    !(freshLocalPartial && cloudOnlyOneAhead))
-                ? cloudEntry.currentEpisode
-                : local.currentEpisode;
+            final targetEp =
+                (local.currentEpisode < cloudEntry.currentEpisode &&
+                        !(freshLocalPartial &&
+                            cloudOnlyOneAhead &&
+                            !confirmedCompleted))
+                    ? cloudEntry.currentEpisode
+                    : local.currentEpisode;
 
-            final mergedEpisodes = Map<int, EpisodeProgress>.from(local.episodesProgress);
+            final mergedEpisodes = Map<int, EpisodeProgress>.from(
+              local.episodesProgress,
+            );
             for (final entry in cloudEntry.episodesProgress.entries) {
-              mergedEpisodes.putIfAbsent(entry.key, () => entry.value);
+              if (confirmedCompleted &&
+                  entry.key <= cloudItem.progress &&
+                  entry.value.isCompleted) {
+                mergedEpisodes[entry.key] = entry.value;
+              } else {
+                mergedEpisodes.putIfAbsent(entry.key, () => entry.value);
+              }
             }
 
             final localUpdated = local.lastUpdated;
             final cloudUpdated = cloudEntry.lastUpdated;
-            final effectiveUpdated = (localUpdated != null && cloudUpdated != null)
-                ? (localUpdated.isAfter(cloudUpdated) ? localUpdated : cloudUpdated)
-                : (localUpdated ?? cloudUpdated);
+            final effectiveUpdated =
+                (localUpdated != null && cloudUpdated != null)
+                    ? (localUpdated.isAfter(cloudUpdated)
+                        ? localUpdated
+                        : cloudUpdated)
+                    : (localUpdated ?? cloudUpdated);
 
             merged[media.id] = local.copyWith(
               currentEpisode: targetEp,

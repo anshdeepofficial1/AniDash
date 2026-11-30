@@ -372,6 +372,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               (device) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _PairedDeviceCard(
+                  key: ValueKey(device.id),
                   device: device,
                   onRemove: () => _removeDeviceRecord(device),
                 ),
@@ -443,11 +444,22 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   }
 }
 
-class _PairedDeviceCard extends StatelessWidget {
-  const _PairedDeviceCard({required this.device, required this.onRemove});
+class _PairedDeviceCard extends StatefulWidget {
+  const _PairedDeviceCard({
+    super.key,
+    required this.device,
+    required this.onRemove,
+  });
 
   final PairedDeviceRecord device;
   final VoidCallback onRemove;
+
+  @override
+  State<_PairedDeviceCard> createState() => _PairedDeviceCardState();
+}
+
+class _PairedDeviceCardState extends State<_PairedDeviceCard> {
+  bool _expanded = false;
 
   String _activeAge(DateTime connectedAt) {
     final elapsed = DateTime.now().difference(connectedAt);
@@ -463,88 +475,200 @@ class _PairedDeviceCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final formatter = DateFormat('dd MMM yyyy, h:mm a');
     final withinExpectedSession = DateTime.now().isBefore(
-      device.expectedSessionExpiry,
+      widget.device.expectedSessionExpiry,
     );
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainer,
+    final device = widget.device;
+    final statusText =
+        withinExpectedSession
+            ? _activeAge(device.connectedAt)
+            : 'Re-pairing may be required';
+
+    return Material(
+      color: colors.surfaceContainer,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.outlineVariant),
+        side: BorderSide(color: colors.outlineVariant),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _expanded = !_expanded),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                child: Icon(Icons.computer_rounded, color: colors.primary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      device.name,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: colors.primaryContainer,
+                    child: Icon(
+                      Icons.computer_rounded,
+                      color: colors.primary,
+                      size: 21,
                     ),
-                    Text(
-                      '${device.browser} · ${device.operatingSystem}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Device options',
-                onSelected: (_) => onRemove(),
-                itemBuilder:
-                    (_) => const [
-                      PopupMenuItem(
-                        value: 'remove',
-                        child: Row(
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          device.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${device.browser} · ${device.operatingSystem}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
                           children: [
-                            Icon(Icons.delete_outline_rounded),
-                            SizedBox(width: 10),
-                            Text('Remove / revoke'),
+                            Icon(
+                              withinExpectedSession
+                                  ? Icons.check_circle_rounded
+                                  : Icons.schedule_rounded,
+                              size: 14,
+                              color:
+                                  withinExpectedSession
+                                      ? colors.primary
+                                      : colors.error,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                statusText,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: _expanded ? 'Collapse details' : 'Expand details',
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                    icon: AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.expand_more_rounded),
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Device options',
+                    onSelected: (_) => widget.onRemove(),
+                    itemBuilder:
+                        (_) => const [
+                          PopupMenuItem(
+                            value: 'remove',
+                            child: Row(
+                              children: [
+                                Icon(Icons.delete_outline_rounded),
+                                SizedBox(width: 10),
+                                Text('Remove / revoke'),
+                              ],
+                            ),
+                          ),
+                        ],
+                  ),
+                ],
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child:
+                    _expanded
+                        ? Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 14, 8, 2),
+                          child: Column(
+                            children: [
+                              Divider(color: colors.outlineVariant, height: 1),
+                              const SizedBox(height: 13),
+                              if (device.location != null)
+                                _DeviceDetailRow(
+                                  icon: Icons.location_on_outlined,
+                                  label: 'Location',
+                                  value: device.location!,
+                                ),
+                              _DeviceDetailRow(
+                                icon: Icons.qr_code_scanner_rounded,
+                                label: 'Scanned',
+                                value: formatter.format(device.scannedAt),
+                              ),
+                              _DeviceDetailRow(
+                                icon: Icons.link_rounded,
+                                label: 'Connected',
+                                value: formatter.format(device.connectedAt),
+                              ),
+                              _DeviceDetailRow(
+                                icon: Icons.verified_user_outlined,
+                                label: 'Last verified',
+                                value: formatter.format(device.lastConfirmedAt),
+                                isLast: true,
+                              ),
+                            ],
+                          ),
+                        )
+                        : const SizedBox.shrink(),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(
-                avatar: Icon(
-                  withinExpectedSession
-                      ? Icons.check_circle_rounded
-                      : Icons.schedule_rounded,
-                  size: 17,
-                ),
-                label: Text(
-                  withinExpectedSession
-                      ? _activeAge(device.connectedAt)
-                      : 'Re-pairing may be required',
-                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DeviceDetailRow extends StatelessWidget {
+  const _DeviceDetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 11),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: colors.primary),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 98,
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
               ),
-              if (device.location != null) Chip(label: Text(device.location!)),
-            ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Text('Scanned: ${formatter.format(device.scannedAt)}'),
-          Text('Connected: ${formatter.format(device.connectedAt)}'),
-          Text(
-            'Last verified by this phone: ${formatter.format(device.lastConfirmedAt)}',
-          ),
+          Expanded(child: Text(value, style: theme.textTheme.bodySmall)),
         ],
       ),
     );

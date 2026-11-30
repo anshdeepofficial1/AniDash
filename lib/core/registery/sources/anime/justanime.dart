@@ -31,6 +31,35 @@ class JustAnimeProvider extends AnimeProvider {
   @override
   Map<String, String> get headers => _sourceHeaders;
 
+  /// A DUB response is trustworthy only when it contains a playable stream
+  /// that is not simply the provider's SUB stream copied into the DUB field.
+  /// Some upstream responses expose both keys with the same Japanese-audio
+  /// playlist, which must not be presented to users as English DUB.
+  static bool hasCredibleDubPayload(Map<String, dynamic> payload) {
+    Set<String> sourceUrls(dynamic section) {
+      if (section is! Map) return const <String>{};
+      final sources = section['sources'];
+      if (sources is! List) return const <String>{};
+      return sources
+          .whereType<Map>()
+          .map((source) {
+            final raw = source['url']?.toString().trim() ?? '';
+            final uri = Uri.tryParse(raw);
+            return uri == null
+                ? raw
+                : uri.replace(query: '', fragment: '').toString();
+          })
+          .where((url) => url.isNotEmpty)
+          .toSet();
+    }
+
+    final dubUrls = sourceUrls(payload['dub']);
+    if (dubUrls.isEmpty) return false;
+    final subUrls = sourceUrls(payload['sub'] ?? payload['hsub']);
+    if (subUrls.isEmpty) return true;
+    return dubUrls.any((url) => !subUrls.contains(url));
+  }
+
   Future<Map<String, dynamic>?> _fetchJson(
     String path, {
     Duration timeout = const Duration(seconds: 15),
@@ -447,6 +476,7 @@ class JustAnimeProvider extends AnimeProvider {
 
       if (payload.containsKey('sub') || payload.containsKey('dub')) {
         if (requestedAudio == 'dub') {
+          if (!hasCredibleDubPayload(payload)) return null;
           raw = payload['dub'] as Map<String, dynamic>?;
           if (raw != null && (raw['sources'] as List?)?.isNotEmpty == true) {
             actualAudio = 'dub';
@@ -465,7 +495,7 @@ class JustAnimeProvider extends AnimeProvider {
         }
       } else {
         final endpointAudio = endpoint.contains('/dub') ? 'dub' : 'sub';
-        if (endpoint.contains('/anineko/') && requestedAudio != endpointAudio) {
+        if (requestedAudio != endpointAudio) {
           return null;
         }
         raw = payload;
