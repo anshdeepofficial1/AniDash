@@ -12,6 +12,7 @@ import 'package:ani_dash/core/utils/env_loader.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
 import 'package:ani_dash/features/settings/view/settings_search_delegate.dart';
 import 'package:ani_dash/features/settings/view/widgets/feedback_issue_sheet.dart';
+import 'package:ani_dash/core/constants/anidash_social.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -50,6 +51,20 @@ class SettingsScreen extends ConsumerWidget {
               titleColor: colorScheme.primary,
               onTap: () {},
               children: [
+                NormalSettingsItem(
+                  icon: Icon(
+                    Icons.camera_alt_rounded,
+                    color: colorScheme.primary,
+                  ),
+                  accent: colorScheme.primary,
+                  title: 'AniDash on Instagram',
+                  description: 'Instant anime news and app feature updates',
+                  onTap:
+                      () => launchUrl(
+                        Uri.parse(AniDashSocial.instagramUrl),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                ),
                 NormalSettingsItem(
                   icon: Icon(Iconsax.user, color: colorScheme.primary),
                   accent: colorScheme.primary,

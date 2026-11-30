@@ -50,18 +50,22 @@ class NewsCard extends ConsumerWidget {
                     imageUrl: news.imageUrl!,
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.high,
-                    placeholder: (context, url) => Container(
-                      color: Colors.grey[900],
-                      child: const Center(child: CircularProgressIndicator()),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: Colors.grey[900],
-                      child: const Icon(
-                        Icons.broken_image,
-                        color: Colors.white24,
-                        size: 40,
-                      ),
-                    ),
+                    placeholder:
+                        (context, url) => Container(
+                          color: Colors.grey[900],
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        ),
+                    errorWidget:
+                        (context, url, error) => Container(
+                          color: Colors.grey[900],
+                          child: const Icon(
+                            Icons.broken_image,
+                            color: Colors.white24,
+                            size: 40,
+                          ),
+                        ),
                   )
                 else
                   Container(color: Colors.grey[900]),
@@ -94,7 +98,7 @@ class NewsCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Badge / Date (Top of text)
-                      if (news.date != null)
+                      if (news.displayDate != null || news.sourceName != null)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -106,12 +110,18 @@ class NewsCard extends ConsumerWidget {
                             border: Border.all(color: Colors.white12),
                           ),
                           child: Text(
-                            news.date!,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: Colors.white70,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            [
+                              if (news.sourceName != null) news.sourceName!,
+                              if (news.displayDate != null) news.displayDate!,
+                            ].join(' | '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
 

@@ -247,7 +247,7 @@ types:
         index: 2
   UniversalNews:
     typeId: 16
-    nextIndex: 7
+    nextIndex: 12
     fields:
       title:
         index: 0
@@ -263,6 +263,16 @@ types:
         index: 5
       isRead:
         index: 6
+      sourceId:
+        index: 7
+      sourceName:
+        index: 8
+      sourceKind:
+        index: 9
+      language:
+        index: 10
+      category:
+        index: 11
   AnimeCardMode:
     typeId: 17
     nextIndex: 9

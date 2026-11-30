@@ -137,6 +137,13 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
       Iconsax.refresh,
     ),
     _SettingsSearchEntry(
+      'AniDash on Instagram',
+      'Support',
+      'Instagram social follow anime news instant updates app features',
+      '/settings/about',
+      Icons.camera_alt_rounded,
+    ),
+    _SettingsSearchEntry(
       'About AniDash',
       'Support',
       'developer Anshdeep Singh GitHub version licenses',

@@ -67,14 +67,15 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                       imageUrl: widget.news.imageUrl!,
                       fit: BoxFit.cover,
                       filterQuality: FilterQuality.high,
-                      errorWidget: (context, url, error) => Container(
-                        color: scheme.surfaceContainerHighest,
-                        child: Icon(
-                          Iconsax.image,
-                          size: 50,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
+                      errorWidget:
+                          (context, url, error) => Container(
+                            color: scheme.surfaceContainerHighest,
+                            child: Icon(
+                              Iconsax.image,
+                              size: 50,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                     )
                   else
                     Container(color: scheme.surfaceContainerHighest),
@@ -126,7 +127,19 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          widget.news.date ?? 'Unknown Date',
+                          [
+                                if (widget.news.sourceName != null)
+                                  widget.news.sourceName!,
+                                if (widget.news.displayDate != null)
+                                  widget.news.displayDate!,
+                              ].isEmpty
+                              ? 'Unknown source'
+                              : [
+                                if (widget.news.sourceName != null)
+                                  widget.news.sourceName!,
+                                if (widget.news.displayDate != null)
+                                  widget.news.displayDate!,
+                              ].join(' | '),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: scheme.primary,
                             fontWeight: FontWeight.bold,
@@ -210,7 +223,9 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                         child: FilledButton.tonalIcon(
                           onPressed: () => _launchUrl(widget.news.url!),
                           icon: const Icon(Iconsax.global),
-                          label: const Text('Read Full Article on ANN'),
+                          label: Text(
+                            'Read Full Article on ${widget.news.sourceName ?? "Source"}',
+                          ),
                           style: FilledButton.styleFrom(
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),

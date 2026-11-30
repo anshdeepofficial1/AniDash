@@ -6,6 +6,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
 import 'package:ani_dash/features/news/view/widgets/news_card.dart';
 import 'package:ani_dash/features/news/view/widgets/news_compact_card.dart';
+import 'package:ani_dash/features/news/view/widgets/instagram_news_card.dart';
+import 'package:ani_dash/core/constants/anidash_social.dart';
 
 class NewsScreen extends ConsumerStatefulWidget {
   const NewsScreen({super.key});
@@ -16,6 +18,7 @@ class NewsScreen extends ConsumerStatefulWidget {
 
 class _NewsScreenState extends ConsumerState<NewsScreen> {
   String _viewMode = 'grid'; // grid, list, compact
+  String? _selectedSourceId;
 
   @override
   void initState() {
@@ -87,8 +90,21 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
               return const Center(child: Text('No news available.'));
             }
 
+            final sourceNames = <String, String>{
+              for (final item in newsList)
+                if (item.sourceId != null && item.sourceName != null)
+                  item.sourceId!: item.sourceName!,
+            };
+            final filteredNews =
+                _selectedSourceId == null
+                    ? newsList
+                    : newsList
+                        .where((item) => item.sourceId == _selectedSourceId)
+                        .toList(growable: false);
+
+            Widget newsView;
             if (_viewMode == 'grid') {
-              return GridView.builder(
+              newsView = GridView.builder(
                 padding: const EdgeInsets.all(10),
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 300,
@@ -96,34 +112,78 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
                   crossAxisSpacing: 10,
                   childAspectRatio: 0.75,
                 ),
-                itemCount: newsList.length,
+                itemCount: filteredNews.length,
                 itemBuilder: (context, index) {
-                  return NewsCard(news: newsList[index]);
+                  return NewsCard(news: filteredNews[index]);
                 },
               );
             } else if (_viewMode == 'compact') {
-              return ListView.builder(
+              newsView = ListView.builder(
                 padding: const EdgeInsets.all(10),
-                itemCount: newsList.length,
+                itemCount: filteredNews.length,
                 itemBuilder: (context, index) {
-                  return NewsCompactCard(news: newsList[index]);
+                  return NewsCompactCard(news: filteredNews[index]);
                 },
               );
             } else {
               // List View
-              return ListView.separated(
+              newsView = ListView.separated(
                 padding: const EdgeInsets.all(16),
-                itemCount: newsList.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 16),
+                itemCount: filteredNews.length,
+                separatorBuilder:
+                    (context, index) => const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   return SizedBox(
                     height: 250,
-                    child: NewsCard(news: newsList[index]),
+                    child: NewsCard(news: filteredNews[index]),
                   );
                 },
               );
             }
+
+            return Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(10, 8, 10, 2),
+                  child: InstagramNewsCard(
+                    instagramUrl: AniDashSocial.instagramUrl,
+                    compact: true,
+                  ),
+                ),
+                if (sourceNames.length > 1)
+                  SizedBox(
+                    height: 52,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: const Text('All sources'),
+                            selected: _selectedSourceId == null,
+                            onSelected:
+                                (_) => setState(() => _selectedSourceId = null),
+                          ),
+                        ),
+                        for (final entry in sourceNames.entries)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text(entry.value),
+                              selected: _selectedSourceId == entry.key,
+                              onSelected:
+                                  (_) => setState(
+                                    () => _selectedSourceId = entry.key,
+                                  ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                Expanded(child: newsView),
+              ],
+            );
           },
           error: (err, stack) => Center(child: Text('Error: $err')),
           loading: () => const Center(child: CircularProgressIndicator()),

@@ -1,28 +1,36 @@
-# AniDash v3.3.9 — AniDash Go Device Pairing
+# AniDash v4.0.0 — News, Social Discovery, and Source Reliability
 
 ## What changed
 
-### AniDash Go
-- Added an AniDash Go website card to **Settings → About**.
-- Added a first-launch website preview with direct external-browser access.
-- Added **Settings → Devices** for QR-code and manual-code browser pairing.
-- Pairing now shows the requesting browser and operating system before approval.
-- Added explicit approve and deny handling for one-time pairing requests.
+### A broader anime news experience
+- Rebuilt the news backend as a failure-isolated aggregator instead of relying on a single publisher.
+- Added official and established anime-news feeds, press feeds, video announcements, and regional discovery sources.
+- News is deduplicated, relevance-filtered, sorted by publication time, and labeled with its real publisher.
+- Added source filters in the app so readers can quickly narrow the feed.
+- The app retains a direct Anime News Network fallback if the aggregated endpoint is temporarily unavailable.
 
-### Device history and sync
-- Records locally verified paired-device details, connection time, last verification time, and pairing age.
-- Shares supported tracker identity and playback preferences through the deployed AniDash Go pairing contract.
-- Keeps credentials out of QR codes and app-visible website URLs.
-- Clearly distinguishes local pairing history from live server activity.
+### AniDash on Instagram
+- Added the official **@anidash.official** profile across Home, News, Settings, and About.
+- Added a theme-aware follow card and native sharing for the official profile.
+- The News screen now explains that Instagram carries instant anime news and AniDash feature updates.
 
-### Player reliability
-- The manual intro/outro skip control remains available when an automatic seek does not land successfully.
-- Automatic episode transitions now rebind the replacement video controller so duration, position, buffering, and the progress bar update immediately.
+### Streaming and source verification
+- Preserved the authoritative source-selection and fallback behavior introduced in the 3.3 series.
+- Added an opt-in live diagnostic that validates catalogue lookup, episode lookup, server resolution, and the final media response.
+- JustAnime, HiAnime, and AniKoto were each verified against One Piece episode 440 before this release.
+- Provider health remains advisory so a slow probe does not incorrectly disable a source that can still play.
+
+### AniDash Go and project maintenance
+- Retains live AniDash Go device management, compact paired-device cards, secure session revocation, and cross-device identity metadata.
+- Removed retired browser-streaming endpoints and their obsolete test harnesses.
+- Updated the standalone AniDash Media privacy, terms, and data-deletion documentation.
 
 ## Verification
+- Live built-in-source smoke tests: **3 passed**.
+- Flutter regression suite: **177 passed, 3 manual-only tests skipped**.
 - Flutter analysis: **no issues**.
-- Flutter tests: **169 passed**.
-- Release APK produced successfully from the updated source.
+- Diff and formatting validation: **passed**.
+- All four signed Android APK variants are built by the protected release workflow.
 
 ## Android downloads
 - **Universal** — safest choice when the device architecture is unknown.
@@ -33,4 +41,4 @@
 AniDash's in-app updater continues offering the same APK architecture already installed on the device.
 
 ---
-**Full changelog**: https://github.com/anshdeepofficial1/AniDash/compare/v3.3.8...v3.3.9
+**Full changelog**: https://github.com/anshdeepofficial1/AniDash/compare/v3.3.10...v4.0.0

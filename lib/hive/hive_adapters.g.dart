@@ -703,6 +703,11 @@ class UniversalNewsAdapter extends TypeAdapter<UniversalNews> {
       date: fields[3] as String?,
       excerpt: fields[4] as String?,
       body: fields[5] as String?,
+      sourceId: fields[7] as String?,
+      sourceName: fields[8] as String?,
+      sourceKind: fields[9] as String?,
+      language: fields[10] as String?,
+      category: fields[11] as String?,
       isRead: fields[6] == null ? false : fields[6] as bool,
     );
   }
@@ -710,7 +715,7 @@ class UniversalNewsAdapter extends TypeAdapter<UniversalNews> {
   @override
   void write(BinaryWriter writer, UniversalNews obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.title)
       ..writeByte(1)
@@ -724,7 +729,17 @@ class UniversalNewsAdapter extends TypeAdapter<UniversalNews> {
       ..writeByte(5)
       ..write(obj.body)
       ..writeByte(6)
-      ..write(obj.isRead);
+      ..write(obj.isRead)
+      ..writeByte(7)
+      ..write(obj.sourceId)
+      ..writeByte(8)
+      ..write(obj.sourceName)
+      ..writeByte(9)
+      ..write(obj.sourceKind)
+      ..writeByte(10)
+      ..write(obj.language)
+      ..writeByte(11)
+      ..write(obj.category);
   }
 
   @override

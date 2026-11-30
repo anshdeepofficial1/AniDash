@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/features/news/view/news_screen.dart';
 import 'package:ani_dash/features/news/view/widgets/news_card.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
+import 'package:ani_dash/core/constants/anidash_social.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeNewsSection extends ConsumerWidget {
   const HomeNewsSection({super.key});
@@ -28,17 +30,31 @@ class HomeNewsSection extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Latest News', style: theme.textTheme.titleLarge),
-                  IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const NewsScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.arrow_forward_rounded),
-                    tooltip: 'View All News',
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed:
+                            () => launchUrl(
+                              Uri.parse(AniDashSocial.instagramUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                        icon: const Icon(Icons.camera_alt_rounded),
+                        tooltip: 'Instant news on Instagram',
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const NewsScreen(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        tooltip: 'View All News',
+                      ),
+                    ],
                   ),
                 ],
               ),

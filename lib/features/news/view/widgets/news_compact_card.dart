@@ -40,20 +40,22 @@ class NewsCompactCard extends ConsumerWidget {
                 SizedBox(
                   width: 100,
                   height: double.infinity,
-                  child: news.imageUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: news.imageUrl!,
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.high,
-                          errorWidget: (context, url, error) => Container(
+                  child:
+                      news.imageUrl != null
+                          ? CachedNetworkImage(
+                            imageUrl: news.imageUrl!,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.high,
+                            errorWidget:
+                                (context, url, error) => Container(
+                                  color: scheme.surfaceContainerHighest,
+                                  child: const Icon(Iconsax.image),
+                                ),
+                          )
+                          : Container(
                             color: scheme.surfaceContainerHighest,
                             child: const Icon(Iconsax.image),
                           ),
-                        )
-                      : Container(
-                          color: scheme.surfaceContainerHighest,
-                          child: const Icon(Iconsax.image),
-                        ),
                 ),
 
                 // Content Section
@@ -73,10 +75,14 @@ class NewsCompactCard extends ConsumerWidget {
                             height: 1.2,
                           ),
                         ),
-                        if (news.date != null) ...[
+                        if (news.displayDate != null ||
+                            news.sourceName != null) ...[
                           const SizedBox(height: 6),
                           Text(
-                            news.date!,
+                            [
+                              if (news.sourceName != null) news.sourceName!,
+                              if (news.displayDate != null) news.displayDate!,
+                            ].join(' | '),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
