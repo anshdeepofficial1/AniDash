@@ -45,12 +45,12 @@ class SettingsSection extends StatelessWidget {
       children: [
         // Section title
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: Text(
             title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: titleColor ?? theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: titleColor ?? theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -71,23 +71,37 @@ class SettingsSection extends StatelessWidget {
   }
 
   Widget _buildListLayout() {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.fastOutSlowIn,
-      alignment: Alignment.topCenter,
-      child: Column(
-        children: children.asMap().entries.map((entry) {
-          final index = entry.key;
-          final child = entry.value;
-
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: index < children.length - 1 ? 6.0 : 0.0,
+    return Builder(
+      builder: (context) {
+        final colors = Theme.of(context).colorScheme;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.55),
             ),
-            child: _wrapChild(child, false),
-          );
-        }).toList(),
-      ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Column(
+              children:
+                  children.asMap().entries.expand((entry) {
+                    final index = entry.key;
+                    return <Widget>[
+                      _wrapChild(entry.value, false),
+                      if (index < children.length - 1)
+                        Divider(
+                          height: 1,
+                          indent: 76,
+                          color: colors.outlineVariant.withValues(alpha: 0.45),
+                        ),
+                    ];
+                  }).toList(),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -131,6 +145,7 @@ class SettingsSection extends StatelessWidget {
           isExpressive: commonProps.isExpressive,
           roundness: commonProps.roundness,
           isCompact: commonProps.isCompact,
+          containerColor: isInGrid ? child.containerColor : Colors.transparent,
         );
       } else if (child is SelectableSettingsItem) {
         return SelectableSettingsItem(
@@ -149,6 +164,7 @@ class SettingsSection extends StatelessWidget {
           isExpressive: commonProps.isExpressive,
           roundness: commonProps.roundness,
           isCompact: commonProps.isCompact,
+          containerColor: isInGrid ? child.containerColor : Colors.transparent,
         );
       } else if (child is ToggleableSettingsItem) {
         return ToggleableSettingsItem(
@@ -166,6 +182,7 @@ class SettingsSection extends StatelessWidget {
           isExpressive: commonProps.isExpressive,
           roundness: commonProps.roundness,
           isCompact: commonProps.isCompact,
+          containerColor: isInGrid ? child.containerColor : Colors.transparent,
         );
       } else if (child is SliderSettingsItem) {
         return SliderSettingsItem(
@@ -186,6 +203,7 @@ class SettingsSection extends StatelessWidget {
           isExpressive: commonProps.isExpressive,
           roundness: commonProps.roundness,
           isCompact: commonProps.isCompact,
+          containerColor: isInGrid ? child.containerColor : Colors.transparent,
         );
       } else if (child is DropdownSettingsItem) {
         return DropdownSettingsItem(
@@ -203,9 +221,10 @@ class SettingsSection extends StatelessWidget {
           isExpressive: commonProps.isExpressive,
           roundness: commonProps.roundness,
           isCompact: commonProps.isCompact,
+          containerColor: isInGrid ? child.containerColor : Colors.transparent,
         );
       } else if (child is SegmentedToggleSettingsItem) {
-        return _buildSegmentedToggle(child, commonProps);
+        return _buildSegmentedToggle(child, commonProps, isInGrid);
       } else if (child is ColorPickerSettingsItem) {
         return ColorPickerSettingsItem(
           key: child.key,
@@ -222,6 +241,7 @@ class SettingsSection extends StatelessWidget {
           isExpressive: commonProps.isExpressive,
           roundness: commonProps.roundness,
           isCompact: commonProps.isCompact,
+          containerColor: isInGrid ? child.containerColor : Colors.transparent,
         );
       }
     }
@@ -232,6 +252,7 @@ class SettingsSection extends StatelessWidget {
   Widget _buildSegmentedToggle(
     SegmentedToggleSettingsItem item,
     _CommonSettingsProps props,
+    bool isInGrid,
   ) {
     return SegmentedToggleSettingsItem<dynamic>(
       key: item.key,
@@ -249,6 +270,7 @@ class SettingsSection extends StatelessWidget {
       isExpressive: props.isExpressive,
       roundness: props.roundness,
       isCompact: props.isCompact,
+      containerColor: isInGrid ? item.containerColor : Colors.transparent,
     );
   }
 }

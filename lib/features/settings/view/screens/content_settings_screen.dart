@@ -55,15 +55,16 @@ class ContentSettingsScreen extends ConsumerWidget {
             ),
 
             ToggleableSettingsItem(
-              title: 'Smart Source Persistence',
+              title: 'Remember source for each anime',
               description:
-                  'Remember and auto-apply the last used source for each anime',
+                  'Restore each title\'s own source; new titles start with JustAnime',
               icon: Icon(Iconsax.flash_1, color: colorScheme.tertiary),
               accent: colorScheme.tertiary,
               value: settings.smartSourceEnabled,
-              onChanged: (val) => notifier.updateSettings(
-                (s) => s.copyWith(smartSourceEnabled: val),
-              ),
+              onChanged:
+                  (val) => notifier.updateSettings(
+                    (s) => s.copyWith(smartSourceEnabled: val),
+                  ),
             ),
           ],
         ),

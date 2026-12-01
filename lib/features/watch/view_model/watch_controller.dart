@@ -28,6 +28,7 @@ import 'package:ani_dash/data/isar/isar_source_preference.dart';
 import 'package:ani_dash/shared/providers/anime_source_provider.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
+import 'package:ani_dash/shared/providers/anime_match_service.dart';
 
 part 'watch_controller.g.dart';
 
@@ -224,11 +225,27 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
     _fromHentaiHub = fromHentaiHub;
     _malId = malId;
 
+    // Direct player entry points (for example Continue Watching) can bypass
+    // the details page. Restore this title's saved source before resolving its
+    // episode list so another anime's most recently used source cannot leak
+    // into this playback session.
+    var resolvedAnimeId = animeId;
+    try {
+      final restored = await ref
+          .read(animeMatchServiceProvider)
+          .restoreSource(mediaId, showSnackbar: false, verify: false);
+      if (restored?.id?.isNotEmpty == true) {
+        resolvedAnimeId = restored!.id;
+      }
+    } catch (error) {
+      AppLogger.w('Could not restore per-anime source before playback: $error');
+    }
+
     await ref
         .read(episodeListProvider.notifier)
         .fetchEpisodes(
           animeTitle: animeName,
-          animeId: animeId,
+          animeId: resolvedAnimeId,
           mediaId: mediaId,
           malId: malId,
           animeCover: animeCover,
@@ -253,7 +270,7 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
             animeId: mediaId,
             sourceId: activeSource.id?.toString(),
             sourceType: 'aniyomi',
-            matchedAnimeId: animeId,
+            matchedAnimeId: resolvedAnimeId,
             matchedAnimeTitle: animeName,
           ),
         );
@@ -265,7 +282,7 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
             animeId: mediaId,
             sourceId: currentKey,
             sourceType: 'legacy',
-            matchedAnimeId: animeId ?? mediaId,
+            matchedAnimeId: resolvedAnimeId ?? mediaId,
             matchedAnimeTitle: animeName,
           ),
         );

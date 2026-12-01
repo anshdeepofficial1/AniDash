@@ -8,6 +8,8 @@ import 'package:ani_dash/shared/ui/sponsor/sponsor_dialog.dart';
 import 'package:ani_dash/features/settings/view/widgets/feedback_issue_sheet.dart';
 import 'package:ani_dash/core/constants/anidash_go.dart';
 import 'package:ani_dash/core/constants/anidash_social.dart';
+import 'package:ani_dash/shared/ui/instagram_logo.dart';
+import 'package:share_plus/share_plus.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -379,7 +381,7 @@ class AboutScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () => _launchUrl(AniDashSocial.instagramUrl),
+                    onTap: () => _showInstagramProfile(context),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
@@ -391,9 +393,9 @@ class AboutScreen extends StatelessWidget {
                               color: colorScheme.primary,
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Icon(
-                              Icons.camera_alt_rounded,
-                              color: colorScheme.onPrimary,
+                            child: const Padding(
+                              padding: EdgeInsets.all(7),
+                              child: InstagramLogo(size: 32),
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -744,6 +746,91 @@ class AboutScreen extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     }
+  }
+
+  Future<void> _showInstagramProfile(BuildContext context) async {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder:
+          (sheetContext) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 6, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const InstagramLogo(size: 78),
+                  const SizedBox(height: 16),
+                  Text(
+                    'AniDash Official',
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    AniDashSocial.instagramHandle,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Follow the official AniDash account for instant anime news, release alerts, app feature previews, and update announcements.',
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SelectableText(
+                    AniDashSocial.instagramUrl,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              () => SharePlus.instance.share(
+                                ShareParams(
+                                  subject: 'AniDash on Instagram',
+                                  text:
+                                      'Follow AniDash for instant anime news and app updates.\n${AniDashSocial.instagramUrl}',
+                                ),
+                              ),
+                          icon: const Icon(Icons.share_rounded),
+                          label: const Text('Share'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.pop(sheetContext);
+                            _launchUrl(AniDashSocial.instagramUrl);
+                          },
+                          icon: const InstagramLogo(size: 20),
+                          label: const Text('Follow'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+    );
   }
 
   Future<void> _showReportOptions(BuildContext context) async {

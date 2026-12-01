@@ -51,25 +51,57 @@ Future<List<Map<String, dynamic>>> extractQualities(
 List<Map<String, dynamic>> _parseM3U8(String body, String masterUrl) {
   if (!body.contains('#EXTM3U')) {
     return [
-      {'quality': 'Default', 'url': masterUrl}
+      {'quality': 'Default', 'url': masterUrl},
     ];
   }
 
   final cleanBody = body.replaceAll('\r', '');
+
+  // A variant URI alone does not retain an external AUDIO rendition declared
+  // by the master playlist. Opening that child playlist directly can produce
+  // perfect video with no sound (commonly seen when selecting 1080p). Keep
+  // these streams on the master URL so the media engine resolves the matching
+  // video and audio groups together.
+  final hasExternalAudio = cleanBody
+      .split('\n')
+      .any(
+        (line) =>
+            line.startsWith('#EXT-X-MEDIA:') &&
+            line.toUpperCase().contains('TYPE=AUDIO') &&
+            line.toUpperCase().contains('URI='),
+      );
+  if (hasExternalAudio) {
+    return [
+      {'quality': 'Auto', 'url': masterUrl},
+    ];
+  }
+
   final lines = cleanBody.split('\n');
   final extractedQualities = <Map<String, dynamic>>[];
 
   for (int i = 0; i < lines.length; i++) {
     final line = lines[i];
-    
+
     if (line.startsWith('#EXT-X-STREAM-INF')) {
-      final resolutionMatch = RegExp(r'RESOLUTION=\d+x(\d+)', caseSensitive: false).firstMatch(line);
-      final nameMatch = RegExp(r'NAME="?([^",\r\n]+)"?', caseSensitive: false).firstMatch(line);
-      final bandwidthMatch = RegExp(r'BANDWIDTH=(\d+)', caseSensitive: false).firstMatch(line);
-      
+      final resolutionMatch = RegExp(
+        r'RESOLUTION=\d+x(\d+)',
+        caseSensitive: false,
+      ).firstMatch(line);
+      final nameMatch = RegExp(
+        r'NAME="?([^",\r\n]+)"?',
+        caseSensitive: false,
+      ).firstMatch(line);
+      final bandwidthMatch = RegExp(
+        r'BANDWIDTH=(\d+)',
+        caseSensitive: false,
+      ).firstMatch(line);
+
       String quality = 'Unknown';
 
-      final bw = bandwidthMatch != null ? int.tryParse(bandwidthMatch.group(1)!) : null;
+      final bw =
+          bandwidthMatch != null
+              ? int.tryParse(bandwidthMatch.group(1)!)
+              : null;
       if (resolutionMatch != null) {
         quality = '${resolutionMatch.group(1)}p';
       } else if (nameMatch != null) {
@@ -105,12 +137,16 @@ List<Map<String, dynamic>> _parseM3U8(String body, String masterUrl) {
   }
 
   if (extractedQualities.isEmpty) {
-    return [{'quality': 'Default', 'url': masterUrl}];
+    return [
+      {'quality': 'Default', 'url': masterUrl},
+    ];
   }
 
   extractedQualities.sort((a, b) {
-    final aVal = int.tryParse(a['quality'].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    final bVal = int.tryParse(b['quality'].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final aVal =
+        int.tryParse(a['quality'].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final bVal =
+        int.tryParse(b['quality'].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
     return bVal.compareTo(aVal);
   });
 

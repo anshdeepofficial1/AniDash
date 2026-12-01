@@ -476,6 +476,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
 
   void _openSettings() => _sideSheet(
     SettingsSheetContent(
+      isLocal: widget.localFilePath != null,
       onSubtitlesPressed: _openSubtitle,
       onDismiss: () {
         ref.read(playerUIControllerProvider.notifier).restartHideTimer();

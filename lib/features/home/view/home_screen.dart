@@ -177,6 +177,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
         final local = progressRepo.getProgress(mediaId);
         final checkpoint = CloudWatchProgressSync.parseNotes(entry.notes);
+        final hasRemotePartial = CloudWatchProgressSync.isPartialCheckpoint(
+          trackerProgress: watchedCount,
+          notesEpisode: checkpoint?.episode,
+          notesSeconds: checkpoint?.seconds ?? 0,
+          notesDuration: checkpoint?.duration ?? 0,
+        );
         // A full-duration checkpoint explicitly confirms completion on another
         // device. Do not mistake it for the legacy eager episode-count update.
         final confirmedCompleted =
@@ -225,7 +231,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         }
 
         // If local progress is already ahead of remote tracker, keep local
-        if (local != null && local.currentEpisode > nextEpisode) {
+        if (local != null &&
+            local.currentEpisode > nextEpisode &&
+            !(hasRemotePartial &&
+                checkpoint!.episode >= local.currentEpisode)) {
           continue;
         }
 
@@ -240,7 +249,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               localPosition > 0 &&
               !isEpisodeProgressEffectivelyComplete(localEpisode);
           if (hasUnfinishedLocalEpisode &&
-              !confirmedByCloud(local.currentEpisode)) {
+              !confirmedByCloud(local.currentEpisode) &&
+              !hasRemotePartial) {
             continue;
           }
         }
@@ -277,18 +287,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ? media.highResCoverImage
                 : media.highResCoverImage;
 
+        if (hasRemotePartial && checkpoint != null) {
+          final existing = episodesMap[checkpoint.episode];
+          episodesMap[checkpoint.episode] = EpisodeProgress(
+            episodeNumber: checkpoint.episode,
+            episodeTitle:
+                existing?.episodeTitle ?? 'Episode ${checkpoint.episode}',
+            episodeThumbnail: existing?.episodeThumbnail,
+            progressInSeconds: checkpoint.seconds,
+            durationInSeconds:
+                checkpoint.duration > 0 ? checkpoint.duration : 1440,
+            isCompleted: false,
+            watchedAt: DateTime.now(),
+          );
+        }
+
         final targetEpNum =
-            unfinishedLocalEpisode?.episodeNumber ?? nextEpisode;
+            hasRemotePartial
+                ? checkpoint!.episode
+                : (unfinishedLocalEpisode?.episodeNumber ?? nextEpisode);
         if (local != null &&
             local.currentEpisode == targetEpNum &&
             local.episodesProgress.length >= watchedCount &&
             !confirmedCompleted &&
+            !hasRemotePartial &&
             watchedCount > 0) {
           continue;
         }
 
         final isRemoteAhead =
-            local == null || watchedCount >= local.currentEpisode;
+            local == null ||
+            watchedCount >= local.currentEpisode ||
+            (hasRemotePartial && checkpoint!.episode >= local.currentEpisode);
         final effectiveLastPlayedAt =
             isRemoteAhead
                 ? DateTime.now()
@@ -342,11 +372,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           padding: const EdgeInsets.only(top: 10, bottom: 100),
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: HeaderSection(isDesktop: isDesktop),
             ),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10),
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: _ContinueWatchingSection(),
             ),
             const _HomeLoadingSkeleton(),
@@ -371,7 +401,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               itemBuilder: (context, index) {
                 if (index == 0)
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: HeaderSection(isDesktop: isDesktop),
                   );
 
@@ -384,7 +414,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 // Continue Watching section runs independently from remote homePage API
                 if (section.type == HomeSectionType.continueWatching) {
                   return const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    padding: EdgeInsets.symmetric(horizontal: 16),
                     child: _ContinueWatchingSection(),
                   );
                 }
@@ -411,7 +441,7 @@ class _HomeLoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.fromLTRB(10, 12, 10, 0),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -496,7 +526,7 @@ class _HomeSectionRenderer extends ConsumerWidget {
 
       case HomeSectionType.continueWatching:
         return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10),
+          padding: EdgeInsets.symmetric(horizontal: 16),
           child: _ContinueWatchingSection(),
         );
 
@@ -504,46 +534,40 @@ class _HomeSectionRenderer extends ConsumerWidget {
         final mediaResponse = _getStandardMedia(section.dataId, home);
         if (mediaResponse == null || mediaResponse.data.isEmpty)
           return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: HomeSectionWidget(
-            title: section.title,
-            mediaList: mediaResponse.data,
-            onTitleTap: () {
-              final repo = ref.read(animeRepositoryProvider);
-              final fetcher = switch (section.dataId) {
-                'trending' => repo.getTrendingAnime,
-                'popular' => repo.getPopularAnime,
-                'top_rated' => repo.getTopRatedAnime,
-                'recently_updated' => repo.getRecentlyUpdatedAnime,
-                'upcoming' => repo.getUpcomingAnime,
-                'most_favorite' => repo.getMostFavoriteAnime,
-                _ => null,
-              };
-              if (fetcher != null) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (_) => SectionScreen(
-                          title: section.title,
-                          fetchItems: fetcher,
-                          ranked: section.dataId == 'trending',
-                        ),
-                  ),
-                );
-              }
-            },
-          ),
+        return HomeSectionWidget(
+          title: section.title,
+          mediaList: mediaResponse.data,
+          onTitleTap: () {
+            final repo = ref.read(animeRepositoryProvider);
+            final fetcher = switch (section.dataId) {
+              'trending' => repo.getTrendingAnime,
+              'popular' => repo.getPopularAnime,
+              'top_rated' => repo.getTopRatedAnime,
+              'recently_updated' => repo.getRecentlyUpdatedAnime,
+              'upcoming' => repo.getUpcomingAnime,
+              'most_favorite' => repo.getMostFavoriteAnime,
+              _ => null,
+            };
+            if (fetcher != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (_) => SectionScreen(
+                        title: section.title,
+                        fetchItems: fetcher,
+                        ranked: section.dataId == 'trending',
+                      ),
+                ),
+              );
+            }
+          },
         );
 
       case HomeSectionType.watchlist:
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: _WatchlistHomeSection(
-            title: section.title,
-            status: section.dataId!,
-          ),
+        return _WatchlistHomeSection(
+          title: section.title,
+          status: section.dataId!,
         );
     }
   }
@@ -735,6 +759,12 @@ class _ContinueWatchingSection extends ConsumerWidget {
             final checkpoint = CloudWatchProgressSync.parseNotes(
               cloudItem.notes,
             );
+            final hasRemotePartial = CloudWatchProgressSync.isPartialCheckpoint(
+              trackerProgress: cloudItem.progress,
+              notesEpisode: checkpoint?.episode,
+              notesSeconds: checkpoint?.seconds ?? 0,
+              notesDuration: checkpoint?.duration ?? 0,
+            );
             final confirmedCompleted =
                 checkpoint != null &&
                 checkpoint.duration > 0 &&
@@ -744,10 +774,11 @@ class _ContinueWatchingSection extends ConsumerWidget {
             final cloudOnlyOneAhead =
                 cloudEntry.currentEpisode <= local.currentEpisode + 1;
             final targetEp =
-                (local.currentEpisode < cloudEntry.currentEpisode &&
-                        !(freshLocalPartial &&
-                            cloudOnlyOneAhead &&
-                            !confirmedCompleted))
+                (hasRemotePartial ||
+                        (local.currentEpisode < cloudEntry.currentEpisode &&
+                            !(freshLocalPartial &&
+                                cloudOnlyOneAhead &&
+                                !confirmedCompleted)))
                     ? cloudEntry.currentEpisode
                     : local.currentEpisode;
 
@@ -755,7 +786,11 @@ class _ContinueWatchingSection extends ConsumerWidget {
               local.episodesProgress,
             );
             for (final entry in cloudEntry.episodesProgress.entries) {
-              if (confirmedCompleted &&
+              if (hasRemotePartial && entry.key == cloudEntry.currentEpisode) {
+                // Exact website/app checkpoint is newer cloud state and must
+                // replace a stale local timestamp for the same episode.
+                mergedEpisodes[entry.key] = entry.value;
+              } else if (confirmedCompleted &&
                   entry.key <= cloudItem.progress &&
                   entry.value.isCompleted) {
                 mergedEpisodes[entry.key] = entry.value;

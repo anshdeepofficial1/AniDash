@@ -55,4 +55,18 @@ class CloudWatchProgressSync {
     if (totalEpisodes > 0 && target > totalEpisodes) return totalEpisodes;
     return target;
   }
+
+  /// Whether a tracker notes checkpoint represents an episode that is
+  /// actively in progress and can therefore restore an exact seek position.
+  static bool isPartialCheckpoint({
+    required int trackerProgress,
+    int? notesEpisode,
+    int notesSeconds = 0,
+    int notesDuration = 0,
+  }) {
+    if (notesEpisode == null || notesSeconds <= 0) return false;
+    final nextEpisode = trackerProgress > 0 ? trackerProgress + 1 : 1;
+    if (notesEpisode < nextEpisode) return false;
+    return notesDuration <= 0 || notesSeconds < notesDuration;
+  }
 }

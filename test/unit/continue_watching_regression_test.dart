@@ -168,6 +168,30 @@ void main() {
       );
     });
 
+    test('exact cloud timestamp is recognized as active next episode', () {
+      expect(
+        CloudWatchProgressSync.isPartialCheckpoint(
+          trackerProgress: 4,
+          notesEpisode: 5,
+          notesSeconds: 615,
+          notesDuration: 1440,
+        ),
+        isTrue,
+      );
+    });
+
+    test('stale notes from an already completed episode are ignored', () {
+      expect(
+        CloudWatchProgressSync.isPartialCheckpoint(
+          trackerProgress: 5,
+          notesEpisode: 5,
+          notesSeconds: 615,
+          notesDuration: 1440,
+        ),
+        isFalse,
+      );
+    });
+
     test('completed tracker series does not advance beyond final episode', () {
       expect(
         CloudWatchProgressSync.resolveContinueEpisode(

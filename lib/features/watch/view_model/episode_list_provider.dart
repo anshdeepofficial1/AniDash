@@ -122,6 +122,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
   static final Map<String, _EpisodeCacheEntry> _inMemoryEpisodeCache = {};
   final JikanService _jikan = JikanService();
   int _requestGeneration = 0;
+  String? _activeRouteKey;
 
   ExperimentalFeaturesModel get _exp => ref.read(experimentalProvider);
   AnimeProvider? get _animeProvider => ref.read(selectedAnimeProvider);
@@ -138,7 +139,8 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
     return 'extension:${extension?.name?.trim().toLowerCase() ?? 'none'}';
   }
 
-  String _memoryCacheKey(String mediaId) => '$mediaId|$_preferredRouteKey';
+  String _memoryCacheKey(String mediaId, [String? routeKey]) =>
+      '$mediaId|${routeKey ?? _preferredRouteKey}';
 
   @override
   EpisodeListState build() => const EpisodeListState();
@@ -270,6 +272,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
   }) async {
     final requestGeneration = ++_requestGeneration;
     final requestedMediaId = mediaId;
+    final requestedRouteKey = _preferredRouteKey;
     final resolvedIsMovie =
         isMovie ||
         animeTitle.toLowerCase().contains('the very final') ||
@@ -278,8 +281,14 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
     // 1. Check Memory Cache
     if (!force &&
         requestedMediaId != null &&
-        _inMemoryEpisodeCache.containsKey(_memoryCacheKey(requestedMediaId))) {
-      final cached = _inMemoryEpisodeCache[_memoryCacheKey(requestedMediaId)]!;
+        _inMemoryEpisodeCache.containsKey(
+          _memoryCacheKey(requestedMediaId, requestedRouteKey),
+        )) {
+      final cached =
+          _inMemoryEpisodeCache[_memoryCacheKey(
+            requestedMediaId,
+            requestedRouteKey,
+          )]!;
       if (cached.episodes.isNotEmpty) {
         AppLogger.d(
           'Fast in-memory episode cache hit for: $animeTitle (${cached.episodes.length} eps)',
@@ -294,6 +303,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
           clearResolvedProvider: cached.resolvedProviderKey == null,
           isMovie: resolvedIsMovie,
         );
+        _activeRouteKey = requestedRouteKey;
         return cached.episodes;
       }
     }
@@ -301,7 +311,8 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
     if (!force &&
         state.episodes.isNotEmpty &&
         state.animeId == animeId &&
-        state.mediaId == requestedMediaId) {
+        state.mediaId == requestedMediaId &&
+        _activeRouteKey == requestedRouteKey) {
       AppLogger.d('Episode list cache hit for: $animeTitle');
       return state.episodes;
     }
@@ -348,6 +359,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
         isLoading: false,
         isMovie: resolvedIsMovie,
       );
+      _activeRouteKey = requestedRouteKey;
       _syncMetadataIfEnabled();
       return normalized;
     }
@@ -412,6 +424,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
     if (requestedMediaId != null && fetched.isNotEmpty) {
       _inMemoryEpisodeCache[_memoryCacheKey(
         requestedMediaId,
+        requestedRouteKey,
       )] = _EpisodeCacheEntry(
         episodes: fetched,
         resolvedProviderKey: state.resolvedProviderKey,
@@ -419,6 +432,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
       );
     }
     state = state.copyWith(episodes: fetched, isLoading: false);
+    _activeRouteKey = requestedRouteKey;
     _syncMetadataIfEnabled();
 
     return fetched;
@@ -564,6 +578,9 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
       // resolvedProviderKey records the provider that actually supplied this
       // list so playback can use matching provider-specific episode ids.
       if (eps.isEmpty &&
+          EpisodeSourceRouting.shouldTryNativeFallback(
+            selectedExtension: selectedExtension,
+          ) &&
           state.animeTitle != null &&
           state.animeTitle!.isNotEmpty) {
         final health = ref.read(animeSourceHealthProvider).asData?.value;

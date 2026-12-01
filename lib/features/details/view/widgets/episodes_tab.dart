@@ -1067,17 +1067,17 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
+                        // The source card must always remain a source switcher.
+                        // Match correction has its own tune button below. Mixing
+                        // the two actions made a tap open anime search while a
+                        // slow/unavailable source was still resolving, which in
+                        // turn prevented users from escaping that source.
                         onTap:
-                            healthStatus != 'offline' &&
-                                    exposedName == null &&
-                                    !state.isSearchingMatch
-                                ? () =>
-                                    _handleWrongMatch(context, ref, notifier)
-                                : () => _showSourceSelectionDialog(
-                                  context,
-                                  ref,
-                                  notifier,
-                                ),
+                            () => _showSourceSelectionDialog(
+                              context,
+                              ref,
+                              notifier,
+                            ),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 11, 8, 11),
                           child: Row(

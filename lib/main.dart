@@ -18,6 +18,7 @@ import 'package:ani_dash/shared/providers/settings/ui_notifier.dart';
 import 'package:ani_dash/shared/providers/anime_source_health_provider.dart';
 import 'package:ani_dash/router/router_config.dart';
 import 'package:ani_dash/shared/ui/security_gate.dart';
+import 'package:ani_dash/core/theme/anidash_theme.dart';
 
 late Isar isar;
 late SharedPreferencesWithCache sharedPrefs;
@@ -106,32 +107,36 @@ class MyApp extends ConsumerWidget {
                 )
                 : null;
 
-        final lightTheme = FlexThemeData.light(
-          colorScheme: lightScheme ?? customLightScheme,
-          swapColors: theme.swapColors,
-          blendLevel: theme.blendLevel,
-          scheme:
-              lightScheme != null || customLightScheme != null
-                  ? null
-                  : theme.flexSchemeEnum,
-          useMaterial3: theme.useMaterial3,
-          textTheme: GoogleFonts.montserratTextTheme(),
+        final lightTheme = applyAniDashTheme(
+          FlexThemeData.light(
+            colorScheme: lightScheme ?? customLightScheme,
+            swapColors: theme.swapColors,
+            blendLevel: theme.blendLevel,
+            scheme:
+                lightScheme != null || customLightScheme != null
+                    ? null
+                    : theme.flexSchemeEnum,
+            useMaterial3: theme.useMaterial3,
+            textTheme: GoogleFonts.montserratTextTheme(),
+          ),
         );
 
-        final darkTheme = FlexThemeData.dark(
-          colorScheme: darkScheme ?? customDarkScheme,
-          swapColors: theme.swapColors,
-          blendLevel: theme.amoled ? 0 : theme.blendLevel,
-          scheme:
-              darkScheme != null || customDarkScheme != null
-                  ? null
-                  : theme.flexSchemeEnum,
-          darkIsTrueBlack: theme.amoled,
-          useMaterial3: theme.useMaterial3,
-          textTheme: GoogleFonts.montserratTextTheme(),
-        ).copyWith(
-          scaffoldBackgroundColor: theme.amoled ? Colors.black : null,
-          canvasColor: theme.amoled ? Colors.black : null,
+        final darkTheme = applyAniDashTheme(
+          FlexThemeData.dark(
+            colorScheme: darkScheme ?? customDarkScheme,
+            swapColors: theme.swapColors,
+            blendLevel: theme.amoled ? 0 : theme.blendLevel,
+            scheme:
+                darkScheme != null || customDarkScheme != null
+                    ? null
+                    : theme.flexSchemeEnum,
+            darkIsTrueBlack: theme.amoled,
+            useMaterial3: theme.useMaterial3,
+            textTheme: GoogleFonts.montserratTextTheme(),
+          ).copyWith(
+            scaffoldBackgroundColor: theme.amoled ? Colors.black : null,
+            canvasColor: theme.amoled ? Colors.black : null,
+          ),
         );
 
         final themeMode =

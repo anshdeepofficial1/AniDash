@@ -14,8 +14,6 @@ import 'package:ani_dash/shared/providers/anilist_service_provider.dart';
 import 'package:ani_dash/shared/providers/anime_match_service.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 
-
-
 part 'details_page_notifier.g.dart';
 
 @immutable
@@ -74,14 +72,16 @@ class DetailsPageState {
 
 @riverpod
 class DetailsPageNotifier extends _$DetailsPageNotifier {
+  int _episodeLookupGeneration = 0;
 
   bool _isPlaceholderTitle(UniversalTitle? title) {
     if (title == null) return true;
-    final candidates = [title.english, title.romaji, title.native]
-        .whereType<String>()
-        .map((s) => s.trim().toLowerCase())
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final candidates =
+        [title.english, title.romaji, title.native]
+            .whereType<String>()
+            .map((s) => s.trim().toLowerCase())
+            .where((s) => s.isNotEmpty)
+            .toList();
     if (candidates.isEmpty) return true;
     const placeholders = {'anime', 'loading', 'unknown', 'null'};
     return candidates.every((c) => placeholders.contains(c));
@@ -528,6 +528,7 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
     bool force = false,
   }) async {
     if (!ref.mounted) return;
+    final lookupGeneration = ++_episodeLookupGeneration;
 
     final episodeListState = ref.read(episodeListProvider);
 
@@ -565,7 +566,9 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
                     .read(animeMatchServiceProvider)
                     .restoreSource(animeId, showSnackbar: false);
 
-        if (!ref.mounted) return;
+        if (!ref.mounted || lookupGeneration != _episodeLookupGeneration) {
+          return;
+        }
 
         if (restored != null) {
           state = state.copyWith(
@@ -587,7 +590,9 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
               )
               .timeout(const Duration(seconds: 35), onTimeout: () => null);
 
-          if (!ref.mounted) return;
+          if (!ref.mounted || lookupGeneration != _episodeLookupGeneration) {
+            return;
+          }
 
           if (match == null) {
             _fail(
@@ -634,7 +639,9 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
             isMovie: state.details.value?.format?.toUpperCase() == 'MOVIE',
           );
 
-      if (!ref.mounted) return;
+      if (!ref.mounted || lookupGeneration != _episodeLookupGeneration) {
+        return;
+      }
       final currentListState = ref.read(episodeListProvider);
       if (currentListState.animeId != null &&
           currentListState.animeId != state.animeIdForSource) {
@@ -642,17 +649,21 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
       }
 
       if (currentListState.episodes.isEmpty) {
-        AppLogger.w('Selected source returned 0 episodes for "${state.bestMatchName}".');
+        AppLogger.w(
+          'Selected source returned 0 episodes for "${state.bestMatchName}".',
+        );
       }
 
       _updateRanges();
     } catch (err, stack) {
       AppLogger.e(err, stack);
-      if (ref.mounted) {
+      if (ref.mounted && lookupGeneration == _episodeLookupGeneration) {
         state = state.copyWith(isSearchingMatch: false, error: err.toString());
       }
     } finally {
-      if (ref.mounted && state.isSearchingMatch) {
+      if (ref.mounted &&
+          lookupGeneration == _episodeLookupGeneration &&
+          state.isSearchingMatch) {
         state = state.copyWith(isSearchingMatch: false);
       }
     }

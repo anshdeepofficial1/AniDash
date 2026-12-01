@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/ui/instagram_logo.dart';
 
 class SettingsSearchDelegate extends SearchDelegate<void> {
   SettingsSearchDelegate()
@@ -206,7 +207,10 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
       itemBuilder: (context, index) {
         final entry = matches[index];
         return ListTile(
-          leading: Icon(entry.icon),
+          leading:
+              entry.title == 'AniDash on Instagram'
+                  ? const InstagramLogo(size: 28)
+                  : Icon(entry.icon),
           title: Text(entry.title),
           subtitle: Text(entry.section),
           trailing: const Icon(Icons.chevron_right_rounded),

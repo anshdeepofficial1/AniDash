@@ -19,10 +19,12 @@ import 'package:ani_dash/features/watch/view_model/episode_list_provider.dart';
 class SettingsSheetContent extends ConsumerWidget {
   final VoidCallback onDismiss;
   final VoidCallback? onSubtitlesPressed;
+  final bool isLocal;
   const SettingsSheetContent({
     super.key,
     required this.onDismiss,
     this.onSubtitlesPressed,
+    this.isLocal = false,
   });
 
   void _showDialog(
@@ -91,151 +93,154 @@ class SettingsSheetContent extends ConsumerWidget {
                     showSubtitleSettings(context);
                   },
                 ),
-                ListTile(
-                  leading: const Icon(Icons.high_quality_rounded),
-                  title: const Text("Quality"),
-                  trailing: Text(currentQuality),
-                  onTap: () {
-                    if (streamData.qualityOptions.isNotEmpty) {
+                if (!isLocal)
+                  ListTile(
+                    leading: const Icon(Icons.high_quality_rounded),
+                    title: const Text("Quality"),
+                    trailing: Text(currentQuality),
+                    onTap: () {
+                      if (streamData.qualityOptions.isNotEmpty) {
+                        _showDialog(
+                          context,
+                          builder:
+                              (ctx) => AlertDialog(
+                                title: const Text("Select Quality"),
+                                content: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(
+                                      streamData.qualityOptions.length,
+                                      (index) {
+                                        final opt =
+                                            streamData.qualityOptions[index];
+                                        final isSelected =
+                                            streamData.selectedQualityIdx ==
+                                            index;
+                                        return ListTile(
+                                          title: Text(
+                                            normalizeVideoQualityLabel(
+                                              opt['quality'],
+                                            ),
+                                          ),
+                                          trailing:
+                                              isSelected
+                                                  ? const Icon(
+                                                    Icons.check,
+                                                    color: Colors.green,
+                                                  )
+                                                  : null,
+                                          onTap: () {
+                                            Navigator.pop(ctx);
+                                            streamNotifier.changeQuality(index);
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                        );
+                      }
+                    },
+                  ),
+                if (!isLocal)
+                  ListTile(
+                    leading: const Icon(Icons.record_voice_over_rounded),
+                    title: const Text("Audio"),
+                    trailing: Text(isDub ? 'DUB' : 'SUB'),
+                    onTap: () {
                       _showDialog(
                         context,
                         builder:
                             (ctx) => AlertDialog(
-                              title: const Text("Select Quality"),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: List.generate(
-                                    streamData.qualityOptions.length,
-                                    (index) {
-                                      final opt =
-                                          streamData.qualityOptions[index];
-                                      final isSelected =
-                                          streamData.selectedQualityIdx ==
-                                          index;
-                                      return ListTile(
-                                        title: Text(
-                                          normalizeVideoQualityLabel(
-                                            opt['quality'],
-                                          ),
-                                        ),
-                                        trailing:
-                                            isSelected
-                                                ? const Icon(
-                                                  Icons.check,
-                                                  color: Colors.green,
-                                                )
-                                                : null,
-                                        onTap: () {
-                                          Navigator.pop(ctx);
-                                          streamNotifier.changeQuality(index);
-                                        },
-                                      );
+                              title: const Text("Select Audio Track"),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ListTile(
+                                    title: Text(subLabel),
+                                    trailing:
+                                        playerSettings.preferredAudioLanguage ==
+                                                'sub'
+                                            ? const Icon(
+                                              Icons.check,
+                                              color: Colors.green,
+                                            )
+                                            : null,
+                                    onTap: () {
+                                      Navigator.pop(ctx);
+                                      streamNotifier.switchAudioLanguage('sub');
                                     },
                                   ),
-                                ),
+                                  ListTile(
+                                    title: Text(dubLabel),
+                                    trailing:
+                                        playerSettings.preferredAudioLanguage ==
+                                                'dub'
+                                            ? const Icon(
+                                              Icons.check,
+                                              color: Colors.green,
+                                            )
+                                            : null,
+                                    onTap: () {
+                                      Navigator.pop(ctx);
+                                      streamNotifier.switchAudioLanguage('dub');
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                       );
-                    }
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.record_voice_over_rounded),
-                  title: const Text("Audio"),
-                  trailing: Text(isDub ? 'DUB' : 'SUB'),
-                  onTap: () {
-                    _showDialog(
-                      context,
-                      builder:
-                          (ctx) => AlertDialog(
-                            title: const Text("Select Audio Track"),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ListTile(
-                                  title: Text(subLabel),
-                                  trailing:
-                                      playerSettings.preferredAudioLanguage ==
-                                              'sub'
-                                          ? const Icon(
-                                            Icons.check,
-                                            color: Colors.green,
-                                          )
-                                          : null,
-                                  onTap: () {
-                                    Navigator.pop(ctx);
-                                    streamNotifier.switchAudioLanguage('sub');
-                                  },
-                                ),
-                                ListTile(
-                                  title: Text(dubLabel),
-                                  trailing:
-                                      playerSettings.preferredAudioLanguage ==
-                                              'dub'
-                                          ? const Icon(
-                                            Icons.check,
-                                            color: Colors.green,
-                                          )
-                                          : null,
-                                  onTap: () {
-                                    Navigator.pop(ctx);
-                                    streamNotifier.switchAudioLanguage('dub');
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.dns_rounded),
-                  title: const Text("Server"),
-                  trailing: Text(
-                    streamData.selectedServer?.name ??
-                        streamData.selectedServer?.id?.toUpperCase() ??
-                        'Auto',
+                    },
                   ),
-                  onTap:
-                      streamData.servers.isEmpty
-                          ? null
-                          : () => _showDialog(
-                            context,
-                            builder:
-                                (ctx) => AlertDialog(
-                                  title: const Text("Select Server"),
-                                  content: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children:
-                                          streamData.servers
-                                              .map(
-                                                (server) => ListTile(
-                                                  title: Text(
-                                                    server.name ??
-                                                        (server.id ?? 'Server')
-                                                            .toUpperCase(),
+                if (!isLocal)
+                  ListTile(
+                    leading: const Icon(Icons.dns_rounded),
+                    title: const Text("Server"),
+                    trailing: Text(
+                      streamData.selectedServer?.name ??
+                          streamData.selectedServer?.id?.toUpperCase() ??
+                          'Auto',
+                    ),
+                    onTap:
+                        streamData.servers.isEmpty
+                            ? null
+                            : () => _showDialog(
+                              context,
+                              builder:
+                                  (ctx) => AlertDialog(
+                                    title: const Text("Select Server"),
+                                    content: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children:
+                                            streamData.servers
+                                                .map(
+                                                  (server) => ListTile(
+                                                    title: Text(
+                                                      server.name ??
+                                                          (server.id ??
+                                                                  'Server')
+                                                              .toUpperCase(),
+                                                    ),
+                                                    subtitle: Text(
+                                                      server.isDub
+                                                          ? 'DUB'
+                                                          : 'SUB',
+                                                    ),
+                                                    onTap: () {
+                                                      Navigator.pop(ctx);
+                                                      streamNotifier
+                                                          .changeServer(server);
+                                                    },
                                                   ),
-                                                  subtitle: Text(
-                                                    server.isDub
-                                                        ? 'DUB'
-                                                        : 'SUB',
-                                                  ),
-                                                  onTap: () {
-                                                    Navigator.pop(ctx);
-                                                    streamNotifier.changeServer(
-                                                      server,
-                                                    );
-                                                  },
-                                                ),
-                                              )
-                                              .toList(),
+                                                )
+                                                .toList(),
+                                      ),
                                     ),
                                   ),
-                                ),
-                          ),
-                ),
+                            ),
+                  ),
                 SwitchListTile(
                   secondary: const Icon(Icons.fast_forward_rounded),
                   title: const Text("Auto skip"),
@@ -324,7 +329,8 @@ class SettingsSheetContent extends ConsumerWidget {
                               ref
                                   .read(playerStateProvider.notifier)
                                   .seek(targetDuration);
-                              if (context.mounted && Navigator.of(context).canPop()) {
+                              if (context.mounted &&
+                                  Navigator.of(context).canPop()) {
                                 Navigator.of(context).pop();
                               }
                             },

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 enum SettingsItemLayout { auto, horizontal, vertical }
 
-const double kM3ExpressiveRadiusLarge = 28.0;
-const double kM3ExpressiveRadiusMedium = 20.0;
+const double kM3ExpressiveRadiusLarge = 24.0;
+const double kM3ExpressiveRadiusMedium = 16.0;
 const double kM3ExpressiveRadiusSmall = 12.0;
 
 abstract class BaseSettingsItem extends StatelessWidget {
@@ -41,13 +41,7 @@ abstract class BaseSettingsItem extends StatelessWidget {
     this.layoutType = SettingsItemLayout.auto,
   });
 
-  /// Helper for Squircle shape
   ShapeBorder _getShape(double radius) {
-    if (isExpressive) {
-      return ContinuousRectangleBorder(
-        borderRadius: BorderRadius.circular(radius * 2.5),
-      );
-    }
     return RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
   }
 
@@ -148,26 +142,29 @@ abstract class BaseSettingsItem extends StatelessWidget {
       width: dimensions.iconContainerSize,
       height: dimensions.iconContainerSize,
       decoration: BoxDecoration(
-        color: isExpressive
-            ? effectiveAccent.withValues(alpha: 0.12)
-            : Colors.transparent,
-        borderRadius: isExpressive
-            ? BorderRadius.circular(12)
-            : BorderRadius.circular(effectiveCompact ? 8 : 10),
+        color:
+            isExpressive
+                ? effectiveAccent.withValues(alpha: 0.12)
+                : Colors.transparent,
+        borderRadius:
+            isExpressive
+                ? BorderRadius.circular(12)
+                : BorderRadius.circular(effectiveCompact ? 8 : 10),
         shape: isExpressive ? BoxShape.rectangle : BoxShape.rectangle,
       ),
       child: Center(
-        child: (icon != null)
-            ? IconTheme(
-                data: IconThemeData(
-                  color: effectiveIconColor,
-                  size: dimensions.iconSize,
-                ),
-                child: icon!,
-              )
-            : (leading != null)
-            ? leading
-            : const SizedBox.shrink(),
+        child:
+            (icon != null)
+                ? IconTheme(
+                  data: IconThemeData(
+                    color: effectiveIconColor,
+                    size: dimensions.iconSize,
+                  ),
+                  child: icon!,
+                )
+                : (leading != null)
+                ? leading
+                : const SizedBox.shrink(),
       ),
     );
   }
@@ -195,7 +192,7 @@ abstract class BaseSettingsItem extends StatelessWidget {
               fontSize: dimensions.titleFontSize,
             ),
             overflow: TextOverflow.ellipsis,
-            maxLines: (effectiveCompact || isVertical) ? 1 : 2,
+            maxLines: 2,
           ),
           if (description.isNotEmpty) ...[
             SizedBox(height: 2),
@@ -206,7 +203,7 @@ abstract class BaseSettingsItem extends StatelessWidget {
                 fontSize: dimensions.descriptionFontSize,
               ),
               overflow: TextOverflow.ellipsis,
-              maxLines: (effectiveCompact || isVertical) ? 3 : 3,
+              maxLines: 3,
             ),
           ],
         ],
@@ -231,12 +228,13 @@ abstract class BaseSettingsItem extends StatelessWidget {
   ) {
     return ResponsiveDimensions(
       iconSize: effectiveCompact ? 22 : 24,
-      iconContainerSize: effectiveCompact ? 44 : 52,
+      iconContainerSize: effectiveCompact ? 44 : 48,
       titleFontSize: effectiveCompact ? 14 : 16,
       descriptionFontSize: effectiveCompact ? 12 : 13,
-      padding: effectiveCompact
-          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12)
-          : const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding:
+          effectiveCompact
+              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+              : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       spacing: effectiveCompact ? 12 : 16,
     );
   }

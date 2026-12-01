@@ -1,4 +1,5 @@
 import 'package:ani_dash/core/utils/language_utils.dart';
+import 'package:ani_dash/core/utils/episode_source_routing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
@@ -366,6 +367,10 @@ class AnimeMatchService {
       } catch (e) {
         AppLogger.w('Extension search for "$query" failed: $e');
       }
+      // An explicitly selected extension is authoritative. Falling through to
+      // a native provider here produces a native match id that the extension
+      // cannot resolve, which was especially visible with Hindi sources.
+      return const [];
     }
 
     final registry = _ref.read(animeSourceRegistryProvider);
@@ -408,6 +413,7 @@ class AnimeMatchService {
   Future<BaseAnimeModel?> restoreSource(
     String animeId, {
     bool showSnackbar = false,
+    bool verify = true,
   }) async {
     try {
       final repo = _ref.read(sourcePreferenceRepositoryProvider);
@@ -420,100 +426,118 @@ class AnimeMatchService {
       final selection = repo.getSourcePreference(animeId);
       AppLogger.d('Auto-Restore: Selection found=${selection != null}');
 
-      if (selection != null) {
-        if (selection.sourceType == 'legacy') {
-          final targetSourceKey = selection.sourceId ?? 'hianime';
-          final registry = _ref.read(animeSourceRegistryProvider);
-          final provider =
-              registry.get(targetSourceKey) ?? registry.get('hianime');
-          final matchedId = selection.matchedAnimeId ?? animeId;
-          if (provider != null && matchedId.isNotEmpty) {
-            try {
-              if (provider is JustAnimeProvider) {
-                final exists = await provider
-                    .probeAnimeExists(matchedId)
-                    .timeout(const Duration(seconds: 6), onTimeout: () => true);
-                if (exists) {
-                  AppLogger.d(
-                    'Auto-Restore: Fast verified JustAnime for ID $matchedId',
-                  );
-                  _ref
-                      .read(selectedProviderKeyProvider.notifier)
-                      .select(targetSourceKey);
-                  _ref
-                      .read(experimentalProvider.notifier)
-                      .toggleExtensions(false);
-                  return BaseAnimeModel(
-                    id: matchedId,
-                    name: selection.matchedAnimeTitle,
-                    anilistId: int.tryParse(matchedId),
-                  );
-                }
-              }
-              final episodes = await provider
-                  .getEpisodes(matchedId)
-                  .timeout(const Duration(seconds: 20));
-              if (episodes.episodes?.isNotEmpty == true) {
+      if (selection == null) {
+        _ref
+            .read(selectedProviderKeyProvider.notifier)
+            .select(EpisodeSourceRouting.defaultNativeSourceKey);
+        _ref.read(experimentalProvider.notifier).toggleExtensions(false);
+        return null;
+      }
+
+      if (selection.sourceType == 'legacy') {
+        final targetSourceKey =
+            selection.sourceId ?? EpisodeSourceRouting.defaultNativeSourceKey;
+        final registry = _ref.read(animeSourceRegistryProvider);
+        final provider = registry.get(targetSourceKey);
+        final matchedId = selection.matchedAnimeId ?? animeId;
+        if (provider != null && matchedId.isNotEmpty) {
+          // Apply the saved source before network validation. If its saved
+          // match is stale, the following rematch still runs on the correct
+          // per-title provider instead of inheriting the previous anime's.
+          _ref
+              .read(selectedProviderKeyProvider.notifier)
+              .select(targetSourceKey);
+          _ref.read(experimentalProvider.notifier).toggleExtensions(false);
+          if (!verify) {
+            return BaseAnimeModel(
+              id: matchedId,
+              name: selection.matchedAnimeTitle,
+            );
+          }
+          try {
+            if (provider is JustAnimeProvider) {
+              final exists = await provider
+                  .probeAnimeExists(matchedId)
+                  .timeout(const Duration(seconds: 6), onTimeout: () => true);
+              if (exists) {
                 AppLogger.d(
-                  'Auto-Restore: Success with ${provider.providerName}',
+                  'Auto-Restore: Fast verified JustAnime for ID $matchedId',
                 );
-                _ref
-                    .read(selectedProviderKeyProvider.notifier)
-                    .select(targetSourceKey);
-                _ref
-                    .read(experimentalProvider.notifier)
-                    .toggleExtensions(false);
                 return BaseAnimeModel(
                   id: matchedId,
                   name: selection.matchedAnimeTitle,
+                  anilistId: int.tryParse(matchedId),
                 );
               }
-              AppLogger.w('Auto-Restore: Saved match has no episodes');
-            } catch (error) {
-              AppLogger.w('Auto-Restore: Saved match is stale: $error');
             }
-          } else {
-            AppLogger.w('Auto-Restore: Legacy provider not found');
+            final episodes = await provider
+                .getEpisodes(matchedId)
+                .timeout(const Duration(seconds: 20));
+            if (episodes.episodes?.isNotEmpty == true) {
+              AppLogger.d(
+                'Auto-Restore: Success with ${provider.providerName}',
+              );
+              return BaseAnimeModel(
+                id: matchedId,
+                name: selection.matchedAnimeTitle,
+              );
+            }
+            AppLogger.w('Auto-Restore: Saved match has no episodes');
+          } catch (error) {
+            AppLogger.w('Auto-Restore: Saved match is stale: $error');
           }
-        } else if (['mangayomi', 'aniyomi'].contains(selection.sourceType)) {
-          final targetSourceId = selection.sourceId;
-          final bridge = _ref.read(sourceProvider);
-          final matchingSource = bridge.installedAnimeExtensions
-              .firstWhereOrNull((s) => s.id?.toString() == targetSourceId);
-          if (matchingSource != null) {
-            _ref.read(selectedProviderKeyProvider.notifier).clear();
-            _ref.read(sourceProvider.notifier).setActiveSource(matchingSource);
-            _ref.read(experimentalProvider.notifier).toggleExtensions(true);
-          }
+        } else {
+          AppLogger.w('Auto-Restore: Legacy provider not found');
+          _ref
+              .read(selectedProviderKeyProvider.notifier)
+              .select(EpisodeSourceRouting.defaultNativeSourceKey);
+          _ref.read(experimentalProvider.notifier).toggleExtensions(false);
+        }
+      } else if (['mangayomi', 'aniyomi'].contains(selection.sourceType)) {
+        final targetSourceId = selection.sourceId;
+        final bridge = _ref.read(sourceProvider);
+        final matchingSource = bridge.installedAnimeExtensions.firstWhereOrNull(
+          (s) => s.id?.toString() == targetSourceId,
+        );
+        if (matchingSource != null) {
+          _ref.read(selectedProviderKeyProvider.notifier).clear();
+          _ref.read(sourceProvider.notifier).setActiveSource(matchingSource);
+          _ref.read(experimentalProvider.notifier).toggleExtensions(true);
+        } else {
+          _ref
+              .read(selectedProviderKeyProvider.notifier)
+              .select(EpisodeSourceRouting.defaultNativeSourceKey);
+          _ref.read(experimentalProvider.notifier).toggleExtensions(false);
+          return null;
+        }
 
-          // Don't restore if title was "None" or empty or invalid
-          if (selection.matchedAnimeTitle == null ||
-              selection.matchedAnimeTitle!.trim().isEmpty ||
-              selection.matchedAnimeTitle!.toLowerCase() == 'none' ||
-              selection.matchedAnimeId == null ||
-              selection.matchedAnimeId!.trim().isEmpty) {
-            return null;
-          }
+        // Don't restore if title was "None" or empty or invalid
+        if (selection.matchedAnimeTitle == null ||
+            selection.matchedAnimeTitle!.trim().isEmpty ||
+            selection.matchedAnimeTitle!.toLowerCase() == 'none' ||
+            selection.matchedAnimeId == null ||
+            selection.matchedAnimeId!.trim().isEmpty) {
+          return null;
+        }
 
-          AppLogger.d(
-            'Auto-Restore: Restoring extension source ${selection.sourceId}',
+        AppLogger.d(
+          'Auto-Restore: Restoring extension source ${selection.sourceId}',
+        );
+        final sourceNotifier = _ref.read(sourceProvider.notifier);
+        final source = _ref
+            .read(sourceProvider)
+            .installedAnimeExtensions
+            .firstWhereOrNull((s) => s.id.toString() == selection.sourceId);
+
+        if (source != null) {
+          sourceNotifier.setActiveSource(source);
+          AppLogger.d('Auto-Restore: Success');
+          return BaseAnimeModel(
+            id: selection.matchedAnimeId,
+            name: selection.matchedAnimeTitle,
           );
-          final sourceNotifier = _ref.read(sourceProvider.notifier);
-          final source = _ref
-              .read(sourceProvider)
-              .installedAnimeExtensions
-              .firstWhereOrNull((s) => s.id.toString() == selection.sourceId);
-
-          if (source != null) {
-            sourceNotifier.setActiveSource(source);
-            AppLogger.d('Auto-Restore: Success');
-            return BaseAnimeModel(
-              id: selection.matchedAnimeId,
-              name: selection.matchedAnimeTitle,
-            );
-          } else {
-            AppLogger.w('Auto-Restore: Extension source not found');
-          }
+        } else {
+          AppLogger.w('Auto-Restore: Extension source not found');
         }
       }
     } catch (e, st) {

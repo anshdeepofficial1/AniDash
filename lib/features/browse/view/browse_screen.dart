@@ -646,8 +646,8 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen>
                   if (_isSearchFocused && _suggestions.isNotEmpty)
                     Positioned(
                       top: 0,
-                      left: 10,
-                      right: 10,
+                      left: 16,
+                      right: 16,
                       child: Material(
                         elevation: 8,
                         shadowColor: Colors.black54,
@@ -757,7 +757,7 @@ class _Header extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: AnimatedBuilder(
           animation: animation,
           builder: (context, child) {
@@ -783,7 +783,7 @@ class _Header extends StatelessWidget {
                                         style: Theme.of(
                                           context,
                                         ).textTheme.headlineLarge?.copyWith(
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
@@ -849,15 +849,13 @@ class _SearchBar extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color:
               isSearchFocused
                   ? Theme.of(context).colorScheme.primary
-                  : Theme.of(
-                    context,
-                  ).colorScheme.outline.withValues(alpha: 0.2),
+                  : Theme.of(context).colorScheme.outlineVariant,
           width: isSearchFocused ? 2 : 1,
         ),
       ),
@@ -869,7 +867,7 @@ class _SearchBar extends StatelessWidget {
           onSubmitted: (_) => onSearch(),
           onChanged: onSearchChanged,
           decoration: InputDecoration(
-            hintText: 'Search anime titles...',
+            hintText: 'Search anime titles',
             hintStyle: TextStyle(
               color: Theme.of(
                 context,
@@ -957,7 +955,7 @@ class _ResultsGrid extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

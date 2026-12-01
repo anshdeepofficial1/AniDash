@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('EpisodeSourceRouting', () {
+    test('uses JustAnime as the default for untouched titles', () {
+      expect(EpisodeSourceRouting.defaultNativeSourceKey, 'justanime');
+    });
     test('keeps an explicitly selected extension authoritative', () {
       expect(
         EpisodeSourceRouting.shouldUseSelectedExtension(
@@ -30,6 +33,17 @@ void main() {
           hasActiveExtension: false,
         ),
         isFalse,
+      );
+    });
+
+    test('does not silently replace an explicitly selected extension', () {
+      expect(
+        EpisodeSourceRouting.shouldTryNativeFallback(selectedExtension: true),
+        isFalse,
+      );
+      expect(
+        EpisodeSourceRouting.shouldTryNativeFallback(selectedExtension: false),
+        isTrue,
       );
     });
   });

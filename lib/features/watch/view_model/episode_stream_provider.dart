@@ -128,6 +128,16 @@ class EpisodeDataState {
     this.activeProviderKey,
   });
 
+  factory EpisodeDataState.local({
+    required int episode,
+    required List<Subtitle> subtitles,
+    required bool autoEnableSubtitles,
+  }) => EpisodeDataState(
+    selectedEpisode: episode,
+    subtitles: subtitles,
+    selectedSubtitleIdx: (autoEnableSubtitles && subtitles.length > 1) ? 1 : 0,
+  );
+
   bool get isLoading => states.isNotEmpty;
 
   EpisodeDataState copyWith({
@@ -394,11 +404,13 @@ class EpisodeData extends _$EpisodeData {
     required List<Subtitle> subtitles,
   }) {
     final autoEnableSubs = ref.read(playerSettingsProvider).autoEnableSubtitles;
-    state = state.copyWith(
-      selectedEpisode: episode,
+    // Offline playback shares this provider with online playback. Rebuild the
+    // state instead of copyWith so stale online quality/source URLs cannot be
+    // selected while a downloaded file is open (which could also drop audio).
+    state = EpisodeDataState.local(
+      episode: episode,
       subtitles: subtitles,
-      clearError: true,
-      selectedSubtitleIdx: (autoEnableSubs && subtitles.length > 1) ? 1 : 0,
+      autoEnableSubtitles: autoEnableSubs,
     );
   }
 

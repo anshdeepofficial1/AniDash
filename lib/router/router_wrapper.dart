@@ -29,7 +29,7 @@ import 'package:ani_dash/helpers/ui.dart';
 import 'package:ani_dash/router/desktop/mac_desktop_sidebar.dart';
 import 'package:ani_dash/router/desktop/mac_desktop_top_bar.dart';
 import 'package:ani_dash/router/desktop/desktop_adaptive_scaffold.dart';
-import 'package:ani_dash/features/settings/view/widgets/anidash_go_showcase_dialog.dart';
+import 'package:ani_dash/features/settings/view/widgets/release_social_showcase_dialog.dart';
 
 class NavItem {
   final int branchIndex;
@@ -200,7 +200,7 @@ class _AppRouterScreenState extends ConsumerState<AppRouterScreen>
         await ref.read(permissionsProvider.notifier).checkAll();
       } catch (_) {}
       if (mounted) {
-        await AniDashGoShowcaseDialog.showIfNeeded(context);
+        await ReleaseSocialShowcaseDialog.showIfNeeded(context);
       }
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) _checkForScheduledUpdate(isAppOpen: true);
@@ -709,21 +709,11 @@ class _SideNav extends StatelessWidget {
     return Container(
       width: 75,
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(35),
+        color: colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(
-          color:
-              theme.brightness == Brightness.dark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08),
+          color: colorScheme.outlineVariant.withValues(alpha: 0.6),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         children: List.generate(items.length, (index) {
@@ -732,30 +722,38 @@ class _SideNav extends StatelessWidget {
           return Expanded(
             child: Padding(
               padding: const EdgeInsets.all(5),
-              child: InkWell(
-                onTap: () {
-                  if (onTabSelected != null) {
-                    onTabSelected!(item.branchIndex);
-                  } else {
-                    shell.goBranch(item.branchIndex);
-                  }
-                },
-                borderRadius: BorderRadius.circular(30),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    color:
-                        isSelected
-                            ? colorScheme.primary.withValues(alpha: 0.2)
-                            : null,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    item.icon,
-                    color:
-                        isSelected
-                            ? colorScheme.primary
-                            : colorScheme.onSurface,
+              child: Tooltip(
+                message: item.label,
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: item.label,
+                  child: InkWell(
+                    onTap: () {
+                      if (onTabSelected != null) {
+                        onTabSelected!(item.branchIndex);
+                      } else {
+                        shell.goBranch(item.branchIndex);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color:
+                            isSelected ? colorScheme.secondaryContainer : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        item.icon,
+                        color:
+                            isSelected
+                                ? colorScheme.onSecondaryContainer
+                                : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -792,15 +790,12 @@ class _BottomNav extends StatelessWidget {
     final content = Container(
       padding: EdgeInsets.all(compact ? 4 : 6),
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(
-          alpha: blur ? (isDark ? 0.35 : 0.55) : 1,
+        color: colorScheme.surfaceContainer.withValues(
+          alpha: blur ? (isDark ? 0.88 : 0.92) : 1,
         ),
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(
-          color:
-              isDark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08),
+          color: colorScheme.outlineVariant.withValues(alpha: 0.65),
         ),
       ),
       child: Row(
@@ -809,31 +804,39 @@ class _BottomNav extends StatelessWidget {
           final item = items[index];
           final isSelected = shell.currentIndex == item.branchIndex;
           return Expanded(
-            child: InkWell(
-              onTap: () {
-                if (onTabSelected != null) {
-                  onTabSelected!(item.branchIndex);
-                } else {
-                  shell.goBranch(item.branchIndex);
-                }
-              },
-              borderRadius: BorderRadius.circular(100),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: EdgeInsets.symmetric(vertical: compact ? 7 : 10),
-                decoration: BoxDecoration(
-                  color:
-                      isSelected
-                          ? colorScheme.primary.withValues(alpha: 0.2)
-                          : null,
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  item.icon,
-                  size: compact ? 21 : 24,
-                  color:
-                      isSelected ? colorScheme.primary : colorScheme.onSurface,
+            child: Tooltip(
+              message: item.label,
+              child: Semantics(
+                button: true,
+                selected: isSelected,
+                label: item.label,
+                child: InkWell(
+                  onTap: () {
+                    if (onTabSelected != null) {
+                      onTabSelected!(item.branchIndex);
+                    } else {
+                      shell.goBranch(item.branchIndex);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(18),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    padding: EdgeInsets.symmetric(vertical: compact ? 7 : 10),
+                    decoration: BoxDecoration(
+                      color: isSelected ? colorScheme.secondaryContainer : null,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      item.icon,
+                      size: compact ? 21 : 24,
+                      color:
+                          isSelected
+                              ? colorScheme.onSecondaryContainer
+                              : colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -843,16 +846,17 @@ class _BottomNav extends StatelessWidget {
     );
 
     return AnimatedPadding(
-      duration: const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
       padding: EdgeInsets.symmetric(
         horizontal: width * (compact ? 0.16 : 0.08),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(28),
         child:
             blur
                 ? BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: content,
                 )
                 : content,

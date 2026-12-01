@@ -34,7 +34,7 @@ class HomeSectionWidget extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: InkWell(
             onTap: onTitleTap,
             borderRadius: BorderRadius.circular(8),
