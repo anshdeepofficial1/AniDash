@@ -4,14 +4,35 @@ import 'package:ani_dash/core/utils/app_logger.dart';
 
 class CacheStorageService {
   static const String _boxName = 'http_cache_v1';
-  
+
   CacheStorageService._();
   static final CacheStorageService instance = CacheStorageService._();
 
   Box? _box;
+  Future<void>? _initializing;
 
   Future<void> init() async {
     if (_box?.isOpen ?? false) return;
+
+    // Several source requests can begin together when an anime page opens.
+    // Coalesce those callers into one Hive open operation; attempting to open
+    // the same box concurrently can leave healthy providers looking offline.
+    final pending = _initializing;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+
+    final operation = _openBox();
+    _initializing = operation;
+    try {
+      await operation;
+    } finally {
+      _initializing = null;
+    }
+  }
+
+  Future<void> _openBox() async {
     _box = await Hive.openBox(_boxName);
   }
 
@@ -56,7 +77,7 @@ class CacheStorageService {
 
     for (final entry in _box!.toMap().entries) {
       final data = entry.value as Map<dynamic, dynamic>?;
-      
+
       if (data == null || data['ts'] == null || data['duration'] == null) {
         keysToDelete.add(entry.key);
         continue;
@@ -69,7 +90,9 @@ class CacheStorageService {
 
     if (keysToDelete.isNotEmpty) {
       await _box!.deleteAll(keysToDelete);
-      AppLogger.d('[CACHE CLEANUP] Removed ${keysToDelete.length} expired entries');
+      AppLogger.d(
+        '[CACHE CLEANUP] Removed ${keysToDelete.length} expired entries',
+      );
     }
   }
 

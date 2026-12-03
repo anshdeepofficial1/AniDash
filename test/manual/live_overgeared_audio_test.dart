@@ -11,8 +11,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = null;
 
-  setUpAll(() {
-    Hive.init(Directory.systemTemp.path);
+  late Directory hiveDirectory;
+
+  setUpAll(() async {
+    hiveDirectory = await Directory.systemTemp.createTemp(
+      'anidash_live_audio_',
+    );
+    Hive.init(hiveDirectory.path);
+  });
+
+  tearDownAll(() async {
+    await Hive.close();
+    if (await hiveDirectory.exists()) {
+      await hiveDirectory.delete(recursive: true);
+    }
   });
 
   test(

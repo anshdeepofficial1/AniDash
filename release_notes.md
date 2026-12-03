@@ -1,29 +1,31 @@
-# AniDash v4.1.0 — Playback Reliability, Source Memory, and Device Sync
+# AniDash v4.1.1 — Language, Playback, and Reliability Update
 
 ## What changed
 
-### Playback, downloads, and sources
-- Fixed downloaded playback inheriting online quality/source state, which could silence Japanese audio after selecting Auto or 1080p.
-- Downloaded files now keep a dedicated offline playback state; network quality and audio switches are hidden while playing local media.
-- Each anime remembers its own selected source and language without changing the source used by other titles.
-- Source requests and caches are isolated by provider so a late response cannot replace the user's active source.
-- Retained the verified source fallback and provider-health behavior without changing the working video engine.
+### Languages and accessibility
+- Added app-wide language selection with system-language support and right-to-left layouts.
+- Added resilient, cached UI translation while keeping anime, manga, episode, and character names intact.
+- Improved Arabic and other translated layouts without changing media metadata.
 
-### UI and discovery fixes
-- Fixed the manga source picker opening underneath the floating navigation bar.
-- Refined episode source selection, matching, and current-episode positioning.
-- Added a one-time 4.1.0 introduction for **@anidash.official** and AniDash Go.
-- Kept Instagram in About with its proper brand mark and external profile preview.
+### Playback and sources
+- Fixed concurrent HTTP-cache initialization that could make healthy providers appear unavailable when several source requests started together.
+- Verified real episode resolution and media delivery through JustAnime, HiAnime, and AniKoto.
+- Preserved the selected source per title, including Hindi extension routing and authoritative Hindi title/season matching.
+- Kept HLS master playlists when external audio groups are present, preventing silent quality variants.
+- Removed the separate Wi-Fi DNS preflight that could reject playable streams.
 
-### Continue Watching and AniDash Go
-- Exact remote playback timestamps now replace stale local timestamps instead of waiting for the episode to be opened on the phone.
-- Progress synchronization and source routing preserve the active anime, episode, language, and provider context.
-- Retains compact AniDash Go device cards, secure pairing metadata, and device-session management.
+### Reported regressions
+- Settings always provides a reliable route back to the main app.
+- MyAnimeList login state survives transient API failures.
+- Selected seasons, arcs, and current episodes are automatically revealed.
+- Incoming-call audio focus keeps resume pending while AniDash is backgrounded.
 
 ## Verification
-- Flutter analysis and the complete regression suite run before release.
-- Live source diagnostics validate catalogue, episode, server, and final media resolution.
-- All four signed Android APK variants are built by the protected release workflow.
+- Flutter analysis: no issues.
+- Complete automated suite: 201 passed; 4 opt-in live tests skipped in the normal suite.
+- Hindi source and routing suite: 14 passed.
+- Live One Piece episode 440 playback probe: JustAnime, HiAnime, and AniKoto passed.
+- Deterministic HLS audio, source selection, download audio, audio focus, and reported-issue regressions passed.
 
 ## Android downloads
 - **Universal** — safest choice when the device architecture is unknown.
@@ -34,4 +36,4 @@
 AniDash's in-app updater continues offering the same APK architecture already installed on the device.
 
 ---
-**Full changelog**: https://github.com/anshdeepofficial1/AniDash/compare/v4.0.0...v4.1.0
+**Full changelog**: https://github.com/anshdeepofficial1/AniDash/compare/v4.1.0...v4.1.1
