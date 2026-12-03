@@ -44,7 +44,9 @@ class FranchiseWatchOrderItem {
       (format == 'ONA' && (episodes == null || episodes! > 3));
   bool get isMovie => format == 'MOVIE';
   bool get isOvaOrSpecial =>
-      format == 'OVA' || (format == 'ONA' && (episodes != null && episodes! <= 3)) || format == 'SPECIAL';
+      format == 'OVA' ||
+      (format == 'ONA' && (episodes != null && episodes! <= 3)) ||
+      format == 'SPECIAL';
 
   /// Exact episode boundary when the verified watch-order note provides one.
   int? get afterEpisode {
@@ -88,10 +90,11 @@ class FranchiseWatchOrder {
     final unique = <String, FranchiseWatchOrderItem>{};
     for (final item in allItems) {
       final note = item.placementNote?.toLowerCase() ?? '';
-      final title = (item.media.title.english ??
-              item.media.title.romaji ??
-              item.media.title.userPreferred)
-          .toLowerCase();
+      final title =
+          (item.media.title.english ??
+                  item.media.title.romaji ??
+                  item.media.title.userPreferred)
+              .toLowerCase();
       final isRecap =
           note.contains('recap') ||
           item.relationType.toUpperCase() == 'SUMMARY' ||
@@ -112,7 +115,10 @@ class FranchiseWatchOrder {
       }
       unique[item.id] = item;
     }
-    final items = (unique.isNotEmpty ? unique : {for (final i in allItems) i.id: i}).values.toList();
+    final items =
+        (unique.isNotEmpty ? unique : {for (final i in allItems) i.id: i})
+            .values
+            .toList();
     items.sort((a, b) {
       // Prioritize explicit chronological season numbers when both define one
       if (a.seasonNumber != null &&
@@ -145,12 +151,19 @@ class FranchiseWatchOrder {
       if (seenLabels.containsKey(label)) {
         if (item.isMovie && !label.toLowerCase().contains('movie')) {
           label = '$label (Movie)';
-        } else if (item.isOvaOrSpecial && !label.toLowerCase().contains('special')) {
+        } else if (item.isOvaOrSpecial &&
+            !label.toLowerCase().contains('special')) {
           label = '$label (Special)';
         } else {
           final count = seenLabels[label]! + 1;
           seenLabels[label] = count;
-          label = '$label $count';
+          // A bare numeric suffix turns "Season 2" into the visually
+          // misleading "Season 22". Split cours are parts of that season.
+          if (RegExp(r'^Season\s+\d+$', caseSensitive: false).hasMatch(label)) {
+            label = '$label Part $count';
+          } else {
+            label = '$label (${item.displayTitle})';
+          }
         }
       } else {
         seenLabels[label] = 1;
@@ -566,18 +579,12 @@ query (\$id: Int) {
     final visitedBackward = <String>{root.id};
 
     while (true) {
-      UniversalMedia? prequelNode;
-      for (final rel in head.relations) {
-        if (rel.relationType.toUpperCase() == 'PREQUEL') {
-          final cand = pool[rel.media.id] ?? rel.media;
-          final candFormat = cand.format?.toUpperCase() ?? '';
-          // Only trace backward into main story if it's TV, ONA or canon prequel
-          if (candFormat == 'TV' || candFormat == 'TV_SHORT' || candFormat == 'ONA') {
-            prequelNode = cand;
-            break;
-          }
-        }
-      }
+      final prequelNode = _pickCanonicalSeriesRelation(
+        head,
+        pool,
+        relationType: 'PREQUEL',
+        franchiseRoot: root,
+      );
       if (prequelNode != null && !visitedBackward.contains(prequelNode.id)) {
         visitedBackward.add(prequelNode.id);
         head = prequelNode;
@@ -592,18 +599,12 @@ query (\$id: Int) {
     UniversalMedia current = head;
 
     while (true) {
-      UniversalMedia? sequelNode;
-      // First preference: TV / ONA sequel
-      for (final rel in current.relations) {
-        if (rel.relationType.toUpperCase() == 'SEQUEL') {
-          final cand = pool[rel.media.id] ?? rel.media;
-          final candFormat = cand.format?.toUpperCase() ?? '';
-          if (candFormat == 'TV' || candFormat == 'TV_SHORT' || candFormat == 'ONA') {
-            sequelNode = cand;
-            break;
-          }
-        }
-      }
+      UniversalMedia? sequelNode = _pickCanonicalSeriesRelation(
+        current,
+        pool,
+        relationType: 'SEQUEL',
+        franchiseRoot: root,
+      );
 
       // Second preference: Canonical continuation specials/movies (e.g. AoT Final Chapters, Mugen Train Movie)
       if (sequelNode == null) {
@@ -632,7 +633,9 @@ query (\$id: Int) {
 
     // Ensure root is in chain if it is a TV or serialized ONA series and was missed
     if (!chain.any((m) => m.id == root.id) &&
-        (root.format == 'TV' || root.format == 'TV_SHORT' || root.format == 'ONA')) {
+        (root.format == 'TV' ||
+            root.format == 'TV_SHORT' ||
+            root.format == 'ONA')) {
       chain.add(root);
       // Sort chain by release date if disconnected
       chain.sort((a, b) {
@@ -646,6 +649,47 @@ query (\$id: Int) {
     }
 
     return chain;
+  }
+
+  UniversalMedia? _pickCanonicalSeriesRelation(
+    UniversalMedia current,
+    Map<String, UniversalMedia> pool, {
+    required String relationType,
+    required UniversalMedia franchiseRoot,
+  }) {
+    final candidates =
+        current.relations
+            .where((rel) => rel.relationType.toUpperCase() == relationType)
+            .map((rel) => pool[rel.media.id] ?? rel.media)
+            .where((media) {
+              final format = media.format?.toUpperCase() ?? '';
+              return format == 'TV' || format == 'ONA' || format == 'TV_SHORT';
+            })
+            .toList();
+    if (candidates.isEmpty) return null;
+
+    int score(UniversalMedia media) {
+      final format = media.format?.toUpperCase() ?? '';
+      final title = media.title.userPreferred.toLowerCase();
+      var value = switch (format) {
+        'TV' => 100,
+        'ONA' => 60,
+        _ => 10,
+      };
+      if (_hasSignificantTitleOverlap(franchiseRoot, media)) value += 30;
+      if (RegExp(
+        r'\b(?:season|part|cour|chapter)\s*\d+\b',
+        caseSensitive: false,
+      ).hasMatch(title)) {
+        value += 20;
+      }
+      if ((media.duration ?? 0) >= 15) value += 20;
+      if (title.contains('break time') || title.contains('chibi')) value -= 50;
+      return value;
+    }
+
+    candidates.sort((a, b) => score(b).compareTo(score(a)));
+    return candidates.first;
   }
 
   /// Public helper to format clean, chronological season chip labels across any franchise
@@ -723,6 +767,22 @@ query (\$id: Int) {
       final part = hasPart2 ? 'Part 1' : '';
       final label = part.isNotEmpty ? 'Season $sNum $part' : 'Season $sNum';
       return (chipLabel: label, orderLabel: label, seasonNumber: sNum);
+    }
+
+    // Generic catalogue-wide parsing. Providers use several equivalent forms
+    // for split seasons ("Season 2 Part 2", "2nd Season - 2nd Cour",
+    // "Second Season Cour 2", and so on). Resolve those forms before any
+    // franchise-specific presentation rules so a cour can never be mistaken
+    // for a new season or concatenated into labels such as "Season 22".
+    final explicitSeason = _extractExplicitSeasonNumber(clean);
+    final explicitPart = _extractPartOrCourNumber(clean);
+    if (explicitSeason != null && explicitPart != null) {
+      final label = 'Season $explicitSeason Part $explicitPart';
+      return (
+        chipLabel: label,
+        orderLabel: label,
+        seasonNumber: explicitSeason,
+      );
     }
 
     // 4. Word Seasons: "First Season", "Second Season", "Third Season", etc.
@@ -814,10 +874,17 @@ query (\$id: Int) {
     }
 
     // 8. R2 / S2 / Stage syntax (e.g. Code Geass R2, Initial D Second Stage)
-    final rMatch = RegExp(r'\b[RS](\d+)\b', caseSensitive: false).firstMatch(clean);
+    final rMatch = RegExp(
+      r'\b[RS](\d+)\b',
+      caseSensitive: false,
+    ).firstMatch(clean);
     if (rMatch != null) {
       final sNum = int.tryParse(rMatch.group(1) ?? '') ?? tvIndex;
-      return (chipLabel: 'Season $sNum', orderLabel: 'Season $sNum', seasonNumber: sNum);
+      return (
+        chipLabel: 'Season $sNum',
+        orderLabel: 'Season $sNum',
+        seasonNumber: sNum,
+      );
     }
     final stageMatch = RegExp(
       r'\b(First|Second|Third|Fourth|Fifth|Final|2nd|3rd|4th|5th)\s+Stage\b',
@@ -837,7 +904,11 @@ query (\$id: Int) {
         'final': 6,
       };
       final sNum = stageMap[stageMatch.group(1)!.toLowerCase()] ?? tvIndex;
-      return (chipLabel: 'Season $sNum', orderLabel: 'Season $sNum', seasonNumber: sNum);
+      return (
+        chipLabel: 'Season $sNum',
+        orderLabel: 'Season $sNum',
+        seasonNumber: sNum,
+      );
     }
 
     // 9. Demon Slayer: Kimetsu no Yaiba explicit arc recognition
@@ -899,11 +970,7 @@ query (\$id: Int) {
       if (!cleanLower.contains('arc') &&
           !cleanLower.contains('hen') &&
           (format == 'TV' || format == 'TV_SHORT' || format == 'ONA')) {
-        return (
-          chipLabel: 'Season 1',
-          orderLabel: 'Season 1',
-          seasonNumber: 1,
-        );
+        return (chipLabel: 'Season 1', orderLabel: 'Season 1', seasonNumber: 1);
       }
     }
 
@@ -1107,6 +1174,76 @@ query (\$id: Int) {
     }
 
     return (chipLabel: format, orderLabel: format, seasonNumber: null);
+  }
+
+  int? _extractExplicitSeasonNumber(String title) {
+    final numeric = RegExp(
+      r'\bSeason\s*(\d+)\b|\b(\d+)(?:st|nd|rd|th)\s+Season\b',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (numeric != null) {
+      return int.tryParse(numeric.group(1) ?? numeric.group(2) ?? '');
+    }
+
+    final word = RegExp(
+      r'\b(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Season\b',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (word != null) {
+      const values = {
+        'first': 1,
+        'second': 2,
+        'third': 3,
+        'fourth': 4,
+        'fifth': 5,
+        'sixth': 6,
+        'seventh': 7,
+        'eighth': 8,
+        'ninth': 9,
+        'tenth': 10,
+      };
+      return values[word.group(1)!.toLowerCase()];
+    }
+
+    // Common official titles place a Roman season marker before a subtitle,
+    // for example "Mushoku Tensei II: ... Part 2".
+    final roman = RegExp(
+      r'\b(X|IX|VIII|VII|VI|V|IV|III|II)\b(?=\s*(?::|-|Part|Cour|$))',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (roman == null) return null;
+    return const {
+      'ii': 2,
+      'iii': 3,
+      'iv': 4,
+      'v': 5,
+      'vi': 6,
+      'vii': 7,
+      'viii': 8,
+      'ix': 9,
+      'x': 10,
+    }[roman.group(1)!.toLowerCase()];
+  }
+
+  int? _extractPartOrCourNumber(String title) {
+    final suffix = RegExp(
+      r'\b(?:Part|Cour)\s*(\d+)\b',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (suffix != null) return int.tryParse(suffix.group(1)!);
+
+    final ordinal = RegExp(
+      r'\b(\d+)(?:st|nd|rd|th)\s+(?:Part|Cour)\b',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (ordinal != null) return int.tryParse(ordinal.group(1)!);
+
+    final roman = RegExp(
+      r'\b(?:Part|Cour)\s+(II|III|IV)\b',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (roman == null) return null;
+    return const {'ii': 2, 'iii': 3, 'iv': 4}[roman.group(1)!.toLowerCase()];
   }
 
   bool _matchesSeasonNum(UniversalMedia m, int targetSeasonNum) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class GenericSelectionSheet<T> extends StatelessWidget {
   final String title;
@@ -51,7 +52,7 @@ class GenericSelectionSheet<T> extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  LocalizedText(
                     title,
                     style: const TextStyle(
                       fontSize: 18,
@@ -75,7 +76,7 @@ class GenericSelectionSheet<T> extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(32),
                   alignment: Alignment.center,
-                  child: Text(
+                  child: LocalizedText(
                     "No options available",
                     style: TextStyle(
                       color: scheme.onSurface.withValues(alpha: 0.5),
@@ -141,9 +142,10 @@ class _SelectionItem extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: isSelected
-                ? scheme.primary.withValues(alpha: 0.15)
-                : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            color:
+                isSelected
+                    ? scheme.primary.withValues(alpha: 0.15)
+                    : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? scheme.primary : Colors.transparent,
@@ -153,7 +155,7 @@ class _SelectionItem extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   label,
                   style: TextStyle(
                     color: isSelected ? scheme.primary : scheme.onSurface,

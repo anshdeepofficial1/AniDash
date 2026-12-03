@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ani_dash/core/models/universal/universal_page_response.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SectionScreen extends ConsumerStatefulWidget {
   final String title;
@@ -109,7 +110,7 @@ class _SectionScreenState extends ConsumerState<SectionScreen> {
           icon: const Icon(Iconsax.arrow_left_2),
           onPressed: () => context.pop(),
         ),
-        title: Text(widget.title),
+        title: LocalizedText(widget.title),
       ),
       body:
           _items.isEmpty && _isLoading
@@ -125,7 +126,7 @@ class _SectionScreenState extends ConsumerState<SectionScreen> {
                       color: Theme.of(context).colorScheme.outline,
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    LocalizedText(
                       'No anime found',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -139,7 +140,7 @@ class _SectionScreenState extends ConsumerState<SectionScreen> {
                         _fetchData();
                       },
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Retry'),
+                      label: const LocalizedText('Retry'),
                     ),
                   ],
                 ),
@@ -162,9 +163,9 @@ class _SectionScreenState extends ConsumerState<SectionScreen> {
                                 ? FilledButton.tonalIcon(
                                   onPressed: _fetchData,
                                   icon: const Icon(Icons.expand_more_rounded),
-                                  label: const Text('Show More'),
+                                  label: const LocalizedText('Show More'),
                                 )
-                                : const Text('You reached the end'),
+                                : const LocalizedText('You reached the end'),
                       ),
                     );
                   }
@@ -240,7 +241,7 @@ class _SectionScreenState extends ConsumerState<SectionScreen> {
                           Container(
                             width: 42,
                             alignment: Alignment.center,
-                            child: Text(
+                            child: LocalizedText(
                               '#$rank',
                               style: Theme.of(
                                 context,
@@ -269,12 +270,12 @@ class _SectionScreenState extends ConsumerState<SectionScreen> {
                           ),
                         ],
                       ),
-                      title: Text(
+                      title: LocalizedText(
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      subtitle: Text(
+                      subtitle: LocalizedText(
                         [
                           if (media.averageScore != null)
                             '★ ${media.averageScore!.toStringAsFixed(1)}',

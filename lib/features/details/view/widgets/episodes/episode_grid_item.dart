@@ -4,6 +4,7 @@ import 'package:ani_dash/data/hive/models/anime_watch_progress_model.dart';
 import 'package:ani_dash/features/details/view/widgets/episodes/episode_thumbnail.dart';
 import 'package:ani_dash/features/downloads/model/download_item.dart';
 import 'package:ani_dash/features/downloads/model/download_status.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeGridItem extends StatelessWidget {
   final EpisodeDataModel episode;
@@ -37,24 +38,16 @@ class EpisodeGridItem extends StatelessWidget {
     this.isSelectionMode = false,
   });
 
-
   Widget _buildGridDownloadIcon(ThemeData theme) {
     if (download == null) {
-      return const Icon(
-        Icons.download_rounded,
-        size: 14,
-        color: Colors.white,
-      );
+      return const Icon(Icons.download_rounded, size: 14, color: Colors.white);
     }
     switch (download!.state) {
       case DownloadStatus.downloading:
         return const SizedBox(
           width: 14,
           height: 14,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
+          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
         );
       case DownloadStatus.paused:
         return const Icon(
@@ -186,7 +179,10 @@ class EpisodeGridItem extends StatelessWidget {
                       bottom: 4,
                       right: 4,
                       child: InkWell(
-                        onTap: download?.state == DownloadStatus.downloaded ? onMoreOptions : onDownload,
+                        onTap:
+                            download?.state == DownloadStatus.downloaded
+                                ? onMoreOptions
+                                : onDownload,
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
@@ -217,7 +213,7 @@ class EpisodeGridItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     'Episode $episodeNumber',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
@@ -226,7 +222,7 @@ class EpisodeGridItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     episode.title ?? 'Episode $episodeNumber',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -247,14 +243,16 @@ class EpisodeGridItem extends StatelessWidget {
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.25,
+                        ),
                         border: Border.all(
                           color: theme.colorScheme.primary,
                           width: 1.0,
                         ),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         'MIXED',
                         style: TextStyle(
                           color: theme.colorScheme.primary,
@@ -272,17 +270,23 @@ class EpisodeGridItem extends StatelessWidget {
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.10,
+                        ),
                         border: Border.all(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.5),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.5,
+                          ),
                           width: 0.8,
                         ),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         'FILLER',
                         style: TextStyle(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.85),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.85,
+                          ),
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.4,

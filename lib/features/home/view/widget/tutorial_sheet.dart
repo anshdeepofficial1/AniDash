@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 void showTutorialSheet(BuildContext context) {
   showModalBottomSheet(
@@ -26,27 +27,32 @@ class _TutorialSheetState extends State<TutorialSheet> {
   final List<Map<String, dynamic>> _steps = [
     {
       'title': 'Welcome to AniDash Extensions!',
-      'description': 'We have moved to a new Extension System for fetching videos. This means you can download your favorite Anime and Manga sources dynamically without app updates!',
+      'description':
+          'We have moved to a new Extension System for fetching videos. This means you can download your favorite Anime and Manga sources dynamically without app updates!',
       'icon': Iconsax.global_refresh,
     },
     {
       'title': 'Step 1: Go to Settings',
-      'description': 'First, open the Settings menu by tapping the gear icon on the top right of the Home screen.',
+      'description':
+          'First, open the Settings menu by tapping the gear icon on the top right of the Home screen.',
       'icon': Iconsax.setting_2,
     },
     {
       'title': 'Step 2: Open Extensions',
-      'description': 'In Settings, look for the "Extensions" tab. Tap on it to open the extension manager.',
+      'description':
+          'In Settings, look for the "Extensions" tab. Tap on it to open the extension manager.',
       'icon': Icons.extension_outlined,
     },
     {
       'title': 'Step 3: Install Sources',
-      'description': 'You will see a list of available sources. Tap "Install" on the ones you want (like Gojo, Gogoanime, etc.).',
+      'description':
+          'You will see a list of available sources. Tap "Install" on the ones you want (like Gojo, Gogoanime, etc.).',
       'icon': Iconsax.document_download,
     },
     {
       'title': 'Step 4: Start Watching!',
-      'description': 'Once installed, the app will automatically use them to fetch episodes and streams when you tap on an Anime. Enjoy!',
+      'description':
+          'Once installed, the app will automatically use them to fetch episodes and streams when you tap on an Anime. Enjoy!',
       'icon': Iconsax.play_circle,
     },
   ];
@@ -71,7 +77,7 @@ class _TutorialSheetState extends State<TutorialSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Container(
       height: MediaQuery.of(context).size.height * 0.6,
       decoration: BoxDecoration(
@@ -84,9 +90,11 @@ class _TutorialSheetState extends State<TutorialSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              LocalizedText(
                 'How to Watch',
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -111,16 +119,20 @@ class _TutorialSheetState extends State<TutorialSheet> {
                       color: theme.colorScheme.primary,
                     ),
                     const SizedBox(height: 32),
-                    Text(
+                    LocalizedText(
                       step['title'],
-                      style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    LocalizedText(
                       step['description'],
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.7,
+                        ),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -141,9 +153,12 @@ class _TutorialSheetState extends State<TutorialSheet> {
                     width: _currentPage == index ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: _currentPage == index 
-                          ? theme.colorScheme.primary 
-                          : theme.colorScheme.primary.withValues(alpha: 0.3),
+                      color:
+                          _currentPage == index
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withValues(
+                                alpha: 0.3,
+                              ),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -151,7 +166,9 @@ class _TutorialSheetState extends State<TutorialSheet> {
               ),
               FilledButton(
                 onPressed: _nextPage,
-                child: Text(_currentPage == _steps.length - 1 ? 'Got it!' : 'Next'),
+                child: LocalizedText(
+                  _currentPage == _steps.length - 1 ? 'Got it!' : 'Next',
+                ),
               ),
             ],
           ),

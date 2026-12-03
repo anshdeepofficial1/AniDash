@@ -8,6 +8,8 @@ import 'package:ani_dash/core/repositories/anime_repository.dart';
 import 'package:ani_dash/core/utils/app_logger.dart';
 import 'package:ani_dash/shared/providers/anilist_service_provider.dart';
 import 'package:ani_dash/shared/providers/mal_service_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class TrackerSearchSheet extends ConsumerStatefulWidget {
   final TrackerType type;
@@ -136,7 +138,7 @@ class _TrackerSearchSheetState extends ConsumerState<TrackerSearchSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            LocalizedText(
               'Link to ${widget.type.name.toUpperCase()}',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -150,7 +152,9 @@ class _TrackerSearchSheetState extends ConsumerState<TrackerSearchSheet> {
               onSubmitted: (_) => _search(),
               autofocus: widget.initialQuery.isEmpty,
               decoration: InputDecoration(
-                hintText: 'Search anime...',
+                hintText: AppLocalizationController.instance.translate(
+                  'Search anime...',
+                ),
                 filled: true,
                 fillColor: colorScheme.surfaceContainerHighest.withValues(
                   alpha: 0.5,
@@ -185,7 +189,7 @@ class _TrackerSearchSheetState extends ConsumerState<TrackerSearchSheet> {
 
     if (_error != null) {
       return Center(
-        child: Text(
+        child: LocalizedText(
           'Error: $_error',
           style: TextStyle(
             color: colorScheme.error,
@@ -198,7 +202,7 @@ class _TrackerSearchSheetState extends ConsumerState<TrackerSearchSheet> {
 
     if (_results.isEmpty && _controller.text.isNotEmpty) {
       return Center(
-        child: Text(
+        child: LocalizedText(
           'No results found.',
           style: TextStyle(color: colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
@@ -250,7 +254,7 @@ class _TrackerSearchSheetState extends ConsumerState<TrackerSearchSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        LocalizedText(
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -260,7 +264,7 @@ class _TrackerSearchSheetState extends ConsumerState<TrackerSearchSheet> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        LocalizedText(
                           media.status?.toUpperCase() ?? 'UNKNOWN',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.primary,

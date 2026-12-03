@@ -1,6 +1,7 @@
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ExtensionPreferenceScreen extends ConsumerStatefulWidget {
   final Source source;
@@ -32,12 +33,12 @@ class _ExtensionPreferenceScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.source.name ?? "Unknown")),
+      appBar: AppBar(title: LocalizedText(widget.source.name ?? "Unknown")),
       body: ListView(
         children: [
           ..._preferences.map((e) {
             Widget titleText(String text) {
-              return Text(
+              return LocalizedText(
                 text,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -49,7 +50,7 @@ class _ExtensionPreferenceScreenState
             }
 
             Widget subtitleText(String text) {
-              return Text(
+              return LocalizedText(
                 text,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -112,7 +113,7 @@ class _ExtensionPreferenceScreenState
                       context: context,
                       builder: (context) {
                         return AlertDialog(
-                          title: Text(pref.title ?? ""),
+                          title: LocalizedText(pref.title ?? ""),
                           content: SingleChildScrollView(
                             child: RadioGroup<int>(
                               groupValue: pref.valueIndex,
@@ -131,7 +132,7 @@ class _ExtensionPreferenceScreenState
                                   index,
                                 ) {
                                   return RadioListTile<int>(
-                                    title: Text(entries[index]),
+                                    title: LocalizedText(entries[index]),
                                     value: index,
                                   );
                                 }),
@@ -141,7 +142,7 @@ class _ExtensionPreferenceScreenState
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('Cancel'),
+                              child: const LocalizedText('Cancel'),
                             ),
                           ],
                         );
@@ -165,7 +166,7 @@ class _ExtensionPreferenceScreenState
                         return StatefulBuilder(
                           builder: (context, setStateDialog) {
                             return AlertDialog(
-                              title: Text(pref.title ?? ""),
+                              title: LocalizedText(pref.title ?? ""),
                               content: SingleChildScrollView(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -177,7 +178,7 @@ class _ExtensionPreferenceScreenState
                                       value,
                                     );
                                     return CheckboxListTile(
-                                      title: Text(entries[index]),
+                                      title: LocalizedText(entries[index]),
                                       value: isSelected,
                                       onChanged: (checked) {
                                         setStateDialog(() {
@@ -195,7 +196,7 @@ class _ExtensionPreferenceScreenState
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context),
-                                  child: const Text('Cancel'),
+                                  child: const LocalizedText('Cancel'),
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -209,7 +210,7 @@ class _ExtensionPreferenceScreenState
                                       newList,
                                     );
                                   },
-                                  child: const Text('OK'),
+                                  child: const LocalizedText('OK'),
                                 ),
                               ],
                             );
@@ -230,14 +231,16 @@ class _ExtensionPreferenceScreenState
                       context: context,
                       builder: (context) {
                         return AlertDialog(
-                          title: Text(pref.dialogTitle ?? pref.title ?? "Edit"),
+                          title: LocalizedText(
+                            pref.dialogTitle ?? pref.title ?? "Edit",
+                          ),
                           content: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (pref.dialogMessage != null)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 16.0),
-                                  child: Text(pref.dialogMessage!),
+                                  child: LocalizedText(pref.dialogMessage!),
                                 ),
                               TextField(
                                 controller: controller,
@@ -250,7 +253,7 @@ class _ExtensionPreferenceScreenState
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('Cancel'),
+                              child: const LocalizedText('Cancel'),
                             ),
                             TextButton(
                               onPressed: () {
@@ -264,7 +267,7 @@ class _ExtensionPreferenceScreenState
                                   newValue,
                                 );
                               },
-                              child: const Text('OK'),
+                              child: const LocalizedText('OK'),
                             ),
                           ],
                         );

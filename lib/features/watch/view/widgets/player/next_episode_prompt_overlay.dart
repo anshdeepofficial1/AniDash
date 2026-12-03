@@ -12,6 +12,7 @@ import 'package:ani_dash/core/services/franchise_service.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:ani_dash/shared/providers/anime_source_provider.dart';
 import 'package:ani_dash/helpers/anime_match_search.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 final _storyMovieCueProvider = FutureProvider.autoDispose.family<
   FranchiseWatchOrderItem?,
@@ -218,7 +219,7 @@ class _NextEpisodePromptOverlayState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
+                              LocalizedText(
                                 'Up Next: Ep $nextEpNum',
                                 style: const TextStyle(
                                   color: Colors.white,
@@ -230,7 +231,7 @@ class _NextEpisodePromptOverlayState
                               ),
                               if (nextEp?.title != null &&
                                   nextEp!.title!.isNotEmpty)
-                                Text(
+                                LocalizedText(
                                   nextEp.title!,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.7),
@@ -257,7 +258,7 @@ class _NextEpisodePromptOverlayState
                                     Icons.play_arrow_rounded,
                                     size: 16,
                                   ),
-                                  label: const Text(
+                                  label: const LocalizedText(
                                     'Play Now',
                                     style: TextStyle(
                                       fontSize: 11,
@@ -346,7 +347,7 @@ class _StoryMoviePrompt extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  const LocalizedText(
                     'Story movie available in English Dub',
                     style: TextStyle(
                       color: Colors.white,
@@ -355,7 +356,7 @@ class _StoryMoviePrompt extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  LocalizedText(
                     movie.displayTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -366,7 +367,7 @@ class _StoryMoviePrompt extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     'Recommended before Episode $nextEpisode',
                     style: const TextStyle(color: Colors.white70, fontSize: 10),
                   ),
@@ -385,7 +386,7 @@ class _StoryMoviePrompt extends StatelessWidget {
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white38),
                 ),
-                child: const Text('Skip & Play Episode'),
+                child: const LocalizedText('Skip & Play Episode'),
               ),
             ),
             const SizedBox(width: 8),
@@ -393,7 +394,7 @@ class _StoryMoviePrompt extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onWatch,
                 icon: const Icon(Icons.movie_filter_rounded, size: 17),
-                label: const Text('Watch Movie'),
+                label: const LocalizedText('Watch Movie'),
               ),
             ),
           ],

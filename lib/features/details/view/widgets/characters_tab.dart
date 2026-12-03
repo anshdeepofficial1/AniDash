@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class CharactersTab extends StatefulWidget {
   final List<UniversalCharacter> characters;
@@ -66,7 +67,7 @@ class _CharactersTabState extends State<CharactersTab> {
               ).colorScheme.onSurface.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
-            Text(
+            LocalizedText(
               'No characters found',
               style: TextStyle(
                 color: Theme.of(
@@ -79,7 +80,7 @@ class _CharactersTabState extends State<CharactersTab> {
               ElevatedButton.icon(
                 onPressed: widget.onRetry,
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Retry'),
+                label: const LocalizedText('Retry'),
               ),
             ],
           ],
@@ -142,12 +143,14 @@ class _CharacterCard extends StatelessWidget {
             CachedNetworkImage(
               imageUrl: character.image!,
               fit: BoxFit.cover,
-              placeholder: (context, url) =>
-                  Container(color: theme.colorScheme.surfaceContainerHigh),
-              errorWidget: (context, url, error) => Container(
-                color: theme.colorScheme.surfaceContainerHigh,
-                child: const Icon(Icons.person),
-              ),
+              placeholder:
+                  (context, url) =>
+                      Container(color: theme.colorScheme.surfaceContainerHigh),
+              errorWidget:
+                  (context, url, error) => Container(
+                    color: theme.colorScheme.surfaceContainerHigh,
+                    child: const Icon(Icons.person),
+                  ),
             )
           else
             Container(
@@ -182,7 +185,7 @@ class _CharacterCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                LocalizedText(
                   character.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -194,7 +197,7 @@ class _CharacterCard extends StatelessWidget {
                 ),
                 if (character.role != null) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     character.role!,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),

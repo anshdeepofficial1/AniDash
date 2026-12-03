@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AppTourStep {
   final IconData icon;
@@ -160,16 +161,21 @@ class _AppTourDialogState extends State<AppTourDialog> {
                   // Top progress indicator header
                   Container(
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
-                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                    color: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.3,
+                    ),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text(
+                          child: LocalizedText(
                             'Step ${_currentStep + 1} of $totalSteps',
                             style: theme.textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -188,11 +194,15 @@ class _AppTourDialogState extends State<AppTourDialog> {
                               height: 6,
                               width: isCurrent ? 20 : 6,
                               decoration: BoxDecoration(
-                                color: isCurrent
-                                    ? colorScheme.primary
-                                    : (isPassed
-                                        ? colorScheme.primary.withValues(alpha: 0.5)
-                                        : colorScheme.outlineVariant.withValues(alpha: 0.4)),
+                                color:
+                                    isCurrent
+                                        ? colorScheme.primary
+                                        : (isPassed
+                                            ? colorScheme.primary.withValues(
+                                              alpha: 0.5,
+                                            )
+                                            : colorScheme.outlineVariant
+                                                .withValues(alpha: 0.4)),
                                 borderRadius: BorderRadius.circular(3),
                               ),
                             );
@@ -210,7 +220,8 @@ class _AppTourDialogState extends State<AppTourDialog> {
                         controller: _pageController,
                         physics: const BouncingScrollPhysics(),
                         itemCount: totalSteps,
-                        onPageChanged: (index) => setState(() => _currentStep = index),
+                        onPageChanged:
+                            (index) => setState(() => _currentStep = index),
                         itemBuilder: (context, index) {
                           final step = _steps[index];
                           return Padding(
@@ -223,10 +234,14 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                   width: 64,
                                   height: 64,
                                   decoration: BoxDecoration(
-                                    color: colorScheme.primary.withValues(alpha: 0.12),
+                                    color: colorScheme.primary.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: colorScheme.primary.withValues(alpha: 0.35),
+                                      color: colorScheme.primary.withValues(
+                                        alpha: 0.35,
+                                      ),
                                       width: 2,
                                     ),
                                   ),
@@ -238,12 +253,16 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                 ),
                                 const SizedBox(height: 16),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: colorScheme.secondaryContainer.withValues(alpha: 0.7),
+                                    color: colorScheme.secondaryContainer
+                                        .withValues(alpha: 0.7),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: Text(
+                                  child: LocalizedText(
                                     step.badge.toUpperCase(),
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
@@ -253,7 +272,7 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                Text(
+                                LocalizedText(
                                   step.title,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.titleLarge?.copyWith(
@@ -261,7 +280,7 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                Text(
+                                LocalizedText(
                                   step.description,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -271,9 +290,13 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                 ),
                                 const SizedBox(height: 12),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                    color: colorScheme.surfaceContainerHighest
+                                        .withValues(alpha: 0.5),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
@@ -286,12 +309,13 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                       ),
                                       const SizedBox(width: 8),
                                       Flexible(
-                                        child: Text(
+                                        child: LocalizedText(
                                           step.tip,
-                                          style: theme.textTheme.bodySmall?.copyWith(
-                                            color: colorScheme.onSurface,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: colorScheme.onSurface,
+                                                fontWeight: FontWeight.w500,
+                                              ),
                                         ),
                                       ),
                                     ],
@@ -312,7 +336,9 @@ class _AppTourDialogState extends State<AppTourDialog> {
                       color: colorScheme.surface,
                       border: Border(
                         top: BorderSide(
-                          color: colorScheme.outlineVariant.withValues(alpha: 0.2),
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.2,
+                          ),
                         ),
                       ),
                     ),
@@ -324,9 +350,12 @@ class _AppTourDialogState extends State<AppTourDialog> {
                           onPressed: _completeTour,
                           style: TextButton.styleFrom(
                             foregroundColor: colorScheme.onSurfaceVariant,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                           ),
-                          child: const Text(
+                          child: const LocalizedText(
                             'Skip Tour',
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
@@ -339,17 +368,22 @@ class _AppTourDialogState extends State<AppTourDialog> {
                             backgroundColor: colorScheme.primary,
                             foregroundColor: colorScheme.onPrimary,
                             elevation: 2,
-                            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 22,
+                              vertical: 13,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           iconAlignment: IconAlignment.end,
                           icon: Icon(
-                            isLastStep ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
+                            isLastStep
+                                ? Icons.check_circle_rounded
+                                : Icons.arrow_forward_rounded,
                             size: 18,
                           ),
-                          label: Text(
+                          label: LocalizedText(
                             isLastStep ? "Start Exploring" : 'Next',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,

@@ -5,6 +5,7 @@ import 'package:ani_dash/features/news/view/widgets/news_card.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
 import 'package:ani_dash/core/constants/anidash_social.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class HomeNewsSection extends ConsumerWidget {
   const HomeNewsSection({super.key});
@@ -29,7 +30,10 @@ class HomeNewsSection extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Latest News', style: theme.textTheme.titleLarge),
+                  LocalizedText(
+                    'Latest News',
+                    style: theme.textTheme.titleLarge,
+                  ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

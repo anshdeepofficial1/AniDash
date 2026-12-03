@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/features/home/model/home_section.dart';
 import 'package:ani_dash/shared/providers/settings/home_layout_notifier.dart';
 import 'package:ani_dash/shared/providers/anime_repo_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class HomeSettingsScreen extends ConsumerWidget {
   final bool noAppBar;
@@ -24,7 +25,7 @@ class HomeSettingsScreen extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Home Layout'),
+        title: const LocalizedText('Home Layout'),
         forceMaterialTransparency: true,
         actions: [
           IconButton(
@@ -162,14 +163,14 @@ class ReorderableLayout extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             section.title,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          LocalizedText(
                             HomeSectionLabel.fromType(section.type),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -228,7 +229,7 @@ class AddWatchlistDialog {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              LocalizedText(
                 'Add Watchlist Row',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
@@ -238,7 +239,7 @@ class AddWatchlistDialog {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  title: Text(status.toUpperCase()),
+                  title: LocalizedText(status.toUpperCase()),
                   trailing: const Icon(Iconsax.add),
                   onTap: () {
                     ref

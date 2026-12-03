@@ -11,6 +11,7 @@ import 'package:ani_dash/core/models/settings/theme_model.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/ui/brand_logo.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ThemeSettingsScreen extends ConsumerWidget {
   const ThemeSettingsScreen({super.key});
@@ -27,7 +28,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Theme Settings'),
+        title: const LocalizedText('Theme Settings'),
         forceMaterialTransparency: true,
       ),
       body: Padding(
@@ -344,7 +345,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
                             );
                           },
                           leading: _buildListIcon(scheme),
-                          title: Text(_formatSchemeName(scheme.name)),
+                          title: LocalizedText(_formatSchemeName(scheme.name)),
                           trailing:
                               isSelected
                                   ? Icon(
@@ -385,7 +386,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
                         child: FilledButton.icon(
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.check_rounded),
-                          label: const Text(
+                          label: const LocalizedText(
                             'Done',
                             style: TextStyle(
                               fontSize: 16,
@@ -472,7 +473,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
                         padding: EdgeInsets.fromLTRB(20, 18, 20, 8),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text(
+                          child: LocalizedText(
                             'Custom Color Scheme',
                             style: TextStyle(
                               fontSize: 22,
@@ -541,7 +542,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
                             Expanded(
                               child: OutlinedButton(
                                 onPressed: () => Navigator.pop(sheetContext),
-                                child: const Text('Cancel'),
+                                child: const LocalizedText('Cancel'),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -560,7 +561,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
                                   );
                                   Navigator.pop(sheetContext);
                                 },
-                                child: const Text('Done'),
+                                child: const LocalizedText('Done'),
                               ),
                             ),
                           ],
@@ -584,8 +585,8 @@ class ThemeSettingsScreen extends ConsumerWidget {
   ) {
     return ListTile(
       onTap: onTap,
-      title: Text(title),
-      subtitle: Text(description),
+      title: LocalizedText(title),
+      subtitle: LocalizedText(description),
       trailing: Container(
         width: 38,
         height: 38,
@@ -605,7 +606,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
       builder:
           (context) => AlertDialog(
             scrollable: true,
-            title: const Text('Choose Color'),
+            title: const LocalizedText('Choose Color'),
             content: ColorPicker(
               color: initial,
               onColorChanged: (value) => draft = value,
@@ -624,11 +625,11 @@ class ThemeSettingsScreen extends ConsumerWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, draft),
-                child: const Text('Select'),
+                child: const LocalizedText('Select'),
               ),
             ],
           ),

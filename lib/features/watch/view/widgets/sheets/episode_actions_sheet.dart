@@ -12,6 +12,7 @@ import 'package:ani_dash/features/watch/view_model/episode_stream_provider.dart'
 import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
 import 'package:ani_dash/features/watch/view_model/watch_sync_notifier.dart';
 import 'package:ani_dash/shared/ui/sponsor/sponsor_dialog.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeActionsSheet extends ConsumerWidget {
   final String mediaId;
@@ -51,9 +52,10 @@ class EpisodeActionsSheet extends ConsumerWidget {
     final player = ref.watch(playerStateProvider);
     final epData = ref.read(episodeListProvider).getEpisode(episodeNumber);
 
-    final titleText = isMovie
-        ? (animeTitle ?? 'Movie Options')
-        : (episodeTitle ?? 'Episode $episodeNumber Options');
+    final titleText =
+        isMovie
+            ? (animeTitle ?? 'Movie Options')
+            : (episodeTitle ?? 'Episode $episodeNumber Options');
 
     return SafeArea(
       child: Padding(
@@ -79,8 +81,10 @@ class EpisodeActionsSheet extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isMovie ? 'Movie Details & Actions' : 'Episode $episodeNumber Actions',
+                      LocalizedText(
+                        isMovie
+                            ? 'Movie Details & Actions'
+                            : 'Episode $episodeNumber Actions',
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -88,7 +92,7 @@ class EpisodeActionsSheet extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      LocalizedText(
                         titleText,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -116,13 +120,17 @@ class EpisodeActionsSheet extends ConsumerWidget {
                     : Icons.check_circle_outline_rounded,
                 color: isWatched ? Colors.green : colorScheme.onSurfaceVariant,
               ),
-              title: Text(
+              title: LocalizedText(
                 isWatched
-                    ? (isMovie ? 'Mark movie as unwatched' : 'Mark episode as unwatched')
-                    : (isMovie ? 'Mark movie as watched' : 'Mark episode as watched'),
+                    ? (isMovie
+                        ? 'Mark movie as unwatched'
+                        : 'Mark episode as unwatched')
+                    : (isMovie
+                        ? 'Mark movie as watched'
+                        : 'Mark episode as watched'),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: Text(
+              subtitle: LocalizedText(
                 isWatched
                     ? 'Currently marked as completed'
                     : 'Update your watchlist & progress tracker',
@@ -133,8 +141,11 @@ class EpisodeActionsSheet extends ConsumerWidget {
                   mediaId,
                   EpisodeProgress(
                     episodeNumber: episodeNumber,
-                    episodeTitle: episodeTitle ?? (isMovie ? 'Movie' : 'Episode $episodeNumber'),
-                    episodeThumbnail: epData?.thumbnail ?? progress?.episodeThumbnail,
+                    episodeTitle:
+                        episodeTitle ??
+                        (isMovie ? 'Movie' : 'Episode $episodeNumber'),
+                    episodeThumbnail:
+                        epData?.thumbnail ?? progress?.episodeThumbnail,
                     progressInSeconds: !isWatched ? 1440 : 0,
                     durationInSeconds: 1440,
                     isCompleted: !isWatched,
@@ -142,10 +153,12 @@ class EpisodeActionsSheet extends ConsumerWidget {
                   ),
                 );
                 if (!isWatched) {
-                  ref.read(watchSyncProvider.notifier).updateTracking(
-                    mediaId: mediaId,
-                    episodeNum: episodeNumber,
-                  );
+                  ref
+                      .read(watchSyncProvider.notifier)
+                      .updateTracking(
+                        mediaId: mediaId,
+                        episodeNum: episodeNumber,
+                      );
                 }
               },
             ),
@@ -154,11 +167,11 @@ class EpisodeActionsSheet extends ConsumerWidget {
             ListTile(
               dense: true,
               leading: const Icon(Iconsax.timer_1),
-              title: const Text(
+              title: const LocalizedText(
                 'Jump to timestamp',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
-              trailing: Text(
+              trailing: LocalizedText(
                 _formatDuration(player.position),
                 style: TextStyle(
                   color: colorScheme.primary,
@@ -176,15 +189,16 @@ class EpisodeActionsSheet extends ConsumerWidget {
                 showDialog(
                   context: rootNavContext,
                   useRootNavigator: true,
-                  builder: (ctx) => JumpToTimeDialog(
-                    currentPosition: playerState.position,
-                    totalDuration: playerState.duration,
-                    title: 'Jump to Time',
-                    actionLabel: 'Jump',
-                    onJump: (targetDuration) {
-                      playerNotifier.seek(targetDuration);
-                    },
-                  ),
+                  builder:
+                      (ctx) => JumpToTimeDialog(
+                        currentPosition: playerState.position,
+                        totalDuration: playerState.duration,
+                        title: 'Jump to Time',
+                        actionLabel: 'Jump',
+                        onJump: (targetDuration) {
+                          playerNotifier.seek(targetDuration);
+                        },
+                      ),
                 );
               },
             ),
@@ -193,11 +207,13 @@ class EpisodeActionsSheet extends ConsumerWidget {
             ListTile(
               dense: true,
               leading: const Icon(Icons.share_rounded),
-              title: Text(
+              title: LocalizedText(
                 isMovie ? 'Share movie' : 'Share episode',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text('Share with friends or social media'),
+              subtitle: const LocalizedText(
+                'Share with friends or social media',
+              ),
               onTap: () async {
                 onDismiss();
                 await ShareLinkService.shareEpisode(
@@ -209,15 +225,16 @@ class EpisodeActionsSheet extends ConsumerWidget {
             ),
 
             // 4. About / Synopsis
-            if (episodeDescription != null && episodeDescription!.trim().isNotEmpty)
+            if (episodeDescription != null &&
+                episodeDescription!.trim().isNotEmpty)
               ListTile(
                 dense: true,
                 leading: const Icon(Icons.info_outline_rounded),
-                title: Text(
+                title: LocalizedText(
                   isMovie ? 'About this movie' : 'Episode synopsis',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text(
+                subtitle: LocalizedText(
                   episodeDescription!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -226,21 +243,28 @@ class EpisodeActionsSheet extends ConsumerWidget {
                   onDismiss();
                   showDialog(
                     context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(isMovie ? (animeTitle ?? 'Synopsis') : 'Episode $episodeNumber Synopsis'),
-                      content: SingleChildScrollView(
-                        child: Text(
-                          episodeDescription!,
-                          style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                    builder:
+                        (ctx) => AlertDialog(
+                          title: LocalizedText(
+                            isMovie
+                                ? (animeTitle ?? 'Synopsis')
+                                : 'Episode $episodeNumber Synopsis',
+                          ),
+                          content: SingleChildScrollView(
+                            child: LocalizedText(
+                              episodeDescription!,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const LocalizedText('Close'),
+                            ),
+                          ],
                         ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Close'),
-                        ),
-                      ],
-                    ),
                   );
                 },
               ),
@@ -249,34 +273,43 @@ class EpisodeActionsSheet extends ConsumerWidget {
             ListTile(
               dense: true,
               leading: const Icon(Icons.refresh_rounded),
-              title: const Text(
+              title: const LocalizedText(
                 'Reload stream',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text('Clear episode stream cache & re-fetch'),
+              subtitle: const LocalizedText(
+                'Clear episode stream cache & re-fetch',
+              ),
               onTap: () async {
                 onDismiss();
-                ref.read(episodeDataProvider.notifier).clearEpisodeCache(
-                  mediaId: mediaId,
-                  episodeNumber: episodeNumber,
-                );
-                await ref.read(episodeDataProvider.notifier).loadEpisode(
-                  ep: episodeNumber,
-                  play: true,
-                  mediaId: mediaId,
-                );
+                ref
+                    .read(episodeDataProvider.notifier)
+                    .clearEpisodeCache(
+                      mediaId: mediaId,
+                      episodeNumber: episodeNumber,
+                    );
+                await ref
+                    .read(episodeDataProvider.notifier)
+                    .loadEpisode(
+                      ep: episodeNumber,
+                      play: true,
+                      mediaId: mediaId,
+                    );
               },
             ),
 
             // 6. Sponsor AniDash
             ListTile(
               dense: true,
-              leading: const Icon(Icons.favorite_rounded, color: Colors.pinkAccent),
-              title: const Text(
+              leading: const Icon(
+                Icons.favorite_rounded,
+                color: Colors.pinkAccent,
+              ),
+              title: const LocalizedText(
                 'Support AniDash 💖',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text('Keep AniDash 100% free & ad-free'),
+              subtitle: const LocalizedText('Keep AniDash 100% free & ad-free'),
               onTap: () {
                 onDismiss();
                 SponsorDialog.show(context);

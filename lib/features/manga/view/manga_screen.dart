@@ -19,6 +19,8 @@ import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
 import 'manga_details_screen.dart';
 import 'manga_reader_screen.dart';
 import 'manga_section_screen.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class _MangaChapterResolver {
   static final List<({DMedia item, Source source, VoidCallback onResolved})>
@@ -262,7 +264,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      LocalizedText(
                         'Select Manga Source',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -274,7 +276,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                           context.push('/settings/extensions');
                         },
                         icon: const Icon(Icons.extension_outlined, size: 18),
-                        label: const Text('Manage'),
+                        label: const LocalizedText('Manage'),
                       ),
                     ],
                   ),
@@ -284,7 +286,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                   const Padding(
                     padding: EdgeInsets.all(24.0),
                     child: Center(
-                      child: Text(
+                      child: LocalizedText(
                         'No Manga extensions installed yet.\nPlease install MangaDex or add a repository in settings.',
                         textAlign: TextAlign.center,
                       ),
@@ -301,7 +303,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                               horizontal: 20,
                               vertical: 6,
                             ),
-                            child: Text(
+                            child: LocalizedText(
                               'Manga Sources',
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: colorScheme.primary,
@@ -313,8 +315,8 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                             final isSelected = activeSource?.id == src.id;
                             return ListTile(
                               leading: const Icon(Iconsax.book),
-                              title: Text(src.name ?? 'Unknown'),
-                              subtitle: Text(
+                              title: LocalizedText(src.name ?? 'Unknown'),
+                              subtitle: LocalizedText(
                                 'v${src.version ?? '0.0.1'} • ${src.lang?.toUpperCase() ?? 'EN'}',
                               ),
                               trailing:
@@ -346,12 +348,12 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                               ),
                               title: Row(
                                 children: [
-                                  Text(src.name ?? 'Unknown'),
+                                  LocalizedText(src.name ?? 'Unknown'),
                                   const SizedBox(width: 8),
                                   build18PlusBadge(fontSize: 8),
                                 ],
                               ),
-                              subtitle: Text(
+                              subtitle: LocalizedText(
                                 'v${src.version ?? '0.0.1'} • ${src.lang?.toUpperCase() ?? 'EN'}',
                               ),
                               trailing:
@@ -431,7 +433,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
           width: 0.5,
         ),
       ),
-      child: Text(
+      child: LocalizedText(
         'Ch. $count',
         style: const TextStyle(
           color: Colors.white,
@@ -516,14 +518,14 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       getGreeting(),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       user?.name ?? 'Manga Reader',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -600,7 +602,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
             children: [
               ActionChip(
                 avatar: const Icon(Iconsax.book, size: 15),
-                label: Text(
+                label: LocalizedText(
                   activeSource?.name ?? 'Select Source',
                   style: const TextStyle(
                     fontSize: 12,
@@ -622,7 +624,9 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
             const SizedBox(height: 10),
             SearchBar(
               controller: _searchController,
-              hintText: 'Search manga (e.g. Naruto, Berserk, Solo Leveling)...',
+              hintText: AppLocalizationController.instance.translate(
+                'Search manga (e.g. Naruto, Berserk, Solo Leveling)...',
+              ),
               leading: const Icon(Iconsax.search_normal, size: 18),
               trailing: [
                 if (_searchController.text.isNotEmpty)
@@ -678,7 +682,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     color: colorScheme.onTertiaryContainer,
                   ),
                   const SizedBox(width: 6),
-                  Text(
+                  LocalizedText(
                     'Spotlight Manga',
                     style: TextStyle(
                       color: colorScheme.onTertiaryContainer,
@@ -827,7 +831,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                             4,
                                           ),
                                         ),
-                                        child: const Text(
+                                        child: const LocalizedText(
                                           'TRENDING',
                                           style: TextStyle(
                                             color: Colors.white,
@@ -842,7 +846,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
+                                  LocalizedText(
                                     item.title ?? 'Unknown Title',
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -856,7 +860,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                   if (item.author != null &&
                                       item.author!.isNotEmpty) ...[
                                     const SizedBox(height: 2),
-                                    Text(
+                                    LocalizedText(
                                       item.author!,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -877,7 +881,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                             FilledButton.icon(
                               onPressed: () => _openMangaDetails(item),
                               icon: const Icon(Iconsax.book, size: 16),
-                              label: const Text('Read'),
+                              label: const LocalizedText('Read'),
                               style: FilledButton.styleFrom(
                                 visualDensity: VisualDensity.compact,
                                 padding: const EdgeInsets.symmetric(
@@ -925,13 +929,13 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              LocalizedText(
                 'Continue Reading',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              Text(
+              LocalizedText(
                 '${validEntries.length} In Progress',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -961,8 +965,14 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                       final targetSource =
                           activeSource ??
                           Source(
-                            id: entry.sourceId ?? activeSource?.id ?? 'mangasee',
-                            name: entry.sourceName ?? activeSource?.name ?? 'MangaSee',
+                            id:
+                                entry.sourceId ??
+                                activeSource?.id ??
+                                'mangasee',
+                            name:
+                                entry.sourceName ??
+                                activeSource?.name ??
+                                'MangaSee',
                             isNsfw: entry.isAdult,
                           );
 
@@ -1074,7 +1084,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                       color: colorScheme.primaryContainer,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: Text(
+                                    child: LocalizedText(
                                       'CH ${entry.chapterNumber}',
                                       style: TextStyle(
                                         color: colorScheme.onPrimaryContainer,
@@ -1104,7 +1114,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        LocalizedText(
                           entry.mangaTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1114,7 +1124,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                           ),
                         ),
                         const SizedBox(height: 1),
-                        Text(
+                        LocalizedText(
                           '${entry.chapterTitle} • Page ${entry.pageIndex}/${entry.totalPages}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1169,7 +1179,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                LocalizedText(
                   entry.mangaTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -1177,7 +1187,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(
+                LocalizedText(
                   '${entry.chapterTitle} • Page ${entry.pageIndex}/${entry.totalPages}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
@@ -1188,15 +1198,20 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                 // 1. Resume Reading
                 ListTile(
                   leading: Icon(Iconsax.book_1, color: colorScheme.primary),
-                  title: const Text('Resume Reading'),
-                  subtitle: Text('Continue from page ${entry.pageIndex}'),
+                  title: const LocalizedText('Resume Reading'),
+                  subtitle: LocalizedText(
+                    'Continue from page ${entry.pageIndex}',
+                  ),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     final targetSource =
                         activeSource ??
                         Source(
                           id: entry.sourceId ?? activeSource?.id ?? 'mangasee',
-                          name: entry.sourceName ?? activeSource?.name ?? 'MangaSee',
+                          name:
+                              entry.sourceName ??
+                              activeSource?.name ??
+                              'MangaSee',
                           isNsfw: entry.isAdult,
                         );
 
@@ -1243,14 +1258,17 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     Iconsax.info_circle,
                     color: colorScheme.primary,
                   ),
-                  title: const Text('View Manga Details'),
+                  title: const LocalizedText('View Manga Details'),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     final targetSource =
                         activeSource ??
                         Source(
                           id: entry.sourceId ?? activeSource?.id ?? 'mangasee',
-                          name: entry.sourceName ?? activeSource?.name ?? 'MangaSee',
+                          name:
+                              entry.sourceName ??
+                              activeSource?.name ??
+                              'MangaSee',
                           isNsfw: entry.isAdult,
                         );
 
@@ -1282,7 +1300,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     Icons.check_circle_outline,
                     color: Colors.green,
                   ),
-                  title: const Text('Mark as Completed'),
+                  title: const LocalizedText('Mark as Completed'),
                   onTap: () async {
                     Navigator.pop(sheetContext);
                     await ref
@@ -1291,7 +1309,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Marked as completed'),
+                          content: LocalizedText('Marked as completed'),
                           duration: Duration(seconds: 2),
                         ),
                       );
@@ -1302,8 +1320,8 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                 // 4. Remove from Continue Reading
                 ListTile(
                   leading: Icon(Iconsax.close_circle, color: colorScheme.error),
-                  title: const Text('Remove from Continue Reading'),
-                  subtitle: const Text('Clears your reading progress'),
+                  title: const LocalizedText('Remove from Continue Reading'),
+                  subtitle: const LocalizedText('Clears your reading progress'),
                   onTap: () async {
                     Navigator.pop(sheetContext);
                     final repo = ref.read(
@@ -1314,7 +1332,9 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Removed "${entry.mangaTitle}"'),
+                          content: LocalizedText(
+                            'Removed "${entry.mangaTitle}"',
+                          ),
                           action: SnackBarAction(
                             label: 'UNDO',
                             onPressed: () => repo.saveProgress(entry),
@@ -1374,7 +1394,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      Text(
+                      LocalizedText(
                         title,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -1509,7 +1529,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          LocalizedText(
                             item.title ?? 'Unknown',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -1545,7 +1565,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
-          child: Text(
+          child: LocalizedText(
             'No manga found for "${_searchController.text}"',
             style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
@@ -1559,7 +1579,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
+            child: LocalizedText(
               'Search Results (${_searchList.length})',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1625,7 +1645,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    LocalizedText(
                       item.title ?? 'Unknown',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1680,7 +1700,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                 color: Colors.grey,
                               ),
                               const SizedBox(height: 16),
-                              Text(
+                              LocalizedText(
                                 _error!,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -1699,12 +1719,14 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                           '/settings/extensions',
                                         ),
                                     icon: const Icon(Icons.extension_outlined),
-                                    label: const Text('Install Extensions'),
+                                    label: const LocalizedText(
+                                      'Install Extensions',
+                                    ),
                                   ),
                                   ElevatedButton.icon(
                                     onPressed: _loadMangaContent,
                                     icon: const Icon(Icons.refresh),
-                                    label: const Text('Retry'),
+                                    label: const LocalizedText('Retry'),
                                   ),
                                 ],
                               ),

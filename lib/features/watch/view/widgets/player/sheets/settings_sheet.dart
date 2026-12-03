@@ -15,6 +15,7 @@ import 'package:ani_dash/core/utils/video_quality_label.dart';
 import 'package:ani_dash/core/utils/language_utils.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
 import 'package:ani_dash/features/watch/view_model/episode_list_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SettingsSheetContent extends ConsumerWidget {
   final VoidCallback onDismiss;
@@ -75,11 +76,14 @@ class SettingsSheetContent extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("More", style: Theme.of(context).textTheme.headlineSmall),
+                LocalizedText(
+                  "More",
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 if (onSubtitlesPressed != null)
                   ListTile(
                     leading: const Icon(Icons.subtitles_rounded),
-                    title: const Text('Subtitles'),
+                    title: const LocalizedText('Subtitles'),
                     onTap: () {
                       Navigator.pop(context);
                       Future<void>.delayed(Duration.zero, onSubtitlesPressed);
@@ -87,7 +91,7 @@ class SettingsSheetContent extends ConsumerWidget {
                   ),
                 ListTile(
                   leading: const Icon(Iconsax.textalign_justifycenter),
-                  title: const Text('Subtitle appearance & size'),
+                  title: const LocalizedText('Subtitle appearance & size'),
                   onTap: () {
                     Navigator.pop(context);
                     showSubtitleSettings(context);
@@ -96,15 +100,15 @@ class SettingsSheetContent extends ConsumerWidget {
                 if (!isLocal)
                   ListTile(
                     leading: const Icon(Icons.high_quality_rounded),
-                    title: const Text("Quality"),
-                    trailing: Text(currentQuality),
+                    title: const LocalizedText("Quality"),
+                    trailing: LocalizedText(currentQuality),
                     onTap: () {
                       if (streamData.qualityOptions.isNotEmpty) {
                         _showDialog(
                           context,
                           builder:
                               (ctx) => AlertDialog(
-                                title: const Text("Select Quality"),
+                                title: const LocalizedText("Select Quality"),
                                 content: SingleChildScrollView(
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
@@ -117,7 +121,7 @@ class SettingsSheetContent extends ConsumerWidget {
                                             streamData.selectedQualityIdx ==
                                             index;
                                         return ListTile(
-                                          title: Text(
+                                          title: LocalizedText(
                                             normalizeVideoQualityLabel(
                                               opt['quality'],
                                             ),
@@ -146,19 +150,19 @@ class SettingsSheetContent extends ConsumerWidget {
                 if (!isLocal)
                   ListTile(
                     leading: const Icon(Icons.record_voice_over_rounded),
-                    title: const Text("Audio"),
-                    trailing: Text(isDub ? 'DUB' : 'SUB'),
+                    title: const LocalizedText("Audio"),
+                    trailing: LocalizedText(isDub ? 'DUB' : 'SUB'),
                     onTap: () {
                       _showDialog(
                         context,
                         builder:
                             (ctx) => AlertDialog(
-                              title: const Text("Select Audio Track"),
+                              title: const LocalizedText("Select Audio Track"),
                               content: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   ListTile(
-                                    title: Text(subLabel),
+                                    title: LocalizedText(subLabel),
                                     trailing:
                                         playerSettings.preferredAudioLanguage ==
                                                 'sub'
@@ -173,7 +177,7 @@ class SettingsSheetContent extends ConsumerWidget {
                                     },
                                   ),
                                   ListTile(
-                                    title: Text(dubLabel),
+                                    title: LocalizedText(dubLabel),
                                     trailing:
                                         playerSettings.preferredAudioLanguage ==
                                                 'dub'
@@ -196,8 +200,8 @@ class SettingsSheetContent extends ConsumerWidget {
                 if (!isLocal)
                   ListTile(
                     leading: const Icon(Icons.dns_rounded),
-                    title: const Text("Server"),
-                    trailing: Text(
+                    title: const LocalizedText("Server"),
+                    trailing: LocalizedText(
                       streamData.selectedServer?.name ??
                           streamData.selectedServer?.id?.toUpperCase() ??
                           'Auto',
@@ -209,7 +213,7 @@ class SettingsSheetContent extends ConsumerWidget {
                               context,
                               builder:
                                   (ctx) => AlertDialog(
-                                    title: const Text("Select Server"),
+                                    title: const LocalizedText("Select Server"),
                                     content: SingleChildScrollView(
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
@@ -217,13 +221,13 @@ class SettingsSheetContent extends ConsumerWidget {
                                             streamData.servers
                                                 .map(
                                                   (server) => ListTile(
-                                                    title: Text(
+                                                    title: LocalizedText(
                                                       server.name ??
                                                           (server.id ??
                                                                   'Server')
                                                               .toUpperCase(),
                                                     ),
-                                                    subtitle: Text(
+                                                    subtitle: LocalizedText(
                                                       server.isDub
                                                           ? 'DUB'
                                                           : 'SUB',
@@ -243,7 +247,7 @@ class SettingsSheetContent extends ConsumerWidget {
                   ),
                 SwitchListTile(
                   secondary: const Icon(Icons.fast_forward_rounded),
-                  title: const Text("Auto skip"),
+                  title: const LocalizedText("Auto skip"),
                   value: playerSettings.enableAutoSkip,
                   onChanged: (val) {
                     playerNotifier.updateSettings(
@@ -253,7 +257,7 @@ class SettingsSheetContent extends ConsumerWidget {
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.skip_next_rounded),
-                  title: const Text('Skip fillers'),
+                  title: const LocalizedText('Skip fillers'),
                   value: playerSettings.skipFillerEpisodes,
                   onChanged: (val) {
                     playerNotifier.updateSettings(
@@ -263,7 +267,7 @@ class SettingsSheetContent extends ConsumerWidget {
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.stop_circle_outlined),
-                  title: const Text('Stop after episode'),
+                  title: const LocalizedText('Stop after episode'),
                   value: playerSettings.stopAfterCurrentEpisode,
                   onChanged: (val) {
                     playerNotifier.updateSettings(
@@ -273,7 +277,7 @@ class SettingsSheetContent extends ConsumerWidget {
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.upcoming_rounded),
-                  title: const Text('Next episode prompt'),
+                  title: const LocalizedText('Next episode prompt'),
                   value: playerSettings.showNextEpisodePrompt,
                   onChanged: (val) {
                     playerNotifier.updateSettings(
@@ -283,8 +287,8 @@ class SettingsSheetContent extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Iconsax.speedometer),
-                  title: const Text("Speed"),
-                  trailing: Text(
+                  title: const LocalizedText("Speed"),
+                  trailing: LocalizedText(
                     "${ref.watch(playerStateProvider.select((p) => p.playbackSpeed))}x",
                   ),
                   onTap:
@@ -295,8 +299,8 @@ class SettingsSheetContent extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Iconsax.crop),
-                  title: const Text("Video Fit"),
-                  trailing: Text(
+                  title: const LocalizedText("Video Fit"),
+                  trailing: LocalizedText(
                     ref.watch(
                       playerStateProvider.select((p) => p.fitMode.label),
                     ),
@@ -309,8 +313,8 @@ class SettingsSheetContent extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Iconsax.timer_1),
-                  title: const Text("Jump to time"),
-                  trailing: Text(
+                  title: const LocalizedText("Jump to time"),
+                  trailing: LocalizedText(
                     _formatDuration(
                       ref.watch(playerStateProvider.select((p) => p.position)),
                     ),
@@ -345,8 +349,8 @@ class SettingsSheetContent extends ConsumerWidget {
                         ? Icons.repeat_one_rounded
                         : Icons.repeat_rounded,
                   ),
-                  title: const Text('Repeat'),
-                  trailing: Text(
+                  title: const LocalizedText('Repeat'),
+                  trailing: LocalizedText(
                     ref.watch(playerStateProvider.select((p) => p.isRepeating))
                         ? 'Episode'
                         : 'Off',
@@ -358,7 +362,7 @@ class SettingsSheetContent extends ConsumerWidget {
                 ListTile(
                   dense: true,
                   leading: const Icon(Icons.picture_in_picture_alt_rounded),
-                  title: const Text('Pop-up player'),
+                  title: const LocalizedText('Pop-up player'),
                   onTap: () async {
                     Navigator.pop(context);
                     await ref.read(pipProvider.notifier).enterPiP();
@@ -367,38 +371,40 @@ class SettingsSheetContent extends ConsumerWidget {
                 ListTile(
                   dense: true,
                   leading: const Icon(Icons.info_outline_rounded),
-                  title: const Text('Video info'),
+                  title: const LocalizedText('Video info'),
                   onTap: () {
                     final player = ref.read(playerStateProvider);
                     _showDialog(
                       context,
                       builder:
                           (ctx) => AlertDialog(
-                            title: const Text('Video information'),
+                            title: const LocalizedText('Video information'),
                             content: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'Audio: ${LanguageUtils.formatAudioLanguage(isDub ? 'dub' : 'sub', sourceLang)}',
                                 ),
-                                Text('Quality: $currentQuality'),
-                                Text(
+                                LocalizedText('Quality: $currentQuality'),
+                                LocalizedText(
                                   'Position: ${_formatDuration(player.position)}',
                                 ),
-                                Text(
+                                LocalizedText(
                                   'Duration: ${_formatDuration(player.duration)}',
                                 ),
-                                Text(
+                                LocalizedText(
                                   'Buffered: ${_formatDuration(player.buffer)}',
                                 ),
-                                Text('Speed: ${player.playbackSpeed}x'),
+                                LocalizedText(
+                                  'Speed: ${player.playbackSpeed}x',
+                                ),
                               ],
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                child: const Text('Close'),
+                                child: const LocalizedText('Close'),
                               ),
                             ],
                           ),
@@ -412,8 +418,10 @@ class SettingsSheetContent extends ConsumerWidget {
                     Icons.favorite_rounded,
                     color: Colors.pinkAccent,
                   ),
-                  title: const Text('Sponsor AniDash 💖'),
-                  subtitle: const Text('Keep AniDash 100% free & ad-free'),
+                  title: const LocalizedText('Sponsor AniDash 💖'),
+                  subtitle: const LocalizedText(
+                    'Keep AniDash 100% free & ad-free',
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     SponsorDialog.show(context);
@@ -447,7 +455,7 @@ class _SpeedDialogState extends ConsumerState<SpeedDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Playback Speed"),
+      title: const LocalizedText("Playback Speed"),
       content: Wrap(
         spacing: 8.0,
         runSpacing: 4.0,
@@ -455,7 +463,7 @@ class _SpeedDialogState extends ConsumerState<SpeedDialog> {
             [0.5, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0]
                 .map(
                   (speed) => ChoiceChip(
-                    label: Text("${speed}x"),
+                    label: LocalizedText("${speed}x"),
                     selected: _selectedSpeed == speed,
                     onSelected: (isSelected) {
                       if (isSelected) setState(() => _selectedSpeed = speed);
@@ -467,14 +475,14 @@ class _SpeedDialogState extends ConsumerState<SpeedDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Cancel"),
+          child: const LocalizedText("Cancel"),
         ),
         TextButton(
           onPressed: () {
             ref.read(playerStateProvider.notifier).setSpeed(_selectedSpeed);
             Navigator.pop(context);
           },
-          child: const Text("OK"),
+          child: const LocalizedText("OK"),
         ),
       ],
     );
@@ -501,14 +509,14 @@ class _FitDialogState extends ConsumerState<FitDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Video Fit"),
+      title: const LocalizedText("Video Fit"),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children:
             fitModes
                 .map(
                   (fit) => RadioListTile<VideoFitMode>(
-                    title: Text(fit.label),
+                    title: LocalizedText(fit.label),
                     value: fit,
                     groupValue: _selectedFit,
                     onChanged: (value) {
@@ -521,14 +529,14 @@ class _FitDialogState extends ConsumerState<FitDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Cancel"),
+          child: const LocalizedText("Cancel"),
         ),
         TextButton(
           onPressed: () {
             ref.read(playerStateProvider.notifier).setFitMode(_selectedFit);
             Navigator.pop(context);
           },
-          child: const Text("OK"),
+          child: const LocalizedText("OK"),
         ),
       ],
     );

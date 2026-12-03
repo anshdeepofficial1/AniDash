@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'package:ani_dash/main.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
 import 'extension_catalog_screen.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class ExtensionScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -61,18 +63,18 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 5),
-              child: Text(title, style: theme.textTheme.labelLarge),
+              child: LocalizedText(title, style: theme.textTheme.labelLarge),
             ),
             for (final url in urls)
               ListTile(
                 selected: _selectedRepository == url,
                 leading: const Icon(Icons.data_object),
-                title: Text(
+                title: LocalizedText(
                   _repoLabel(url),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                subtitle: Text(
+                subtitle: LocalizedText(
                   Uri.tryParse(url)?.host ?? url,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -106,18 +108,18 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
         child: ListView(
           children: [
             const ListTile(
-              title: Text(
+              title: LocalizedText(
                 'Source collections',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              subtitle: Text(
+              subtitle: LocalizedText(
                 'Choose a ready-made collection. No JSON knowledge is needed.',
               ),
             ),
             ListTile(
               selected: _selectedRepository == null,
               leading: const Icon(Icons.apps),
-              title: const Text('All source collections'),
+              title: const LocalizedText('All source collections'),
               onTap: () {
                 setState(() => _selectedRepository = null);
                 Navigator.of(context).pop();
@@ -154,16 +156,19 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
   @override
   void initState() {
     super.initState();
-    final isAniyomiTarget = widget.initialEngine == 'aniyomi' ||
+    final isAniyomiTarget =
+        widget.initialEngine == 'aniyomi' ||
         (widget.initialLanguage != null &&
             (widget.initialLanguage!.toLowerCase() == 'hi' ||
                 widget.initialLanguage!.toLowerCase() == 'hindi')) ||
-        (widget.initialRepo != null && widget.initialRepo!.contains('index.min.json'));
+        (widget.initialRepo != null &&
+            widget.initialRepo!.contains('index.min.json'));
 
     if (Platform.isAndroid && isAniyomiTarget) {
       try {
         final extensionManager = Get.find<ExtensionManager>();
-        if (ExtensionType.fromManager(extensionManager.currentManager) != ExtensionType.aniyomi) {
+        if (ExtensionType.fromManager(extensionManager.currentManager) !=
+            ExtensionType.aniyomi) {
           extensionManager.setCurrentManager(ExtensionType.aniyomi);
           manager = extensionManager.currentManager;
         }
@@ -195,8 +200,10 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
   }
 
   @override
-  Text get title =>
-      const Text('Extensions', style: TextStyle(fontWeight: FontWeight.bold));
+  Text get title => Text(
+    AppLocalizationController.instance.translate('Extensions'),
+    style: const TextStyle(fontWeight: FontWeight.bold),
+  );
 
   @override
   Widget emptyExtensionsState(
@@ -207,7 +214,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     ColorScheme theme,
   ) {
     if (!isInstalled || type != ItemType.anime) {
-      return Center(child: Text(message));
+      return Center(child: LocalizedText(message));
     }
     return Center(
       child: Padding(
@@ -217,9 +224,12 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
           children: [
             const Icon(Icons.extension_off_outlined, size: 48),
             const SizedBox(height: 12),
-            Text(message, style: Theme.of(context).textTheme.titleMedium),
+            LocalizedText(
+              message,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 6),
-            const Text(
+            const LocalizedText(
               'Restore AniDash\'s verified anime sources whenever you need them.',
               textAlign: TextAlign.center,
             ),
@@ -233,7 +243,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                       : const Icon(Icons.restore),
-              label: Text(
+              label: LocalizedText(
                 _restoringDefaults ? 'Restoring…' : 'Restore Default Sources',
               ),
             ),
@@ -266,7 +276,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
       setState(() {});
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             restored == 0
                 ? 'Default sources are already installed.'
                 : '$restored default source${restored == 1 ? '' : 's'} restored.',
@@ -275,7 +285,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
       );
     } catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not restore sources: $error')),
+        SnackBar(content: LocalizedText('Could not restore sources: $error')),
       );
     } finally {
       if (mounted) setState(() => _restoringDefaults = false);
@@ -303,7 +313,9 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final extensionManager = Get.find<ExtensionManager>();
-    final currentEngine = ExtensionType.fromManager(extensionManager.currentManager);
+    final currentEngine = ExtensionType.fromManager(
+      extensionManager.currentManager,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -318,13 +330,25 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                     const ButtonSegment<ExtensionType>(
                       value: ExtensionType.mangayomi,
                       icon: Icon(Icons.bolt, size: 16),
-                      label: Text('Built-in (Fast)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: LocalizedText(
+                        'Built-in (Fast)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     if (Platform.isAndroid)
                       const ButtonSegment<ExtensionType>(
                         value: ExtensionType.aniyomi,
                         icon: Icon(Icons.android, size: 16),
-                        label: Text('Android (AniYomi)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        label: LocalizedText(
+                          'Android (AniYomi)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                   ],
                   selected: {currentEngine},
@@ -365,9 +389,11 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                   Icon(Icons.filter_alt, size: 14, color: colorScheme.primary),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       'Filtered: ${_repoLabel(_selectedRepository!)}',
-                      style: theme.textTheme.labelSmall?.copyWith(color: colorScheme.onPrimaryContainer),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onPrimaryContainer,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -400,9 +426,13 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {
             final mangayomi = ExtensionType.mangayomi.getManager();
-            final aniyomi = Platform.isAndroid ? ExtensionType.aniyomi.getManager() : null;
-            final currentEngine = ExtensionType.fromManager(extensionManager.currentManager);
-            final savedAnime = sharedPrefs.getStringList('saved_anime_repos') ?? <String>[];
+            final aniyomi =
+                Platform.isAndroid ? ExtensionType.aniyomi.getManager() : null;
+            final currentEngine = ExtensionType.fromManager(
+              extensionManager.currentManager,
+            );
+            final savedAnime =
+                sharedPrefs.getStringList('saved_anime_repos') ?? <String>[];
 
             return DraggableScrollableSheet(
               initialChildSize: 0.85,
@@ -420,7 +450,9 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
-                          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.3,
+                          ),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -433,13 +465,17 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              LocalizedText(
                                 'Manage Repositories',
-                                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              Text(
+                              LocalizedText(
                                 'Separated by Mangayomi & AniYomi categories',
-                                style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
@@ -454,13 +490,15 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
 
                     Card(
                       elevation: 0,
-                      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                      color: colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.6,
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LocalizedText(
                               'ACTIVE EXTENSION ENGINE',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: colorScheme.primary,
@@ -473,13 +511,13 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                 const ButtonSegment(
                                   value: ExtensionType.mangayomi,
                                   icon: Icon(Icons.bolt, size: 16),
-                                  label: Text('Built-in (Mangayomi)'),
+                                  label: LocalizedText('Built-in (Mangayomi)'),
                                 ),
                                 if (Platform.isAndroid)
                                   const ButtonSegment(
                                     value: ExtensionType.aniyomi,
                                     icon: Icon(Icons.android, size: 16),
-                                    label: Text('Android (AniYomi)'),
+                                    label: LocalizedText('Android (AniYomi)'),
                                   ),
                               ],
                               selected: {currentEngine},
@@ -487,9 +525,9 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                 final sel = set.first;
                                 extensionManager.setCurrentManager(sel);
                                 manager = extensionManager.currentManager;
-                                await ProviderScope.containerOf(context)
-                                    .read(sourceProvider.notifier)
-                                    .initialize();
+                                await ProviderScope.containerOf(
+                                  context,
+                                ).read(sourceProvider.notifier).initialize();
                                 setState(() => _selectedRepository = null);
                                 setSheetState(() {});
                                 await _refreshRepositories();
@@ -501,7 +539,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    Text(
+                    LocalizedText(
                       '⚡ BUILT-IN / MANGAYOMI REPOSITORIES',
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -516,8 +554,12 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                         engine: ExtensionType.mangayomi,
                         type: ItemType.anime,
                         onDeleted: () async {
-                          final updated = savedAnime.where((r) => r != repo).toList();
-                          await sharedPrefs.setStringList('saved_anime_repos', updated);
+                          final updated =
+                              savedAnime.where((r) => r != repo).toList();
+                          await sharedPrefs.setStringList(
+                            'saved_anime_repos',
+                            updated,
+                          );
                           await _refreshRepositories();
                           setSheetState(() {});
                           setState(() {});
@@ -525,16 +567,20 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                       ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add Mangayomi Repository'),
+                      label: const LocalizedText('Add Mangayomi Repository'),
                       onPressed: () {
                         Navigator.pop(sheetContext);
-                        _showAddRepoDialog(context, tabBarController, manager.onRepoSaved);
+                        _showAddRepoDialog(
+                          context,
+                          tabBarController,
+                          manager.onRepoSaved,
+                        );
                       },
                     ),
                     const SizedBox(height: 20),
 
                     if (aniyomi != null) ...[
-                      Text(
+                      LocalizedText(
                         '🤖 ANDROID / ANIYOMI REPOSITORIES (HINDI + APKS)',
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -549,61 +595,76 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                           engine: ExtensionType.aniyomi,
                           type: ItemType.anime,
                           onDeleted: () async {
-                            final updated = savedAnime.where((r) => r != repo).toList();
-                            await sharedPrefs.setStringList('saved_anime_repos', updated);
+                            final updated =
+                                savedAnime.where((r) => r != repo).toList();
+                            await sharedPrefs.setStringList(
+                              'saved_anime_repos',
+                              updated,
+                            );
                             await _refreshRepositories();
                             setSheetState(() {});
                             setState(() {});
                           },
                         ),
                       const SizedBox(height: 8),
-                      Text(
+                      LocalizedText(
                         'Quick Presets:',
-                        style: theme.textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
                         children: [
                           ActionChip(
-                            avatar: const Text('🇮🇳'),
-                            label: const Text('Hindi Anime Dub (MSR)'),
-                            onPressed: () => _addQuickPreset(
-                              'https://raw.githubusercontent.com/msrofficial/anime-repo/repo/index.min.json',
-                              ExtensionType.aniyomi,
-                              ItemType.anime,
-                              sheetContext,
-                            ),
+                            avatar: const LocalizedText('🇮🇳'),
+                            label: const LocalizedText('Hindi Anime Dub (MSR)'),
+                            onPressed:
+                                () => _addQuickPreset(
+                                  'https://raw.githubusercontent.com/msrofficial/anime-repo/repo/index.min.json',
+                                  ExtensionType.aniyomi,
+                                  ItemType.anime,
+                                  sheetContext,
+                                ),
                           ),
                           ActionChip(
-                            avatar: const Text('📺'),
-                            label: const Text('Kohi-den Repo'),
-                            onPressed: () => _addQuickPreset(
-                              'https://kohiden.xyz/Kohi-den/extensions/raw/branch/main/index.min.json',
-                              ExtensionType.aniyomi,
-                              ItemType.anime,
-                              sheetContext,
-                            ),
+                            avatar: const LocalizedText('📺'),
+                            label: const LocalizedText('Kohi-den Repo'),
+                            onPressed:
+                                () => _addQuickPreset(
+                                  'https://kohiden.xyz/Kohi-den/extensions/raw/branch/main/index.min.json',
+                                  ExtensionType.aniyomi,
+                                  ItemType.anime,
+                                  sheetContext,
+                                ),
                           ),
                           ActionChip(
-                            avatar: const Text('📖'),
-                            label: const Text('Keiyoushi Manga'),
-                            onPressed: () => _addQuickPreset(
-                              'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json',
-                              ExtensionType.aniyomi,
-                              ItemType.manga,
-                              sheetContext,
-                            ),
+                            avatar: const LocalizedText('📖'),
+                            label: const LocalizedText('Keiyoushi Manga'),
+                            onPressed:
+                                () => _addQuickPreset(
+                                  'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json',
+                                  ExtensionType.aniyomi,
+                                  ItemType.manga,
+                                  sheetContext,
+                                ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Add AniYomi Repository URL'),
+                        label: const LocalizedText(
+                          'Add AniYomi Repository URL',
+                        ),
                         onPressed: () {
                           Navigator.pop(sheetContext);
-                          _showAddRepoDialog(context, tabBarController, manager.onRepoSaved);
+                          _showAddRepoDialog(
+                            context,
+                            tabBarController,
+                            manager.onRepoSaved,
+                          );
                         },
                       ),
                     ],
@@ -631,31 +692,41 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 8),
-      color: isSelected
-          ? colorScheme.primaryContainer.withValues(alpha: 0.3)
-          : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+      color:
+          isSelected
+              ? colorScheme.primaryContainer.withValues(alpha: 0.3)
+              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: isSelected ? colorScheme.primary : colorScheme.outlineVariant.withValues(alpha: 0.4),
+          color:
+              isSelected
+                  ? colorScheme.primary
+                  : colorScheme.outlineVariant.withValues(alpha: 0.4),
         ),
       ),
       child: ListTile(
         dense: true,
         leading: Icon(
           engine == ExtensionType.aniyomi ? Icons.android : Icons.bolt,
-          color: engine == ExtensionType.aniyomi ? Colors.orange : colorScheme.primary,
+          color:
+              engine == ExtensionType.aniyomi
+                  ? Colors.orange
+                  : colorScheme.primary,
           size: 20,
         ),
-        title: Text(
+        title: LocalizedText(
           _repoLabel(repo),
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
+        subtitle: LocalizedText(
           repo,
-          style: theme.textTheme.bodySmall?.copyWith(fontSize: 10, color: colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 10,
+            color: colorScheme.onSurfaceVariant,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -668,7 +739,10 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                 size: 18,
                 color: isSelected ? colorScheme.primary : null,
               ),
-              tooltip: isSelected ? 'Active filter (tap to clear)' : 'Filter by this repo',
+              tooltip:
+                  isSelected
+                      ? 'Active filter (tap to clear)'
+                      : 'Filter by this repo',
               onPressed: () {
                 setState(() {
                   _selectedRepository = isSelected ? null : repo;
@@ -678,7 +752,11 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
             ),
             if (isCustom)
               IconButton(
-                icon: const Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: Colors.redAccent,
+                ),
                 tooltip: 'Remove repository',
                 onPressed: onDeleted,
               ),
@@ -694,9 +772,11 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     ItemType type,
     BuildContext sheetContext,
   ) async {
-    final saved = sharedPrefs.getStringList(
-      type == ItemType.manga ? 'saved_manga_repos' : 'saved_anime_repos',
-    ) ?? <String>[];
+    final saved =
+        sharedPrefs.getStringList(
+          type == ItemType.manga ? 'saved_manga_repos' : 'saved_anime_repos',
+        ) ??
+        <String>[];
     if (!saved.contains(url)) {
       await sharedPrefs.setStringList(
         type == ItemType.manga ? 'saved_manga_repos' : 'saved_anime_repos',
@@ -707,15 +787,15 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     extensionManager.setCurrentManager(engine);
     manager = extensionManager.currentManager;
     if (!mounted) return;
-    await ProviderScope.containerOf(context)
-        .read(sourceProvider.notifier)
-        .initialize();
+    await ProviderScope.containerOf(
+      context,
+    ).read(sourceProvider.notifier).initialize();
     setState(() => _selectedRepository = null);
     await _refreshRepositories();
     if (mounted && sheetContext.mounted) {
       Navigator.pop(sheetContext);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Preset added: ${_repoLabel(url)}')),
+        SnackBar(content: LocalizedText('Preset added: ${_repoLabel(url)}')),
       );
     }
   }
@@ -793,8 +873,8 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
               context: context,
               builder:
                   (context) => AlertDialog(
-                    title: const Text('How sources work'),
-                    content: const Text(
+                    title: const LocalizedText('How sources work'),
+                    content: const LocalizedText(
                       'For normal use, choose Built-in sources and install the source you want. You do not need a JSON link.\n\n'
                       'Android plug-in sources add compatibility with external source packs; Android may ask you to approve their installation.\n\n'
                       'Repository links are an advanced option for adding a source collection supplied by a trusted developer. If sources are missing, use Restore Default Sources.',
@@ -802,7 +882,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('OK'),
+                        child: const LocalizedText('OK'),
                       ),
                     ],
                   ),
@@ -843,10 +923,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
             } else if (lang == 'ja') {
               label = 'Japanese';
             }
-            return PopupMenuItem(
-              value: lang,
-              child: Text(label),
-            );
+            return PopupMenuItem(value: lang, child: LocalizedText(label));
           }).toList();
         },
       ),
@@ -870,7 +947,9 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
         controller: textEditingController,
         onChanged: (_) => onChanged(),
         decoration: InputDecoration(
-          hintText: 'Search extensions...',
+          hintText: AppLocalizationController.instance.translate(
+            'Search extensions...',
+          ),
           prefixIcon: const Icon(Iconsax.search_normal),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -893,7 +972,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label),
+          LocalizedText(label),
           if (count > 0) ...[
             const SizedBox(width: 8),
             Container(
@@ -902,7 +981,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                 color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
+              child: LocalizedText(
                 count.toString(),
                 style: TextStyle(
                   fontSize: 12,
@@ -943,7 +1022,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
             final colorScheme = theme.colorScheme;
 
             return AlertDialog(
-              title: const Text('Add Repository'),
+              title: const LocalizedText('Add Repository'),
               content: SizedBox(
                 width: double.maxFinite,
                 child: SingleChildScrollView(
@@ -953,15 +1032,18 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                     children: [
                       DropdownButtonFormField<ItemType>(
                         initialValue: selectedType,
-                        decoration: const InputDecoration(
-                          labelText: 'Extension Type',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizationController.instance
+                              .translate('Extension Type'),
                         ),
                         items:
                             const [ItemType.anime, ItemType.manga]
                                 .map(
                                   (type) => DropdownMenuItem(
                                     value: type,
-                                    child: Text(type.name.toUpperCase()),
+                                    child: LocalizedText(
+                                      type.name.toUpperCase(),
+                                    ),
                                   ),
                                 )
                                 .toList(),
@@ -972,14 +1054,16 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                       const SizedBox(height: 16),
                       TextField(
                         controller: controller,
-                        decoration: const InputDecoration(
-                          labelText: 'Repository URL',
-                          hintText: 'https://...',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizationController.instance
+                              .translate('Repository URL'),
+                          hintText: AppLocalizationController.instance
+                              .translate('https://...'),
                           border: OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      LocalizedText(
                         'Community & 18+ Repositories:',
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -1012,7 +1096,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                             title: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: LocalizedText(
                                     preset.name,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
@@ -1030,7 +1114,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                       color: Colors.red,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: const Text(
+                                    child: const LocalizedText(
                                       '18+',
                                       style: TextStyle(
                                         color: Colors.white,
@@ -1041,7 +1125,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                   ),
                               ],
                             ),
-                            subtitle: Text(
+                            subtitle: LocalizedText(
                               preset.url,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1057,7 +1141,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                   selectedType = preset.type;
                                 });
                               },
-                              child: const Text('Select'),
+                              child: const LocalizedText('Select'),
                             ),
                           ),
                         );
@@ -1069,7 +1153,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
               actions: [
                 TextButton(
                   onPressed: isAdding ? null : () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: const LocalizedText('Cancel'),
                 ),
                 TextButton(
                   onPressed:
@@ -1168,7 +1252,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                 }
                                 messenger.showSnackBar(
                                   SnackBar(
-                                    content: Text(
+                                    content: LocalizedText(
                                       '${currentRepos.contains(url) ? 'Repository refreshed' : 'Repository added'}: '
                                       '${_repoLabel(url)}. Browse sources from the menu.',
                                     ),
@@ -1180,7 +1264,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                 }
                                 messenger.showSnackBar(
                                   SnackBar(
-                                    content: Text(
+                                    content: LocalizedText(
                                       'Could not add repository: $error',
                                     ),
                                   ),
@@ -1194,7 +1278,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                             dimension: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                          : const Text('Add'),
+                          : const LocalizedText('Add'),
                 ),
               ],
             );
@@ -1264,7 +1348,7 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
     if (isHeader) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-        child: Text(
+        child: LocalizedText(
           lang.toUpperCase(), // Or map to full name
           style: TextStyle(
             fontWeight: FontWeight.bold,
@@ -1282,7 +1366,9 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
       onInstall: () async {
         final messenger = ScaffoldMessenger.of(context);
         messenger.showSnackBar(
-          const SnackBar(content: Text('Installing source inside AniDash…')),
+          const SnackBar(
+            content: LocalizedText('Installing source inside AniDash…'),
+          ),
         );
         try {
           await manager.installSource(source);
@@ -1303,21 +1389,25 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
             ).read(sourceProvider.notifier).initialize();
           }
           messenger.showSnackBar(
-            SnackBar(content: Text('${source.name ?? 'Extension'} installed.')),
+            SnackBar(
+              content: LocalizedText(
+                '${source.name ?? 'Extension'} installed.',
+              ),
+            ),
           );
           if (mounted) {
             await showDialog<void>(
               context: context,
               builder:
                   (context) => AlertDialog(
-                    title: const Text('Source installed'),
-                    content: const Text(
+                    title: const LocalizedText('Source installed'),
+                    content: const LocalizedText(
                       'The source is installed inside AniDash. Open Installed Anime or Installed Manga to use it.',
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Got it'),
+                        child: const LocalizedText('Got it'),
                       ),
                     ],
                   ),
@@ -1325,7 +1415,7 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
           }
         } catch (error) {
           messenger.showSnackBar(
-            SnackBar(content: Text('Installation failed: $error')),
+            SnackBar(content: LocalizedText('Installation failed: $error')),
           );
         }
       },
@@ -1377,7 +1467,7 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
           } catch (e) {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Installation failed: $e')),
+                SnackBar(content: LocalizedText('Installation failed: $e')),
               );
             }
           }
@@ -1468,7 +1558,7 @@ class ExtensionListItem extends StatelessWidget {
         title: Row(
           children: [
             Flexible(
-              child: Text(
+              child: LocalizedText(
                 source.name ?? 'Unknown',
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1484,7 +1574,7 @@ class ExtensionListItem extends StatelessWidget {
                   color: Colors.red.shade900.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Text(
+                child: const LocalizedText(
                   '18+',
                   style: TextStyle(
                     color: Colors.white,
@@ -1498,7 +1588,7 @@ class ExtensionListItem extends StatelessWidget {
         ),
         subtitle: Row(
           children: [
-            Text('v${source.version ?? "?"} • ${source.lang ?? "?"}'),
+            LocalizedText('v${source.version ?? "?"} • ${source.lang ?? "?"}'),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
@@ -1506,7 +1596,7 @@ class ExtensionListItem extends StatelessWidget {
                 color: repoColor,
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(
+              child: LocalizedText(
                 repoName,
                 style: TextStyle(
                   fontSize: 10,

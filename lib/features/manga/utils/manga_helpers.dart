@@ -1,5 +1,6 @@
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 /// Checks whether a given [DMedia] manga contains adult / 18+ content.
 bool isMangaAdult(DMedia manga, {Source? source}) {
@@ -72,7 +73,7 @@ Widget build18PlusBadge({
         ),
       ],
     ),
-    child: Text(
+    child: LocalizedText(
       '18+',
       style: TextStyle(
         color: Colors.white,

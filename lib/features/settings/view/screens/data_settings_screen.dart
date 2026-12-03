@@ -8,6 +8,7 @@ import 'package:ani_dash/core/services/backup_service.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DataSettingsScreen extends ConsumerStatefulWidget {
   const DataSettingsScreen({super.key});
@@ -27,7 +28,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Data & Storage'),
+        title: const LocalizedText('Data & Storage'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(12),
@@ -48,7 +49,9 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
                   imageCache.clearLiveImages();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Image cache cleared')),
+                      const SnackBar(
+                        content: LocalizedText('Image cache cleared'),
+                      ),
                     );
                   }
                 },
@@ -70,7 +73,9 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
                   await UniversalHttpClient.instance.wipeCache();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('API cache cleared')),
+                      const SnackBar(
+                        content: LocalizedText('API cache cleared'),
+                      ),
                     );
                   }
                 },
@@ -110,18 +115,18 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
           context: context,
           builder:
               (dialogContext) => AlertDialog(
-                title: const Text('Clear and rebuild data?'),
-                content: const Text(
+                title: const LocalizedText('Clear and rebuild data?'),
+                content: const LocalizedText(
                   'Downloaded videos, watch progress and accounts will stay safe. Cached images, network data and saved episode corrections will be rebuilt.',
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext, false),
-                    child: const Text('Cancel'),
+                    child: const LocalizedText('Cancel'),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(dialogContext, true),
-                    child: const Text('Clear & Rebuild'),
+                    child: const LocalizedText('Clear & Rebuild'),
                   ),
                 ],
               ),
@@ -148,7 +153,9 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Old cached data cleared. Pages will now rebuild fresh.'),
+        content: LocalizedText(
+          'Old cached data cleared. Pages will now rebuild fresh.',
+        ),
       ),
     );
   }
@@ -163,20 +170,20 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Export Data'),
+              title: const LocalizedText('Export Data'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CheckboxListTile(
                     value: includeWatchlist,
                     onChanged: (v) => setState(() => includeWatchlist = v!),
-                    title: const Text('Watchlist & Progress'),
+                    title: const LocalizedText('Watchlist & Progress'),
                     activeColor: Theme.of(context).colorScheme.primary,
                   ),
                   CheckboxListTile(
                     value: includeSettings,
                     onChanged: (v) => setState(() => includeSettings = v!),
-                    title: const Text('App Settings'),
+                    title: const LocalizedText('App Settings'),
                     activeColor: Theme.of(context).colorScheme.primary,
                   ),
                 ],
@@ -184,14 +191,14 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: const LocalizedText('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.pop(context);
                     _exportData(context, includeWatchlist, includeSettings);
                   },
-                  child: const Text('Export'),
+                  child: const LocalizedText('Export'),
                 ),
               ],
             );
@@ -211,12 +218,13 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
           .read(backupServiceProvider)
           .exportData(includeWatchlist: watchlist, includeSettings: settings);
       if (context.mounted) {
-        final message = savedPath != null
-            ? '📁 Saved to: $savedPath'
-            : 'Export completed successfully';
+        final message =
+            savedPath != null
+                ? '📁 Saved to: $savedPath'
+                : 'Export completed successfully';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(message),
+            content: LocalizedText(message),
             duration: const Duration(seconds: 4),
           ),
         );
@@ -225,7 +233,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Export failed: ${e.toString()}'),
+            content: LocalizedText('Export failed: ${e.toString()}'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -239,7 +247,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Import completed. Please restart app.'),
+            content: LocalizedText('Import completed. Please restart app.'),
           ),
         );
       }
@@ -247,7 +255,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Import failed: ${e.toString()}'),
+            content: LocalizedText('Import failed: ${e.toString()}'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );

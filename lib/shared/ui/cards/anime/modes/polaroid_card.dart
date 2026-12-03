@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class PolaroidCard extends StatelessWidget {
   final UniversalMedia? anime;
@@ -87,7 +88,7 @@ class PolaroidCard extends StatelessWidget {
                               color: Colors.amber,
                             ),
                             const SizedBox(width: 2),
-                            Text(
+                            LocalizedText(
                               '${anime!.averageScore}',
                               style: const TextStyle(
                                 color: Colors.black87,
@@ -104,7 +105,7 @@ class PolaroidCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
+          LocalizedText(
             anime?.title.english ?? anime?.title.romaji ?? 'Unknown Title',
             style: const TextStyle(
               color: Colors.black87,

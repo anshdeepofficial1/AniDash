@@ -12,6 +12,7 @@ import 'package:ani_dash/features/details/view/widgets/characters_tab.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/helpers/anime_match_search.dart';
 import 'widgets/widgets.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AnimeDetailsScreen extends ConsumerStatefulWidget {
   final UniversalMedia anime;
@@ -129,111 +130,111 @@ class _AnimeDetailsScreenState extends ConsumerState<AnimeDetailsScreen>
           },
           child: NestedScrollView(
             floatHeaderSlivers: false,
-          headerSliverBuilder: (context, innerBoxIsScrolled) {
-            return [
-              DetailsHeader(
-                key: ValueKey('header-${displayedAnime.id}'),
-                anime: displayedAnime,
-                tag: widget.tag,
-              ),
-              if (isDesktop)
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _DetailsTabBarDelegate(
-                    tabBar: TabBar(
-                      controller: _tabController,
-                      labelColor: colorScheme.primary,
-                      unselectedLabelColor: colorScheme.onSurface.withValues(
-                        alpha: 0.6,
-                      ),
-                      indicatorColor: colorScheme.primary,
-                      indicatorSize: TabBarIndicatorSize.label,
-                      indicatorWeight: 3,
-                      labelStyle: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                      unselectedLabelStyle: const TextStyle(
-                        fontWeight: FontWeight.normal,
-                        fontSize: 14,
-                      ),
-                      dividerColor: colorScheme.outlineVariant.withValues(
-                        alpha: 0.3,
-                      ),
-                      tabs: [
-                        const Tab(text: 'About'),
-                        Tab(text: isMovie ? 'Movie' : 'Episodes'),
-                        const Tab(text: 'Characters'),
-                      ],
-                    ),
-                    backgroundColor: colorScheme.surfaceContainerLowest,
-                  ),
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
+              return [
+                DetailsHeader(
+                  key: ValueKey('header-${displayedAnime.id}'),
+                  anime: displayedAnime,
+                  tag: widget.tag,
                 ),
-            ];
-          },
-          body: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(
-              context,
-            ).copyWith(scrollbars: false),
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _KeepAliveWrapper(
-                  key: ValueKey('about-wrap-${displayedAnime.id}'),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(0, 16, 0, 24),
-                    child: DetailsContent(
-                      key: ValueKey('content-${displayedAnime.id}'),
-                      anime: displayedAnime,
-                      mediaId: id.toString(),
+                if (isDesktop)
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _DetailsTabBarDelegate(
+                      tabBar: TabBar(
+                        controller: _tabController,
+                        labelColor: colorScheme.primary,
+                        unselectedLabelColor: colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
+                        indicatorColor: colorScheme.primary,
+                        indicatorSize: TabBarIndicatorSize.label,
+                        indicatorWeight: 3,
+                        labelStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontWeight: FontWeight.normal,
+                          fontSize: 14,
+                        ),
+                        dividerColor: colorScheme.outlineVariant.withValues(
+                          alpha: 0.3,
+                        ),
+                        tabs: [
+                          const Tab(text: 'About'),
+                          Tab(text: isMovie ? 'Movie' : 'Episodes'),
+                          const Tab(text: 'Characters'),
+                        ],
+                      ),
+                      backgroundColor: colorScheme.surfaceContainerLowest,
+                    ),
+                  ),
+              ];
+            },
+            body: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(scrollbars: false),
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _KeepAliveWrapper(
+                    key: ValueKey('about-wrap-${displayedAnime.id}'),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(0, 16, 0, 24),
+                      child: DetailsContent(
+                        key: ValueKey('content-${displayedAnime.id}'),
+                        anime: displayedAnime,
+                        mediaId: id.toString(),
+                        isLoading: isLoading,
+                        onMediaTap: _onMediaTap,
+                      ),
+                    ),
+                  ),
+                  _KeepAliveWrapper(
+                    key: ValueKey('episodes-wrap-${displayedAnime.id}'),
+                    child:
+                        (isUnreleased && !_forceShowEpisodes)
+                            ? _UnreleasedEpisodesNotice(
+                              anime: displayedAnime,
+                              onShowEpisodes:
+                                  () =>
+                                      setState(() => _forceShowEpisodes = true),
+                            )
+                            : EpisodesTab(
+                              key: ValueKey('episodes-${displayedAnime.id}'),
+                              anime: displayedAnime,
+                              mediaId: displayedAnime.id.toString(),
+                              malId: int.tryParse(displayedAnime.idMal ?? ''),
+                              mediaTitle: displayedAnime.title,
+                              mediaFormat: displayedAnime.format ?? '',
+                              mediaCover:
+                                  displayedAnime.coverImage.large ??
+                                  displayedAnime.coverImage.medium ??
+                                  '',
+                              fromHentaiHub: widget.fromHentaiHub,
+                              relations: displayedAnime.relations,
+                              onSeasonSelected: _onSeasonSelected,
+                            ),
+                  ),
+                  _KeepAliveWrapper(
+                    key: ValueKey('chars-wrap-${displayedAnime.id}'),
+                    child: CharactersTab(
+                      key: ValueKey('chars-${displayedAnime.id}'),
+                      characters: displayedAnime.characters,
                       isLoading: isLoading,
-                      onMediaTap: _onMediaTap,
+                      onRetry:
+                          () =>
+                              ref
+                                  .read(detailsPageProvider(id).notifier)
+                                  .fetchDetails(),
                     ),
                   ),
-                ),
-                _KeepAliveWrapper(
-                  key: ValueKey('episodes-wrap-${displayedAnime.id}'),
-                  child:
-                      (isUnreleased && !_forceShowEpisodes)
-                          ? _UnreleasedEpisodesNotice(
-                            anime: displayedAnime,
-                            onShowEpisodes:
-                                () =>
-                                    setState(() => _forceShowEpisodes = true),
-                          )
-                          : EpisodesTab(
-                            key: ValueKey('episodes-${displayedAnime.id}'),
-                            anime: displayedAnime,
-                            mediaId: displayedAnime.id.toString(),
-                            malId: int.tryParse(displayedAnime.idMal ?? ''),
-                            mediaTitle: displayedAnime.title,
-                            mediaFormat: displayedAnime.format ?? '',
-                            mediaCover:
-                                displayedAnime.coverImage.large ??
-                                displayedAnime.coverImage.medium ??
-                                '',
-                            fromHentaiHub: widget.fromHentaiHub,
-                            relations: displayedAnime.relations,
-                            onSeasonSelected: _onSeasonSelected,
-                          ),
-                ),
-                _KeepAliveWrapper(
-                  key: ValueKey('chars-wrap-${displayedAnime.id}'),
-                  child: CharactersTab(
-                    key: ValueKey('chars-${displayedAnime.id}'),
-                    characters: displayedAnime.characters,
-                    isLoading: isLoading,
-                    onRetry:
-                        () =>
-                            ref
-                                .read(detailsPageProvider(id).notifier)
-                                .fetchDetails(),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
       bottomNavigationBar:
@@ -264,17 +265,16 @@ class _AnimeDetailsScreenState extends ConsumerState<AnimeDetailsScreen>
                 ),
               ),
       floatingActionButton:
-          !useExtensions ? _WatchFab(anime: displayedAnime, isExtended: _isFabExtended) : null,
+          !useExtensions
+              ? _WatchFab(anime: displayedAnime, isExtended: _isFabExtended)
+              : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }
 
 class _UnreleasedEpisodesNotice extends StatelessWidget {
-  const _UnreleasedEpisodesNotice({
-    required this.anime,
-    this.onShowEpisodes,
-  });
+  const _UnreleasedEpisodesNotice({required this.anime, this.onShowEpisodes});
 
   final UniversalMedia anime;
   final VoidCallback? onShowEpisodes;
@@ -307,13 +307,13 @@ class _UnreleasedEpisodesNotice extends StatelessWidget {
           children: [
             Icon(Icons.calendar_month_rounded, size: 54, color: colors.primary),
             const SizedBox(height: 16),
-            Text(
+            LocalizedText(
               'Episodes are not available yet',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               'This anime has not started releasing. AniDash will show its episodes after the first official release.',
               textAlign: TextAlign.center,
               style: Theme.of(
@@ -331,7 +331,7 @@ class _UnreleasedEpisodesNotice extends StatelessWidget {
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
+                child: LocalizedText(
                   _releaseLabel!,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: colors.onPrimaryContainer),
@@ -343,7 +343,7 @@ class _UnreleasedEpisodesNotice extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: onShowEpisodes,
                 icon: const Icon(Icons.search_rounded, size: 18),
-                label: const Text('Check Available Episodes Anyway'),
+                label: const LocalizedText('Check Available Episodes Anyway'),
               ),
             ],
           ],
@@ -417,7 +417,8 @@ class _WatchFabState extends ConsumerState<_WatchFab> {
               : () async {
                 setState(() => _isWatchLoading = true);
                 final targetEp = progress?.currentEpisode ?? 1;
-                final targetPos = progress?.episodesProgress[targetEp]?.progressInSeconds;
+                final targetPos =
+                    progress?.episodesProgress[targetEp]?.progressInSeconds;
                 await providerAnimeMatchSearch(
                   context: context,
                   ref: ref,
@@ -445,7 +446,7 @@ class _WatchFabState extends ConsumerState<_WatchFab> {
                 ),
               )
               : const Icon(Iconsax.play_circle, size: 24),
-      label: Text(
+      label: LocalizedText(
         _isWatchLoading
             ? 'Loading...'
             : (widget.anime.format?.toUpperCase() == 'MOVIE')

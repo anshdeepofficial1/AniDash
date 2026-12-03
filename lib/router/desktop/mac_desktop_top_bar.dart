@@ -12,6 +12,8 @@ import 'package:ani_dash/core/jikan/jikan_service.dart';
 import 'package:ani_dash/main.dart';
 import 'package:ani_dash/shared/providers/settings/theme_notifier.dart';
 import 'package:ani_dash/features/notifications/view/notification_inbox_screen.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class MacDesktopTopBar extends ConsumerStatefulWidget {
   final String title;
@@ -119,7 +121,8 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
       return;
     }
 
-    final matchedHistory = history.where((h) => h.toLowerCase().contains(query)).take(4).toList();
+    final matchedHistory =
+        history.where((h) => h.toLowerCase().contains(query)).take(4).toList();
     _suggestions = matchedHistory;
     _showSuggestionsOverlay(isHistory: false);
 
@@ -127,9 +130,17 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
     _searchDebounce = Timer(const Duration(milliseconds: 300), () async {
       if (!mounted || !_searchFocusNode.hasFocus) return;
       try {
-        final jikanResults = await JikanService().getSearch(title: rawQuery, limit: 5);
+        final jikanResults = await JikanService().getSearch(
+          title: rawQuery,
+          limit: 5,
+        );
         if (!mounted || !_searchFocusNode.hasFocus) return;
-        final remote = jikanResults.map((j) => j.title).where((t) => t.isNotEmpty).take(5).toList();
+        final remote =
+            jikanResults
+                .map((j) => j.title)
+                .where((t) => t.isNotEmpty)
+                .take(5)
+                .toList();
         final combined = <String>{...matchedHistory, ...remote}.toList();
         if (combined.isNotEmpty) {
           _suggestions = combined;
@@ -175,19 +186,25 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                       width: 420,
                       constraints: const BoxConstraints(maxHeight: 260),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF1E212B).withValues(alpha: 0.94)
-                            : Colors.white.withValues(alpha: 0.94),
+                        color:
+                            isDark
+                                ? const Color(
+                                  0xFF1E212B,
+                                ).withValues(alpha: 0.94)
+                                : Colors.white.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.12)
-                              : Colors.black.withValues(alpha: 0.10),
+                          color:
+                              isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.black.withValues(alpha: 0.10),
                           width: 1,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.15),
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.45 : 0.15,
+                            ),
                             blurRadius: 18,
                             offset: const Offset(0, 8),
                           ),
@@ -202,22 +219,28 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
+                                LocalizedText(
                                   isHistory ? 'RECENT SEARCHES' : 'SUGGESTIONS',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.8,
-                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    color:
+                                        isDark
+                                            ? Colors.white38
+                                            : Colors.black38,
                                   ),
                                 ),
                                 if (isHistory)
                                   GestureDetector(
                                     onTap: () {
-                                      sharedPrefs.setStringList('anime_search_history', []);
+                                      sharedPrefs.setStringList(
+                                        'anime_search_history',
+                                        [],
+                                      );
                                       _hideSuggestions();
                                     },
-                                    child: Text(
+                                    child: LocalizedText(
                                       'Clear All',
                                       style: TextStyle(
                                         fontSize: 10.5,
@@ -234,30 +257,44 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                               shrinkWrap: true,
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               itemCount: _suggestions.length,
-                              separatorBuilder: (_, _) => Divider(
-                                height: 1,
-                                thickness: 0.5,
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.06)
-                                    : Colors.black.withValues(alpha: 0.05),
-                              ),
+                              separatorBuilder:
+                                  (_, _) => Divider(
+                                    height: 1,
+                                    thickness: 0.5,
+                                    color:
+                                        isDark
+                                            ? Colors.white.withValues(
+                                              alpha: 0.06,
+                                            )
+                                            : Colors.black.withValues(
+                                              alpha: 0.05,
+                                            ),
+                                  ),
                               itemBuilder: (context, idx) {
                                 final text = _suggestions[idx];
                                 return ListTile(
                                   dense: true,
                                   visualDensity: VisualDensity.compact,
                                   leading: Icon(
-                                    isHistory ? Iconsax.clock : Iconsax.search_normal_1,
+                                    isHistory
+                                        ? Iconsax.clock
+                                        : Iconsax.search_normal_1,
                                     size: 14,
-                                    color: isDark ? Colors.white54 : Colors.black54,
+                                    color:
+                                        isDark
+                                            ? Colors.white54
+                                            : Colors.black54,
                                   ),
-                                  title: Text(
+                                  title: LocalizedText(
                                     text,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 12.5,
-                                      color: isDark ? Colors.white : Colors.black87,
+                                      color:
+                                          isDark
+                                              ? Colors.white
+                                              : Colors.black87,
                                     ),
                                   ),
                                   onTap: () => _performSearch(text),
@@ -329,19 +366,18 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
           filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
           child: Container(
             height: 52,
-            padding: const EdgeInsets.only(
-              left: 16,
-              right: 0,
-            ),
+            padding: const EdgeInsets.only(left: 16, right: 0),
             decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF14161C).withValues(alpha: 0.75)
-                  : const Color(0xFFFFFFFF).withValues(alpha: 0.85),
+              color:
+                  isDark
+                      ? const Color(0xFF14161C).withValues(alpha: 0.75)
+                      : const Color(0xFFFFFFFF).withValues(alpha: 0.85),
               border: Border(
                 bottom: BorderSide(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.07),
+                  color:
+                      isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.07),
                   width: 1,
                 ),
               ),
@@ -363,7 +399,9 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                     } else if (currentRoute.startsWith('/settings/account/') &&
                         currentRoute != '/settings/account') {
                       context.go('/settings/account');
-                    } else if (currentRoute.startsWith('/settings/extensions/') &&
+                    } else if (currentRoute.startsWith(
+                          '/settings/extensions/',
+                        ) &&
                         currentRoute != '/settings/extensions') {
                       context.go('/settings/extensions');
                     } else {
@@ -376,7 +414,7 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                 // 2. Current Page Breadcrumb & Title
                 Icon(widget.icon, size: 17, color: colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(
+                LocalizedText(
                   widget.title,
                   style: TextStyle(
                     fontSize: 13.5,
@@ -399,20 +437,24 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                           child: Container(
                             height: 30,
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.08)
-                                  : Colors.black.withValues(alpha: 0.05),
+                              color:
+                                  isDark
+                                      ? Colors.white.withValues(alpha: 0.08)
+                                      : Colors.black.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.12)
-                                    : Colors.black.withValues(alpha: 0.08),
+                                color:
+                                    isDark
+                                        ? Colors.white.withValues(alpha: 0.12)
+                                        : Colors.black.withValues(alpha: 0.08),
                                 width: 1,
                               ),
                             ),
                             child: CallbackShortcuts(
                               bindings: {
-                                const SingleActivator(LogicalKeyboardKey.escape): () {
+                                const SingleActivator(
+                                  LogicalKeyboardKey.escape,
+                                ): () {
                                   _hideSuggestions();
                                   _searchFocusNode.unfocus();
                                   _searchCtrl.clear();
@@ -431,33 +473,46 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                                     horizontal: 10,
                                     vertical: 6.5,
                                   ),
-                                  hintText: 'Search anime, manga, genres... (${mod}F)',
+                                  hintText: AppLocalizationController.instance
+                                      .translate(
+                                        'Search anime, manga, genres... (${mod}F)',
+                                      ),
                                   hintStyle: TextStyle(
                                     fontSize: 12,
-                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    color:
+                                        isDark
+                                            ? Colors.white38
+                                            : Colors.black38,
                                   ),
                                   prefixIcon: Icon(
                                     Iconsax.search_normal_1,
                                     size: 13,
-                                    color: isDark ? Colors.white54 : Colors.black45,
+                                    color:
+                                        isDark
+                                            ? Colors.white54
+                                            : Colors.black45,
                                   ),
                                   prefixIconConstraints: const BoxConstraints(
                                     minWidth: 28,
                                     minHeight: 28,
                                   ),
-                                  suffixIcon: _searchCtrl.text.isNotEmpty
-                                      ? GestureDetector(
-                                          onTap: () {
-                                            _searchCtrl.clear();
-                                            _hideSuggestions();
-                                          },
-                                          child: Icon(
-                                            Icons.close_rounded,
-                                            size: 14,
-                                            color: isDark ? Colors.white54 : Colors.black45,
-                                          ),
-                                        )
-                                      : null,
+                                  suffixIcon:
+                                      _searchCtrl.text.isNotEmpty
+                                          ? GestureDetector(
+                                            onTap: () {
+                                              _searchCtrl.clear();
+                                              _hideSuggestions();
+                                            },
+                                            child: Icon(
+                                              Icons.close_rounded,
+                                              size: 14,
+                                              color:
+                                                  isDark
+                                                      ? Colors.white54
+                                                      : Colors.black45,
+                                            ),
+                                          )
+                                          : null,
                                   border: InputBorder.none,
                                 ),
                                 onChanged: _fetchSuggestions,
@@ -476,13 +531,13 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
 
                 // 4. Quick Action Controls with tooltips & keyboard hints
                 if (kAniCoreGloballyEnabled)
-                _MacIconButton(
-                  tooltip: 'Ask AniCore (${mod}K)',
-                  icon: Iconsax.magicpen,
-                  iconColor: colorScheme.primary,
-                  isDark: isDark,
-                  onPressed: () => context.push('/ai'),
-                ),
+                  _MacIconButton(
+                    tooltip: 'Ask AniCore (${mod}K)',
+                    icon: Iconsax.magicpen,
+                    iconColor: colorScheme.primary,
+                    isDark: isDark,
+                    onPressed: () => context.push('/ai'),
+                  ),
                 const SizedBox(width: 6),
                 _MacIconButton(
                   tooltip: 'Notifications (${mod}N)',
@@ -491,19 +546,20 @@ class _MacDesktopTopBarState extends ConsumerState<MacDesktopTopBar>
                   onPressed: () {
                     showDialog(
                       context: context,
-                      builder: (ctx) => Dialog(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: 520,
-                            maxHeight: 640,
+                      builder:
+                          (ctx) => Dialog(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 520,
+                                maxHeight: 640,
+                              ),
+                              child: const NotificationInboxScreen(),
+                            ),
                           ),
-                          child: const NotificationInboxScreen(),
-                        ),
-                      ),
                     );
                   },
                 ),
@@ -609,17 +665,19 @@ class _WindowsCaptionButtonState extends State<_WindowsCaptionButton> {
     final isClose = widget.isClose;
     final isDark = widget.isDark;
 
-    final Color bgColor = isHovered
-        ? (isClose
-            ? const Color(0xFFE81123)
-            : (isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.08)))
-        : Colors.transparent;
+    final Color bgColor =
+        isHovered
+            ? (isClose
+                ? const Color(0xFFE81123)
+                : (isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.black.withValues(alpha: 0.08)))
+            : Colors.transparent;
 
-    final Color iconColor = (isHovered && isClose)
-        ? Colors.white
-        : (isDark ? Colors.white70 : Colors.black87);
+    final Color iconColor =
+        (isHovered && isClose)
+            ? Colors.white
+            : (isDark ? Colors.white70 : Colors.black87);
 
     return Tooltip(
       message: widget.tooltip,
@@ -636,11 +694,7 @@ class _WindowsCaptionButtonState extends State<_WindowsCaptionButton> {
             height: 52,
             color: bgColor,
             alignment: Alignment.center,
-            child: Icon(
-              widget.icon,
-              size: widget.iconSize,
-              color: iconColor,
-            ),
+            child: Icon(widget.icon, size: widget.iconSize, color: iconColor),
           ),
         ),
       ),
@@ -692,19 +746,21 @@ class _MacIconButtonState extends State<_MacIconButton> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6),
-              color: _isHovered && enabled
-                  ? (isDark
-                      ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.black.withValues(alpha: 0.06))
-                  : Colors.transparent,
+              color:
+                  _isHovered && enabled
+                      ? (isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.black.withValues(alpha: 0.06))
+                      : Colors.transparent,
             ),
             child: Icon(
               widget.icon,
               size: 16,
-              color: enabled
-                  ? (widget.iconColor ??
-                      (isDark ? Colors.white70 : Colors.black54))
-                  : (isDark ? Colors.white24 : Colors.black26),
+              color:
+                  enabled
+                      ? (widget.iconColor ??
+                          (isDark ? Colors.white70 : Colors.black54))
+                      : (isDark ? Colors.white24 : Colors.black26),
             ),
           ),
         ),

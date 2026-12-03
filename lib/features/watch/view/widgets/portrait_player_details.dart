@@ -18,6 +18,7 @@ import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
 import 'package:ani_dash/core/utils/language_utils.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 enum DiscussionMode { episodeComments, worldChat }
 
@@ -302,7 +303,8 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
     final isDub = streamState.selectedServer?.isDub == true;
     final useExt = ref.watch(experimentalProvider).useExtensions;
     final activeSource = ref.watch(sourceProvider).activeAnimeSource;
-    final isCurrentHindi = useExt &&
+    final isCurrentHindi =
+        useExt &&
         (LanguageUtils.isHindiSourceNameOrLang(
               name: activeSource?.name,
               lang: activeSource?.lang,
@@ -319,16 +321,24 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
     } else if (!useExt) {
       audioLabel = isDub ? 'English Dub' : 'Japanese Sub';
     } else {
-      final animeDetails = ref.watch(detailsPageProvider(widget.mediaId)).details.value;
+      final animeDetails =
+          ref.watch(detailsPageProvider(widget.mediaId)).details.value;
       final sourceLang = LanguageUtils.detectLanguage(
         sourceLang: activeSource?.lang,
         genres: animeDetails?.genres,
         title: widget.animeTitle,
       );
-      final subShort = LanguageUtils.getShortName(sourceLang, fallback: 'Japanese');
-      final dubShort = (sourceLang != null && sourceLang != 'ja' && sourceLang != 'en' && sourceLang != 'all')
-          ? LanguageUtils.getShortName(sourceLang)
-          : 'English';
+      final subShort = LanguageUtils.getShortName(
+        sourceLang,
+        fallback: 'Japanese',
+      );
+      final dubShort =
+          (sourceLang != null &&
+                  sourceLang != 'ja' &&
+                  sourceLang != 'en' &&
+                  sourceLang != 'all')
+              ? LanguageUtils.getShortName(sourceLang)
+              : 'English';
       audioLabel = isDub ? 'Dub $dubShort | Sub' : 'Sub $subShort | Dub';
     }
 
@@ -393,7 +403,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Text(
+                    child: LocalizedText(
                       widget.animeTitle,
                       style: TextStyle(
                         color: colorScheme.primary,
@@ -418,7 +428,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
           const SizedBox(height: 6),
 
           // 2. Bold Title (Adapts to Movie vs Series)
-          Text(
+          LocalizedText(
             isMovie
                 ? (cleanTitle.isNotEmpty &&
                         !cleanTitle.toLowerCase().startsWith('episode')
@@ -447,7 +457,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                     width: 0.6,
                   ),
                 ),
-                child: Text(
+                child: LocalizedText(
                   isMovie
                       ? 'MOVIE'
                       : ((widget.animeFormat != null &&
@@ -464,12 +474,12 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 '•',
                 style: TextStyle(color: colorScheme.outline, fontSize: 13),
               ),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 audioLabel,
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
@@ -512,7 +522,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                                 : colorScheme.onSurface,
                       ),
                       const SizedBox(width: 6),
-                      Text(
+                      LocalizedText(
                         _formatCount(_likeCount),
                         style: TextStyle(
                           color:
@@ -559,7 +569,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                                 : colorScheme.onSurface,
                       ),
                       const SizedBox(width: 6),
-                      Text(
+                      LocalizedText(
                         _formatCount(_dislikeCount),
                         style: TextStyle(
                           color:
@@ -585,7 +595,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                       .downloadEpisode(context, widget.episodeNumber);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
+                      content: LocalizedText(
                         isMovie
                             ? 'Starting download for ${widget.animeTitle}...'
                             : 'Starting download for Episode ${widget.episodeNumber}...',
@@ -635,7 +645,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       widget.episodeDescription!,
                       maxLines: _isDescriptionExpanded ? 100 : 3,
                       overflow: TextOverflow.ellipsis,
@@ -646,7 +656,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    LocalizedText(
                       _isDescriptionExpanded ? 'Show less' : 'Read more',
                       style: TextStyle(
                         color: colorScheme.primary,
@@ -686,7 +696,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      LocalizedText(
                         'Content Advisory',
                         style: TextStyle(
                           color: colorScheme.onSurface,
@@ -704,7 +714,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  LocalizedText(
                     'U/A 16+',
                     style: TextStyle(
                       color: colorScheme.primary,
@@ -713,7 +723,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     'Violence, Action, Strong Language, Drama',
                     style: TextStyle(
                       color: colorScheme.onSurfaceVariant,
@@ -747,7 +757,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LocalizedText(
                               'About this ${isMovie ? "Movie" : "Anime"}',
                               style: TextStyle(
                                 color: colorScheme.primary,
@@ -756,7 +766,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
+                            LocalizedText(
                               cleanDesc,
                               style: TextStyle(
                                 color: colorScheme.onSurfaceVariant,
@@ -777,7 +787,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
 
           // 7. Next Episode Section (Hidden for Movies)
           if (!isMovie && nextEp != null) ...[
-            Text(
+            LocalizedText(
               'Next Episode',
               style: TextStyle(
                 color: colorScheme.onSurface,
@@ -846,7 +856,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                                   color: Colors.black87,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Text(
+                                child: const LocalizedText(
                                   '23m',
                                   style: TextStyle(
                                     color: Colors.white,
@@ -865,7 +875,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             'EPISODE ${nextEp.number}',
                             style: TextStyle(
                               color: colorScheme.primary,
@@ -874,7 +884,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
+                          LocalizedText(
                             _cleanEpisodeTitle(nextEp.title),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -902,7 +912,9 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                             .downloadEpisode(context, epNum);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Downloading Episode $epNum...'),
+                            content: LocalizedText(
+                              'Downloading Episode $epNum...',
+                            ),
                             behavior: SnackBarBehavior.floating,
                             duration: const Duration(seconds: 2),
                           ),
@@ -926,7 +938,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   color: colorScheme.primary,
                   size: 18,
                 ),
-                label: Text(
+                label: LocalizedText(
                   'All Episodes',
                   style: TextStyle(
                     color: colorScheme.primary,
@@ -986,7 +998,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                                   : colorScheme.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           isMovie
                               ? 'Comments on ${widget.animeTitle}'
                               : 'Episode ${widget.episodeNumber} Comments',
@@ -1030,9 +1042,12 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('🌐', style: TextStyle(fontSize: 12)),
+                            const LocalizedText(
+                              '🌐',
+                              style: TextStyle(fontSize: 12),
+                            ),
                             const SizedBox(width: 4),
-                            Text(
+                            LocalizedText(
                               'World Chat',
                               style: TextStyle(
                                 color:
@@ -1085,7 +1100,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                           children: [
                             Icon(Iconsax.global, size: 18),
                             SizedBox(width: 10),
-                            Text('Create / Join World Chat'),
+                            LocalizedText('Create / Join World Chat'),
                           ],
                         ),
                       ),
@@ -1095,7 +1110,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                           children: [
                             const Icon(Iconsax.messages_1, size: 18),
                             const SizedBox(width: 10),
-                            Text(
+                            LocalizedText(
                               isMovie
                                   ? 'Comments on Movie'
                                   : 'Ep ${widget.episodeNumber} Comments',
@@ -1109,7 +1124,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                           children: [
                             Icon(Icons.refresh_rounded, size: 18),
                             SizedBox(width: 10),
-                            Text('Refresh Comments'),
+                            LocalizedText('Refresh Comments'),
                           ],
                         ),
                       ),
@@ -1193,7 +1208,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 24),
               alignment: Alignment.center,
-              child: Text(
+              child: LocalizedText(
                 _activeDiscussionMode == DiscussionMode.episodeComments
                     ? (isMovie
                         ? 'No comments on this movie yet. Be the first!'
@@ -1239,7 +1254,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                     : null,
             child:
                 comment.avatarUrl == null || comment.avatarUrl!.isEmpty
-                    ? Text(
+                    ? LocalizedText(
                       comment.username.isNotEmpty
                           ? comment.username[0].toUpperCase()
                           : 'U',
@@ -1258,7 +1273,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
               children: [
                 Row(
                   children: [
-                    Text(
+                    LocalizedText(
                       comment.username.isEmpty ? 'Fan' : comment.username,
                       style: TextStyle(
                         color: colorScheme.onSurface,
@@ -1267,7 +1282,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
+                    LocalizedText(
                       _timeAgo(comment.createdAt),
                       style: TextStyle(
                         color: colorScheme.outline,
@@ -1299,7 +1314,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                             ),
                             if (comment.score > 0) ...[
                               const SizedBox(width: 2),
-                              Text(
+                              LocalizedText(
                                 '${comment.score}',
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1318,7 +1333,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   comment.content,
                   style: TextStyle(
                     color: colorScheme.onSurfaceVariant,

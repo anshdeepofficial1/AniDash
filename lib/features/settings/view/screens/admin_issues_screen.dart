@@ -9,6 +9,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 import 'package:ani_dash/features/settings/view/screens/in_app_issue_detail_screen.dart';
 import 'package:ani_dash/features/settings/view/widgets/feedback_issue_sheet.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class AdminIssuesScreen extends ConsumerStatefulWidget {
   final int initialTabIndex;
@@ -43,9 +45,14 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
 
   bool _isInAppIssue(GitHubIssueItem item) {
     final title = item.title.toLowerCase();
-    final hasInAppTitle = title.startsWith('[in-app') || title.contains('in-app');
-    final hasInAppLabel = item.labels.any((l) => l.toLowerCase().contains('in-app'));
-    final hasInAppBody = item.body.toLowerCase().contains('[anidash in-app report]');
+    final hasInAppTitle =
+        title.startsWith('[in-app') || title.contains('in-app');
+    final hasInAppLabel = item.labels.any(
+      (l) => l.toLowerCase().contains('in-app'),
+    );
+    final hasInAppBody = item.body.toLowerCase().contains(
+      '[anidash in-app report]',
+    );
     return hasInAppTitle || hasInAppLabel || hasInAppBody;
   }
 
@@ -55,7 +62,11 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this, initialIndex: widget.initialTabIndex.clamp(0, 2));
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.initialTabIndex.clamp(0, 2),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _initializeAccess());
   }
 
@@ -89,56 +100,60 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
   void _showPinDialog() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Developer Verification'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Enter your 4-digit developer PIN to unlock remote server database sync:',
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _pinController,
-              keyboardType: TextInputType.number,
-              obscureText: true,
-              maxLength: 4,
-              textAlign: TextAlign.center,
-              style: const TextStyle(letterSpacing: 16, fontSize: 24),
-              decoration: const InputDecoration(
-                counterText: '',
-                hintText: '••••',
-              ),
-            ),
-            if (_remainingAttempts < 3) ...[
-              const SizedBox(height: 8),
-              Text(
-                '$_remainingAttempts attempts remaining',
-                style: const TextStyle(
-                  color: Colors.redAccent,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
+      builder:
+          (ctx) => AlertDialog(
+            title: const LocalizedText('Developer Verification'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const LocalizedText(
+                  'Enter your 4-digit developer PIN to unlock remote server database sync:',
                 ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _pinController,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  maxLength: 4,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(letterSpacing: 16, fontSize: 24),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: AppLocalizationController.instance.translate(
+                      '••••',
+                    ),
+                  ),
+                ),
+                if (_remainingAttempts < 3) ...[
+                  const SizedBox(height: 8),
+                  LocalizedText(
+                    '$_remainingAttempts attempts remaining',
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const LocalizedText('Cancel'),
+              ),
+              FilledButton(
+                onPressed:
+                    _loadingPin
+                        ? null
+                        : () {
+                          Navigator.pop(ctx);
+                          _unlock();
+                        },
+                child: const LocalizedText('Unlock'),
               ),
             ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
-            onPressed: _loadingPin
-                ? null
-                : () {
-                    Navigator.pop(ctx);
-                    _unlock();
-                  },
-            child: const Text('Unlock'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -166,7 +181,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             blocked
                 ? 'Developer access temporarily locked.'
                 : 'Invalid PIN. $remaining attempts remaining.',
@@ -209,15 +224,16 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
         map[r.id] = r;
       }
 
-      final merged = map.values.toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final merged =
+          map.values.toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
       if (!mounted) return;
       setState(() => _inAppReports = merged);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load in-app reports: $e')),
+          SnackBar(content: LocalizedText('Failed to load in-app reports: $e')),
         );
       }
     } finally {
@@ -237,7 +253,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load GitHub issues: $e')),
+          SnackBar(content: LocalizedText('Failed to load GitHub issues: $e')),
         );
       }
     } finally {
@@ -278,14 +294,16 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
 
     if (_checkingAccess) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Community Feedback & Issues')),
+        appBar: AppBar(
+          title: const LocalizedText('Community Feedback & Issues'),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Feedback & Issues'),
+        title: const LocalizedText('Feedback & Issues'),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
@@ -329,13 +347,23 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
   }
 
   int get _myReportsCount {
-    final matchedGh = _githubIssues.where((item) =>
-        _userSubmittedIssueNumbers.contains(item.number) ||
-        _inAppReports.any((r) => item.title.toLowerCase().contains(r.title.toLowerCase()))).length;
-    final unlinked = _inAppReports.where((local) {
-      if (local.githubIssueUrl == null) return true;
-      return !_githubIssues.any((gh) => gh.htmlUrl == local.githubIssueUrl);
-    }).length;
+    final matchedGh =
+        _githubIssues
+            .where(
+              (item) =>
+                  _userSubmittedIssueNumbers.contains(item.number) ||
+                  _inAppReports.any(
+                    (r) => item.title.toLowerCase().contains(
+                      r.title.toLowerCase(),
+                    ),
+                  ),
+            )
+            .length;
+    final unlinked =
+        _inAppReports.where((local) {
+          if (local.githubIssueUrl == null) return true;
+          return !_githubIssues.any((gh) => gh.htmlUrl == local.githubIssueUrl);
+        }).length;
     return matchedGh + unlinked;
   }
 
@@ -344,14 +372,24 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
       return const Center(child: CircularProgressIndicator());
     }
 
-    final myGhIssues = _githubIssues.where((item) =>
-        _userSubmittedIssueNumbers.contains(item.number) ||
-        _inAppReports.any((r) => item.title.toLowerCase().contains(r.title.toLowerCase()))).toList();
+    final myGhIssues =
+        _githubIssues
+            .where(
+              (item) =>
+                  _userSubmittedIssueNumbers.contains(item.number) ||
+                  _inAppReports.any(
+                    (r) => item.title.toLowerCase().contains(
+                      r.title.toLowerCase(),
+                    ),
+                  ),
+            )
+            .toList();
 
-    final unlinkedLocalReports = _inAppReports.where((local) {
-      if (local.githubIssueUrl == null) return true;
-      return !_githubIssues.any((gh) => gh.htmlUrl == local.githubIssueUrl);
-    }).toList();
+    final unlinkedLocalReports =
+        _inAppReports.where((local) {
+          if (local.githubIssueUrl == null) return true;
+          return !_githubIssues.any((gh) => gh.htmlUrl == local.githubIssueUrl);
+        }).toList();
 
     final totalCount = myGhIssues.length + unlinkedLocalReports.length;
 
@@ -362,19 +400,15 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
           padding: const EdgeInsets.all(32),
           children: [
             const SizedBox(height: 60),
-            Icon(
-              Iconsax.user_tag,
-              size: 56,
-              color: colorScheme.outlineVariant,
-            ),
+            Icon(Iconsax.user_tag, size: 56, color: colorScheme.outlineVariant),
             const SizedBox(height: 16),
-            const Text(
+            const LocalizedText(
               'No feedback submitted yet',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               'Reports you submit from this device will appear here so you can track progress and developer replies.',
               textAlign: TextAlign.center,
               style: TextStyle(color: colorScheme.onSurfaceVariant),
@@ -383,7 +417,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
             Center(
               child: FilledButton.icon(
                 icon: const Icon(Iconsax.edit, size: 18),
-                label: const Text('Submit Feedback / Report Bug'),
+                label: const LocalizedText('Submit Feedback / Report Bug'),
                 onPressed: () => FeedbackIssueSheet.show(context),
               ),
             ),
@@ -402,14 +436,18 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
           if (index < myGhIssues.length) {
             final item = myGhIssues[index];
             final isOpen = item.state == 'open';
-            final stateColor = isOpen ? Colors.greenAccent : Colors.purpleAccent;
+            final stateColor =
+                isOpen ? Colors.greenAccent : Colors.purpleAccent;
 
             return Card(
               elevation: 0,
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: stateColor.withValues(alpha: 0.3), width: 1.2),
+                side: BorderSide(
+                  color: stateColor.withValues(alpha: 0.3),
+                  width: 1.2,
+                ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -428,12 +466,15 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: stateColor.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(
+                            child: LocalizedText(
                               isOpen ? 'OPEN (IN PROGRESS)' : 'RESOLVED',
                               style: TextStyle(
                                 fontSize: 11,
@@ -443,33 +484,53 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                             ),
                           ),
                           const Spacer(),
-                          Text(
-                            DateFormat('MMM d, y • h:mm a').format(item.createdAt),
-                            style: TextStyle(fontSize: 11, color: colorScheme.outline),
+                          LocalizedText(
+                            DateFormat(
+                              'MMM d, y • h:mm a',
+                            ).format(item.createdAt),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colorScheme.outline,
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
-                        item.title.replaceAll(RegExp(r'^\[In-App[^\]]*\]\s*'), ''),
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      LocalizedText(
+                        item.title.replaceAll(
+                          RegExp(r'^\[In-App[^\]]*\]\s*'),
+                          '',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           if (item.commentsCount > 0)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: colorScheme.primary.withValues(alpha: 0.15),
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.chat_bubble_outline_rounded, size: 14, color: colorScheme.primary),
+                                  Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    size: 14,
+                                    color: colorScheme.primary,
+                                  ),
                                   const SizedBox(width: 4),
-                                  Text(
+                                  LocalizedText(
                                     '${item.commentsCount} Dev Responses',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -481,9 +542,12 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                               ),
                             ),
                           const Spacer(),
-                          const Text(
+                          const LocalizedText(
                             'View Details & Reply',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           const Icon(Icons.arrow_forward_ios_rounded, size: 12),
@@ -535,12 +599,15 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.blueAccent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
+                          child: const LocalizedText(
                             'SUBMITTED (PENDING REVIEW)',
                             style: TextStyle(
                               fontSize: 11,
@@ -550,23 +617,34 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                           ),
                         ),
                         const Spacer(),
-                        Text(
-                          DateFormat('MMM d, y • h:mm a').format(item.createdAt),
-                          style: TextStyle(fontSize: 11, color: colorScheme.outline),
+                        LocalizedText(
+                          DateFormat(
+                            'MMM d, y • h:mm a',
+                          ).format(item.createdAt),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colorScheme.outline,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    LocalizedText(
                       item.title,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    LocalizedText(
                       item.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -585,10 +663,11 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
 
     final inAppIssues = _inAppGitHubIssues;
     // Deduplicate local reports that already have a GitHub issue URL matching one of the inAppIssues
-    final unlinkedLocalReports = _inAppReports.where((local) {
-      if (local.githubIssueUrl == null) return true;
-      return !inAppIssues.any((gh) => gh.htmlUrl == local.githubIssueUrl);
-    }).toList();
+    final unlinkedLocalReports =
+        _inAppReports.where((local) {
+          if (local.githubIssueUrl == null) return true;
+          return !inAppIssues.any((gh) => gh.htmlUrl == local.githubIssueUrl);
+        }).toList();
 
     final totalCount = inAppIssues.length + unlinkedLocalReports.length;
 
@@ -605,13 +684,13 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
               color: colorScheme.outlineVariant,
             ),
             const SizedBox(height: 16),
-            const Text(
+            const LocalizedText(
               'No in-app reports yet',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               'When users submit feedback or bug reports inside AniDash, they will appear right here.',
               textAlign: TextAlign.center,
               style: TextStyle(color: colorScheme.onSurfaceVariant),
@@ -631,15 +710,17 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
           if (index < inAppIssues.length) {
             final item = inAppIssues[index];
             final isOpen = item.state == 'open';
-            final stateColor = isOpen ? Colors.greenAccent : Colors.purpleAccent;
+            final stateColor =
+                isOpen ? Colors.greenAccent : Colors.purpleAccent;
 
             // Clean title: remove [In-App Feedback]: prefix
-            final cleanTitle = item.title
-                .replaceAll(
-                  RegExp(r'^\[In-App[^\]]*\]:\s*', caseSensitive: false),
-                  '',
-                )
-                .trim();
+            final cleanTitle =
+                item.title
+                    .replaceAll(
+                      RegExp(r'^\[In-App[^\]]*\]:\s*', caseSensitive: false),
+                      '',
+                    )
+                    .trim();
 
             // Category from title or labels
             String category = 'Bug / Error';
@@ -662,7 +743,10 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: color.withValues(alpha: 0.3), width: 1.2),
+                side: BorderSide(
+                  color: color.withValues(alpha: 0.3),
+                  width: 1.2,
+                ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -694,7 +778,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                               children: [
                                 Icon(icon, size: 14, color: color),
                                 const SizedBox(width: 4),
-                                Text(
+                                LocalizedText(
                                   category.toUpperCase(),
                                   style: TextStyle(
                                     color: color,
@@ -715,7 +799,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                               color: stateColor.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(
+                            child: LocalizedText(
                               isOpen ? 'OPEN' : 'RESOLVED',
                               style: TextStyle(
                                 fontSize: 10,
@@ -725,7 +809,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                             ),
                           ),
                           const Spacer(),
-                          Text(
+                          LocalizedText(
                             formattedDate,
                             style: TextStyle(
                               fontSize: 11,
@@ -735,7 +819,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
+                      LocalizedText(
                         cleanTitle.isEmpty ? item.title : cleanTitle,
                         style: const TextStyle(
                           fontSize: 16,
@@ -744,9 +828,12 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                       ),
                       if (item.body.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        Text(
+                        LocalizedText(
                           item.body
-                              .replaceAll(RegExp(r'\[AniDash In-App Report\]'), '')
+                              .replaceAll(
+                                RegExp(r'\[AniDash In-App Report\]'),
+                                '',
+                              )
                               .replaceAll(RegExp(r'Type:.*'), '')
                               .replaceAll(RegExp(r'Title:.*'), '')
                               .replaceAll(RegExp(r'Details:'), '')
@@ -765,11 +852,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                         spacing: 6,
                         runSpacing: 6,
                         children: [
-                          _chip(
-                            Iconsax.user,
-                            'by ${item.author}',
-                            colorScheme,
-                          ),
+                          _chip(Iconsax.user, 'by ${item.author}', colorScheme),
                           _chip(
                             Iconsax.code,
                             'Issue #${item.number}',
@@ -791,11 +874,13 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                         children: [
                           FilledButton.tonalIcon(
                             icon: const Icon(Iconsax.message, size: 16),
-                            label: const Text('View & Reply in App'),
+                            label: const LocalizedText('View & Reply in App'),
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (_) => InAppIssueDetailScreen(issue: item),
+                                  builder:
+                                      (_) =>
+                                          InAppIssueDetailScreen(issue: item),
                                 ),
                               );
                             },
@@ -846,7 +931,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                           children: [
                             Icon(icon, size: 14, color: color),
                             const SizedBox(width: 4),
-                            Text(
+                            LocalizedText(
                               item.type.toUpperCase(),
                               style: TextStyle(
                                 color: color,
@@ -867,7 +952,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                           color: colorScheme.outline.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: const LocalizedText(
                           'LOCAL',
                           style: TextStyle(
                             fontSize: 10,
@@ -876,7 +961,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                         ),
                       ),
                       const Spacer(),
-                      Text(
+                      LocalizedText(
                         formattedDate,
                         style: TextStyle(
                           fontSize: 11,
@@ -886,7 +971,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  LocalizedText(
                     item.title,
                     style: const TextStyle(
                       fontSize: 16,
@@ -894,7 +979,7 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  LocalizedText(
                     item.description,
                     style: TextStyle(
                       fontSize: 13,
@@ -935,9 +1020,10 @@ class _AdminIssuesScreenState extends ConsumerState<AdminIssuesScreen>
                     children: [
                       TextButton.icon(
                         icon: const Icon(Icons.copy_rounded, size: 16),
-                        label: const Text('Copy Details'),
+                        label: const LocalizedText('Copy Details'),
                         onPressed: () {
-                          final text = '''
+                          final text =
+                              '''
 [AniDash In-App Report]
 Type: ${item.type}
 Title: ${item.title}
@@ -951,7 +1037,9 @@ Date: ${item.createdAt}
                           Clipboard.setData(ClipboardData(text: text));
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Report copied to clipboard!'),
+                              content: LocalizedText(
+                                'Report copied to clipboard!',
+                              ),
                             ),
                           );
                         },
@@ -969,21 +1057,22 @@ Date: ${item.createdAt}
                             context: context,
                             builder:
                                 (ctx) => AlertDialog(
-                                  title: const Text('Delete Report?'),
-                                  content: const Text(
+                                  title: const LocalizedText('Delete Report?'),
+                                  content: const LocalizedText(
                                     'Are you sure you want to remove this local report?',
                                   ),
                                   actions: [
                                     TextButton(
-                                      onPressed: () => Navigator.pop(ctx, false),
-                                      child: const Text('Cancel'),
+                                      onPressed:
+                                          () => Navigator.pop(ctx, false),
+                                      child: const LocalizedText('Cancel'),
                                     ),
                                     FilledButton(
                                       onPressed: () => Navigator.pop(ctx, true),
                                       style: FilledButton.styleFrom(
                                         backgroundColor: Colors.redAccent,
                                       ),
-                                      child: const Text('Delete'),
+                                      child: const LocalizedText('Delete'),
                                     ),
                                   ],
                                 ),
@@ -1019,7 +1108,7 @@ Date: ${item.createdAt}
           child: Row(
             children: [
               FilterChip(
-                label: const Text('All'),
+                label: const LocalizedText('All'),
                 selected: _githubFilter == 'all',
                 onSelected: (_) {
                   setState(() => _githubFilter = 'all');
@@ -1028,7 +1117,7 @@ Date: ${item.createdAt}
               ),
               const SizedBox(width: 8),
               FilterChip(
-                label: const Text('Open'),
+                label: const LocalizedText('Open'),
                 selected: _githubFilter == 'open',
                 onSelected: (_) {
                   setState(() => _githubFilter = 'open');
@@ -1037,7 +1126,7 @@ Date: ${item.createdAt}
               ),
               const SizedBox(width: 8),
               FilterChip(
-                label: const Text('Closed'),
+                label: const LocalizedText('Closed'),
                 selected: _githubFilter == 'closed',
                 onSelected: (_) {
                   setState(() => _githubFilter = 'closed');
@@ -1047,7 +1136,7 @@ Date: ${item.createdAt}
               const Spacer(),
               TextButton.icon(
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('New Issue'),
+                label: const LocalizedText('New Issue'),
                 onPressed: () => FeedbackIssueSheet.show(context),
               ),
             ],
@@ -1071,7 +1160,7 @@ Date: ${item.createdAt}
                           color: colorScheme.outlineVariant,
                         ),
                         const SizedBox(height: 12),
-                        Text(
+                        LocalizedText(
                           'No ${_githubFilter != 'all' ? _githubFilter : ''} GitHub issues found',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
@@ -1092,8 +1181,9 @@ Date: ${item.createdAt}
 
                         return Card(
                           elevation: 0,
-                          color: colorScheme.surfaceContainerHighest
-                              .withValues(alpha: 0.35),
+                          color: colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.35,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -1116,7 +1206,7 @@ Date: ${item.createdAt}
                                 size: 20,
                               ),
                             ),
-                            title: Text(
+                            title: LocalizedText(
                               '#${item.number}: ${item.title}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
@@ -1127,7 +1217,7 @@ Date: ${item.createdAt}
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const SizedBox(height: 4),
-                                Text(
+                                LocalizedText(
                                   'by ${item.author} • ${DateFormat('MMM d, y').format(item.createdAt)}',
                                   style: TextStyle(
                                     fontSize: 12,
@@ -1142,23 +1232,24 @@ Date: ${item.createdAt}
                                     children:
                                         item.labels.map((l) {
                                           return Container(
-                                            padding: const EdgeInsets
-                                                .symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                               horizontal: 6,
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: colorScheme
-                                                  .surfaceContainerHighest,
+                                              color:
+                                                  colorScheme
+                                                      .surfaceContainerHighest,
                                               borderRadius:
                                                   BorderRadius.circular(6),
                                             ),
-                                            child: Text(
+                                            child: LocalizedText(
                                               l,
                                               style: TextStyle(
                                                 fontSize: 10,
-                                                color: colorScheme
-                                                    .onSurfaceVariant,
+                                                color:
+                                                    colorScheme
+                                                        .onSurfaceVariant,
                                               ),
                                             ),
                                           );
@@ -1177,7 +1268,7 @@ Date: ${item.createdAt}
                                     color: colorScheme.outline,
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
+                                  LocalizedText(
                                     '${item.commentsCount}',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -1195,7 +1286,9 @@ Date: ${item.createdAt}
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (_) => InAppIssueDetailScreen(issue: item),
+                                  builder:
+                                      (_) =>
+                                          InAppIssueDetailScreen(issue: item),
                                 ),
                               );
                             },
@@ -1221,7 +1314,7 @@ Date: ${item.createdAt}
         children: [
           Icon(icon, size: 12, color: colorScheme.outline),
           const SizedBox(width: 4),
-          Text(
+          LocalizedText(
             text,
             style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
           ),

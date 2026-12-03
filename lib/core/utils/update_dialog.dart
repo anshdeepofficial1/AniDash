@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:crypto/crypto.dart';
 import 'package:ani_dash/core/utils/updater.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class UpdateDialog extends StatefulWidget {
   final String latestVersion;
@@ -122,7 +123,9 @@ class _UpdateDialogState extends State<UpdateDialog>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             behavior: SnackBarBehavior.floating,
-            content: Text('Command copied! Paste it in your terminal.'),
+            content: LocalizedText(
+              'Command copied! Paste it in your terminal.',
+            ),
           ),
         );
       }
@@ -361,7 +364,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                           ),
                         ),
                     icon: const Icon(Icons.code_rounded, size: 18),
-                    label: const Text('GitHub'),
+                    label: const LocalizedText('GitHub'),
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.onSurfaceVariant,
                     ),
@@ -408,7 +411,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                         children: [
                           Row(
                             children: [
-                              Text(
+                              LocalizedText(
                                 'Software Update Available',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -425,7 +428,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          LocalizedText(
                             Platform.isMacOS
                                 ? 'A new native macOS DMG build is ready to install.'
                                 : (Platform.isWindows
@@ -461,7 +464,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    LocalizedText(
                       isLinux ? 'Update via Terminal' : 'Update Available',
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -497,7 +500,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (isLinux) ...[
-                        Text(
+                        LocalizedText(
                           "Run this command:",
                           style: theme.textTheme.labelLarge,
                         ),
@@ -512,7 +515,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                               color: colorScheme.outlineVariant,
                             ),
                           ),
-                          child: Text(
+                          child: LocalizedText(
                             _linuxCmd,
                             style: TextStyle(
                               fontFamily: 'monospace',
@@ -523,7 +526,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                         ),
                         const SizedBox(height: 24),
                       ],
-                      Text(
+                      LocalizedText(
                         "Release Notes & Changes",
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: statusColor,
@@ -559,7 +562,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: LocalizedText(
                             _statusMessage ?? "",
                             style: theme.textTheme.bodySmall?.copyWith(
                               color:
@@ -570,7 +573,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                           ),
                         ),
                         if (_downloading)
-                          Text(
+                          LocalizedText(
                             "${(_progress * 100).toInt()}%",
                             style: theme.textTheme.labelMedium,
                           ),
@@ -593,12 +596,12 @@ class _UpdateDialogState extends State<UpdateDialog>
                           TextButton.icon(
                             onPressed: _cancelDownload,
                             icon: const Icon(Icons.close_rounded, size: 16),
-                            label: const Text('Cancel download'),
+                            label: const LocalizedText('Cancel download'),
                           )
                         else if (_downloadedApkPath == null)
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Remind Me Later'),
+                            child: const LocalizedText('Remind Me Later'),
                           )
                         else
                           const SizedBox.shrink(),
@@ -612,7 +615,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                                     ),
                                   ),
                               icon: const Icon(Icons.code_rounded, size: 16),
-                              label: const Text('GitHub'),
+                              label: const LocalizedText('GitHub'),
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -631,7 +634,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                                     : Icons.download_rounded,
                                 size: 16,
                               ),
-                              label: Text(
+                              label: LocalizedText(
                                 isLinux
                                     ? 'Copy Command'
                                     : (_downloading
@@ -679,7 +682,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                               ? Icons.content_copy_rounded
                               : Icons.download_rounded,
                         ),
-                        label: Text(
+                        label: LocalizedText(
                           isLinux
                               ? 'Copy Command'
                               : (_downloading
@@ -718,7 +721,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                           Expanded(
                             child: OutlinedButton.icon(
                               icon: const Icon(Icons.snooze_rounded, size: 16),
-                              label: const Text('Remind in 1h'),
+                              label: const LocalizedText('Remind in 1h'),
                               onPressed: () async {
                                 final prefs =
                                     await SharedPreferences.getInstance();
@@ -750,7 +753,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                           Expanded(
                             child: OutlinedButton.icon(
                               icon: const Icon(Icons.today_rounded, size: 16),
-                              label: const Text('Skip for today'),
+                              label: const LocalizedText('Skip for today'),
                               onPressed: () async {
                                 final prefs =
                                     await SharedPreferences.getInstance();
@@ -822,7 +825,7 @@ class _VersionBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(100),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
-      child: Text(
+      child: LocalizedText(
         '${type.name.toUpperCase()} • $platformTag • $current → $latest',
         style: theme.textTheme.labelMedium?.copyWith(
           color: color,

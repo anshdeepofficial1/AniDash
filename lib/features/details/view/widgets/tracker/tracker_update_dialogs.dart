@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class TrackerUpdateDialogs {
   static Future<String?> showStatusUpdateDialog(
@@ -26,7 +27,7 @@ class TrackerUpdateDialogs {
                   ),
                   child: Row(
                     children: [
-                      Text(
+                      LocalizedText(
                         'Update Status',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
@@ -45,18 +46,18 @@ class TrackerUpdateDialogs {
 
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                    title: Text(
+                    title: LocalizedText(
                       _format(status),
                       style: TextStyle(
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w500,
                         color: isSelected ? colorScheme.primary : null,
                       ),
                     ),
-                    trailing: isSelected
-                        ? Icon(Icons.check, color: colorScheme.primary)
-                        : null,
+                    trailing:
+                        isSelected
+                            ? Icon(Icons.check, color: colorScheme.primary)
+                            : null,
                     onTap: () => Navigator.pop(context, status),
                   );
                 }),
@@ -75,13 +76,14 @@ class TrackerUpdateDialogs {
   ) {
     return showDialog<int>(
       context: context,
-      builder: (context) => _NumberInputDialog<int>(
-        title: 'Update Progress',
-        label: 'Episodes watched',
-        initialValue: currentProgress.toString(),
-        suffixText: maxEpisodes != null ? '/ $maxEpisodes' : null,
-        isDouble: false,
-      ),
+      builder:
+          (context) => _NumberInputDialog<int>(
+            title: 'Update Progress',
+            label: 'Episodes watched',
+            initialValue: currentProgress.toString(),
+            suffixText: maxEpisodes != null ? '/ $maxEpisodes' : null,
+            isDouble: false,
+          ),
     );
   }
 
@@ -91,12 +93,13 @@ class TrackerUpdateDialogs {
   ) {
     return showDialog<double>(
       context: context,
-      builder: (context) => _NumberInputDialog<double>(
-        title: 'Update Score',
-        label: 'Score (0 - 10)',
-        initialValue: currentScore.toStringAsFixed(1),
-        isDouble: true,
-      ),
+      builder:
+          (context) => _NumberInputDialog<double>(
+            title: 'Update Score',
+            label: 'Score (0 - 10)',
+            initialValue: currentScore.toStringAsFixed(1),
+            isDouble: true,
+          ),
     );
   }
 
@@ -147,9 +150,10 @@ class _NumberInputDialogState<T extends num>
   }
 
   void _submit() {
-    final val = widget.isDouble
-        ? double.tryParse(_controller.text)
-        : int.tryParse(_controller.text);
+    final val =
+        widget.isDouble
+            ? double.tryParse(_controller.text)
+            : int.tryParse(_controller.text);
 
     if (val != null) Navigator.pop(context, val as T);
   }
@@ -158,7 +162,7 @@ class _NumberInputDialogState<T extends num>
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text(widget.title),
+      title: LocalizedText(widget.title),
       content: TextField(
         controller: _controller,
         keyboardType: TextInputType.numberWithOptions(decimal: widget.isDouble),
@@ -174,9 +178,9 @@ class _NumberInputDialogState<T extends num>
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const LocalizedText('Cancel'),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Save')),
+        FilledButton(onPressed: _submit, child: const LocalizedText('Save')),
       ],
     );
   }

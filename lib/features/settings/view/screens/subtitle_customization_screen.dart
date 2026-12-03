@@ -8,6 +8,7 @@ import 'package:ani_dash/shared/providers/settings/subtitle_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/features/settings/view/widgets/color_picker_item.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SubtitleCustomizationScreen extends ConsumerWidget {
   const SubtitleCustomizationScreen({super.key});
@@ -290,7 +291,7 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
             onPressed: () => context.pop(),
             icon: const Icon(Iconsax.arrow_left_2),
           ),
-          title: const Text('Subtitle Customization'),
+          title: const LocalizedText('Subtitle Customization'),
           forceMaterialTransparency: true,
           bottom: TabBar(
             isScrollable: true,
@@ -362,9 +363,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                         titleColor: colorScheme.primary,
                         children: [
                           (() {
-                            final screenWidth = MediaQuery.of(
-                              context,
-                            ).size.width;
+                            final screenWidth =
+                                MediaQuery.of(context).size.width;
                             final crossAxisCount = screenWidth ~/ 180;
                             final spacing = screenWidth * 0.01;
 
@@ -373,9 +373,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                               physics: const NeverScrollableScrollPhysics(),
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: crossAxisCount > 0
-                                        ? crossAxisCount
-                                        : 1,
+                                    crossAxisCount:
+                                        crossAxisCount > 0 ? crossAxisCount : 1,
                                     childAspectRatio: 1,
                                     crossAxisSpacing: spacing,
                                     mainAxisSpacing: spacing,
@@ -388,10 +387,9 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                                     subtitleNotifier.updateSettings((prev) {
                                       final m = presets[index].model;
                                       return prev.copyWith(
-                                        fontSize:
-                                            MediaQuery.textScalerOf(
-                                              context,
-                                            ).scale(m.fontSize),
+                                        fontSize: MediaQuery.textScalerOf(
+                                          context,
+                                        ).scale(m.fontSize),
                                         textColor: m.textColor,
                                         outlineColor: m.outlineColor,
                                         outlineWidth:
@@ -409,13 +407,12 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
 
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text(
+                                        content: LocalizedText(
                                           '${presets[index].name} Applied',
                                           style: TextStyle(
-                                            fontSize:
-                                                MediaQuery.textScalerOf(
-                                                  context,
-                                                ).scale(14),
+                                            fontSize: MediaQuery.textScalerOf(
+                                              context,
+                                            ).scale(14),
                                           ),
                                         ),
                                         duration: const Duration(
@@ -455,20 +452,23 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             layoutType: SettingsItemLayout.horizontal,
                             value:
                                 SubtitleUtils.availableFonts.contains(
-                                  watchTheme(ref, (s) => s.fontFamily),
-                                )
-                                ? watchTheme(ref, (s) => s.fontFamily)!
-                                : 'Default',
-                            items: SubtitleUtils.availableFonts
-                                .map<DropdownMenuItem<String>>((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(value),
-                                  );
-                                })
-                                .toList(),
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                                      watchTheme(ref, (s) => s.fontFamily),
+                                    )
+                                    ? watchTheme(ref, (s) => s.fontFamily)!
+                                    : 'Default',
+                            items:
+                                SubtitleUtils.availableFonts
+                                    .map<DropdownMenuItem<String>>((
+                                      String value,
+                                    ) {
+                                      return DropdownMenuItem<String>(
+                                        value: value,
+                                        child: LocalizedText(value),
+                                      );
+                                    })
+                                    .toList(),
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(fontFamily: value),
                                 ),
                           ),
@@ -487,8 +487,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             max: 3.0,
                             divisions: 25,
                             suffix: 'x',
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) =>
                                       prev.copyWith(fontSize: value * 20.0),
                                 ),
@@ -502,8 +502,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                               color: colorScheme.primary,
                             ),
                             selectedColor: watchTheme(ref, (s) => s.textColor),
-                            onColorChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onColorChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(textColor: value),
                                 ),
                           ),
@@ -516,8 +516,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             title: 'Bold Text',
                             description: 'Make subtitle text bold',
                             value: watchTheme(ref, (s) => s.boldText),
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(boldText: value),
                                 ),
                           ),
@@ -530,8 +530,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             title: 'Force Uppercase',
                             description: 'Render all text in capital letters',
                             value: watchTheme(ref, (s) => s.forceUppercase),
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) =>
                                       prev.copyWith(forceUppercase: value),
                                 ),
@@ -561,8 +561,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                               ref,
                               (s) => s.backgroundColor,
                             ),
-                            onColorChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onColorChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) =>
                                       prev.copyWith(backgroundColor: value),
                                 ),
@@ -579,8 +579,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             value: watchTheme(ref, (s) => s.backgroundOpacity),
                             min: 0,
                             max: 1,
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) =>
                                       prev.copyWith(backgroundOpacity: value),
                                 ),
@@ -612,8 +612,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             max: 5,
                             divisions: 10,
                             suffix: 'px',
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(outlineWidth: value),
                                 ),
                           ),
@@ -629,8 +629,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                               ref,
                               (s) => s.outlineColor,
                             ),
-                            onColorChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onColorChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(outlineColor: value),
                                 ),
                           ),
@@ -651,8 +651,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             description:
                                 'Add a drop shadow for better visibility',
                             value: hasShadow,
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(hasShadow: value),
                                 ),
                           ),
@@ -669,8 +669,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                               value: watchTheme(ref, (s) => s.shadowOpacity),
                               min: 0,
                               max: 1,
-                              onChanged: (value) =>
-                                  subtitleNotifier.updateSettings(
+                              onChanged:
+                                  (value) => subtitleNotifier.updateSettings(
                                     (prev) =>
                                         prev.copyWith(shadowOpacity: value),
                                   ),
@@ -689,8 +689,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                               max: 10,
                               divisions: 9,
                               suffix: 'px',
-                              onChanged: (value) =>
-                                  subtitleNotifier.updateSettings(
+                              onChanged:
+                                  (value) => subtitleNotifier.updateSettings(
                                     (prev) => prev.copyWith(shadowBlur: value),
                                   ),
                             ),
@@ -741,8 +741,8 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                             max: 100,
                             divisions: 100,
                             suffix: 'px',
-                            onChanged: (value) =>
-                                subtitleNotifier.updateSettings(
+                            onChanged:
+                                (value) => subtitleNotifier.updateSettings(
                                   (prev) => prev.copyWith(bottomMargin: value),
                                 ),
                           ),
@@ -771,11 +771,12 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
         top: subtitleStyle.position == 3 ? margin : 10.0,
       ),
       child: Align(
-        alignment: subtitleStyle.position == 1
-            ? Alignment.bottomCenter
-            : subtitleStyle.position == 2
-            ? Alignment.center
-            : Alignment.topCenter,
+        alignment:
+            subtitleStyle.position == 1
+                ? Alignment.bottomCenter
+                : subtitleStyle.position == 2
+                ? Alignment.center
+                : Alignment.topCenter,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
@@ -787,7 +788,7 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
           child: Stack(
             children: [
               if (subtitleStyle.outlineWidth > 0)
-                Text(
+                LocalizedText(
                   subtitleStyle.forceUppercase
                       ? sampleText.toUpperCase()
                       : sampleText,
@@ -797,7 +798,7 @@ class SubtitleCustomizationScreen extends ConsumerWidget {
                     stroke: true,
                   ),
                 ),
-              Text(
+              LocalizedText(
                 subtitleStyle.forceUppercase
                     ? sampleText.toUpperCase()
                     : sampleText,
@@ -887,18 +888,19 @@ class _PresetCard extends StatelessWidget {
                   child: Stack(
                     children: [
                       if (preset.borderWidth > 0)
-                        Text(
+                        LocalizedText(
                           preset.previewText,
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            foreground: Paint()
-                              ..style = PaintingStyle.stroke
-                              ..strokeWidth = preset.borderWidth
-                              ..color = preset.borderColor,
+                            foreground:
+                                Paint()
+                                  ..style = PaintingStyle.stroke
+                                  ..strokeWidth = preset.borderWidth
+                                  ..color = preset.borderColor,
                           ),
                         ),
-                      Text(
+                      LocalizedText(
                         preset.previewText,
                         style: TextStyle(
                           fontSize: 20,
@@ -912,7 +914,7 @@ class _PresetCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               preset.name,
               style: TextStyle(
                 fontSize: 12,

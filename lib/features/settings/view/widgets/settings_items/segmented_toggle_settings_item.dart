@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'base_settings_item.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SegmentedToggleSettingsItem<T> extends BaseSettingsItem {
   final T selectedValue;
@@ -126,72 +127,79 @@ class SegmentedToggleSettingsItem<T> extends BaseSettingsItem {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: children.keys.map((key) {
-          final isSelected = selectedValue == key;
+        children:
+            children.keys.map((key) {
+              final isSelected = selectedValue == key;
 
-          return Expanded(
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => onValueChanged(key),
-                borderRadius: innerRadius,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.fastOutSlowIn,
-                  padding: EdgeInsets.symmetric(
-                    vertical: effectiveCompact ? 8 : 10,
-                    horizontal: effectiveCompact ? 8 : 12,
-                  ),
-                  decoration: ShapeDecoration(
-                    color: isSelected ? effectiveAccent : Colors.transparent,
-                    shape: RoundedRectangleBorder(borderRadius: innerRadius),
-                    shadows: isSelected
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconTheme(
-                        data: IconThemeData(
-                          color: isSelected
-                              ? colorScheme.onPrimary
-                              : colorScheme.onSurfaceVariant,
-                          size: effectiveCompact ? 18 : 20,
-                        ),
-                        child: children[key]!,
+              return Expanded(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => onValueChanged(key),
+                    borderRadius: innerRadius,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.fastOutSlowIn,
+                      padding: EdgeInsets.symmetric(
+                        vertical: effectiveCompact ? 8 : 10,
+                        horizontal: effectiveCompact ? 8 : 12,
                       ),
-                      if (labels != null && labels![key] != null) ...[
-                        if (!effectiveCompact || isSelected) ...[
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              labels![key]!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: isSelected
-                                    ? colorScheme.onPrimary
-                                    : colorScheme.onSurfaceVariant,
-                              ),
+                      decoration: ShapeDecoration(
+                        color:
+                            isSelected ? effectiveAccent : Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: innerRadius,
+                        ),
+                        shadows:
+                            isSelected
+                                ? [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                                : null,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconTheme(
+                            data: IconThemeData(
+                              color:
+                                  isSelected
+                                      ? colorScheme.onPrimary
+                                      : colorScheme.onSurfaceVariant,
+                              size: effectiveCompact ? 18 : 20,
                             ),
+                            child: children[key]!,
                           ),
+                          if (labels != null && labels![key] != null) ...[
+                            if (!effectiveCompact || isSelected) ...[
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: LocalizedText(
+                                  labels![key]!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        isSelected
+                                            ? colorScheme.onPrimary
+                                            : colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ],
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          );
-        }).toList(),
+              );
+            }).toList(),
       ),
     );
   }

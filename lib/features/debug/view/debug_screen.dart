@@ -11,6 +11,7 @@ import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/core/utils/updater.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DebugScreen extends ConsumerWidget {
   const DebugScreen({super.key});
@@ -25,7 +26,7 @@ class DebugScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Debug Menu'),
+        title: const LocalizedText('Debug Menu'),
         forceMaterialTransparency: true,
       ),
       body: ListView(
@@ -49,7 +50,7 @@ class DebugScreen extends ConsumerWidget {
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Notification triggered'),
+                      content: LocalizedText('Notification triggered'),
                       action: SnackBarAction(
                         label: 'View',
                         onPressed: () {
@@ -71,9 +72,8 @@ class DebugScreen extends ConsumerWidget {
                 accent: colorScheme.primary,
                 description: 'Trigger an update immediately',
                 onTap: () {
-                  final useTest = ref
-                      .read(experimentalProvider)
-                      .useTestReleases;
+                  final useTest =
+                      ref.read(experimentalProvider).useTestReleases;
                   checkForUpdates(
                     context,
                     debugMode: true,
@@ -86,33 +86,36 @@ class DebugScreen extends ConsumerWidget {
                 icon: Icon(Icons.code, color: colorScheme.primary),
                 accent: colorScheme.primary,
                 description: 'Debugger for InAppWebView',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => InAppWebViewDebugScreen(),
-                  ),
-                ),
+                onTap:
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => InAppWebViewDebugScreen(),
+                      ),
+                    ),
               ),
               NormalSettingsItem(
                 title: 'Debug Renderer',
                 icon: Icon(Icons.code, color: colorScheme.primary),
                 accent: colorScheme.primary,
                 description: 'Debugger for renderer',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const RendererDebugScreen(),
-                  ),
-                ),
+                onTap:
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const RendererDebugScreen(),
+                      ),
+                    ),
               ),
               NormalSettingsItem(
                 title: 'Debug Commentum',
                 icon: Icon(Icons.code, color: colorScheme.primary),
                 accent: colorScheme.primary,
                 description: 'Debugger for Commentum',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const CommentumDebugScreen(),
-                  ),
-                ),
+                onTap:
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const CommentumDebugScreen(),
+                      ),
+                    ),
               ),
             ],
           ),

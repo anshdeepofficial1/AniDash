@@ -7,6 +7,7 @@ import 'package:ani_dash/core/commentum/commentum_client.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/core/models/auth/user.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class CommentsBottomSheet extends ConsumerStatefulWidget {
   final UniversalMedia anime;
@@ -129,10 +130,7 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
 
     try {
       if (isReply) {
-        await commentumClient.createReply(
-          _replyingTo!.id,
-          text,
-        );
+        await commentumClient.createReply(_replyingTo!.id, text);
         if (mounted) setState(() => _replyingTo = null);
       } else {
         await commentumClient.createComment(
@@ -177,7 +175,7 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
               size: 20,
             ),
             const SizedBox(width: 12),
-            Expanded(child: Text(message)),
+            Expanded(child: LocalizedText(message)),
           ],
         ),
         behavior: SnackBarBehavior.floating,
@@ -193,7 +191,7 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
           children: [
             Icon(Icons.lock_outline_rounded, color: Colors.white, size: 20),
             SizedBox(width: 12),
-            Text('Log in to interact with comments'),
+            LocalizedText('Log in to interact with comments'),
           ],
         ),
         behavior: SnackBarBehavior.floating,
@@ -285,14 +283,14 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Comments',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (!_isLoading)
-                      Text(
+                      LocalizedText(
                         '$_commentCount comments',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
@@ -311,30 +309,33 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
                   setState(() => _sortBy = value);
                   _loadComments();
                 },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'createdAt',
-                    child: Text(
-                      'Newest',
-                      style: TextStyle(
-                        color: _sortBy == 'createdAt'
-                            ? colorScheme.primary
-                            : null,
+                itemBuilder:
+                    (_) => [
+                      PopupMenuItem(
+                        value: 'createdAt',
+                        child: LocalizedText(
+                          'Newest',
+                          style: TextStyle(
+                            color:
+                                _sortBy == 'createdAt'
+                                    ? colorScheme.primary
+                                    : null,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'voteScore',
-                    child: Text(
-                      'Top',
-                      style: TextStyle(
-                        color: _sortBy == 'voteScore'
-                            ? colorScheme.primary
-                            : null,
+                      PopupMenuItem(
+                        value: 'voteScore',
+                        child: LocalizedText(
+                          'Top',
+                          style: TextStyle(
+                            color:
+                                _sortBy == 'voteScore'
+                                    ? colorScheme.primary
+                                    : null,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ],
+                    ],
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded),
@@ -363,7 +364,7 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
 
     if (_comments.isEmpty) {
       return Center(
-        child: Text(
+        child: LocalizedText(
           'No comments yet',
           style: theme.textTheme.titleMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
@@ -378,12 +379,13 @@ class _CommentsBottomSheetState extends ConsumerState<CommentsBottomSheet> {
         controller: scrollController,
         padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: _comments.length,
-        separatorBuilder: (_, _) => Divider(
-          height: 1,
-          indent: 16,
-          endIndent: 16,
-          color: colorScheme.outlineVariant.withValues(alpha: 0.2),
-        ),
+        separatorBuilder:
+            (_, _) => Divider(
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.2),
+            ),
         itemBuilder: (context, index) {
           return _CommentItem(
             _comments[index],
@@ -470,7 +472,7 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
     if (!widget.isLoggedIn) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Log in to vote')));
+      ).showSnackBar(const SnackBar(content: LocalizedText('Log in to vote')));
       return;
     }
 
@@ -508,7 +510,7 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
           });
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('Vote failed: $e')));
+          ).showSnackBar(SnackBar(content: LocalizedText('Vote failed: $e')));
         }
       }
     });
@@ -539,9 +541,9 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
     } catch (e) {
       if (mounted) {
         setState(() => _content = previousContent);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to update comment: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: LocalizedText('Failed to update comment: $e')),
+        );
       }
     }
   }
@@ -549,21 +551,24 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
   Future<void> _deleteComment() async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Comment'),
-        content: const Text('Are you sure you want to delete this comment?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+      builder:
+          (context) => AlertDialog(
+            title: const LocalizedText('Delete Comment'),
+            content: const LocalizedText(
+              'Are you sure you want to delete this comment?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const LocalizedText('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: const LocalizedText('Delete'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
     );
 
     if (confirm != true) return;
@@ -577,9 +582,9 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to delete comment: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: LocalizedText('Failed to delete comment: $e')),
+        );
       }
     }
   }
@@ -605,19 +610,21 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
               CircleAvatar(
                 radius: 14,
                 backgroundColor: colorScheme.primaryContainer,
-                backgroundImage: (widget.comment.avatarUrl?.isNotEmpty ?? false)
-                    ? NetworkImage(widget.comment.avatarUrl!)
-                    : null,
-                child: (widget.comment.avatarUrl?.isNotEmpty ?? false)
-                    ? null
-                    : Icon(
-                        Icons.person_rounded,
-                        size: 16,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                backgroundImage:
+                    (widget.comment.avatarUrl?.isNotEmpty ?? false)
+                        ? NetworkImage(widget.comment.avatarUrl!)
+                        : null,
+                child:
+                    (widget.comment.avatarUrl?.isNotEmpty ?? false)
+                        ? null
+                        : Icon(
+                          Icons.person_rounded,
+                          size: 16,
+                          color: colorScheme.onPrimaryContainer,
+                        ),
               ),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 widget.comment.username,
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -625,7 +632,7 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
+              LocalizedText(
                 '• ${_getTimeAgo(widget.comment.createdAt.toString())}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -642,32 +649,36 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
                   ),
                   tooltip: 'Options',
                   padding: EdgeInsets.zero,
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit_rounded, size: 18),
-                          SizedBox(width: 8),
-                          Text('Edit'),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                            color: Colors.red,
+                  itemBuilder:
+                      (context) => [
+                        const PopupMenuItem(
+                          value: 'edit',
+                          child: Row(
+                            children: [
+                              Icon(Icons.edit_rounded, size: 18),
+                              SizedBox(width: 8),
+                              LocalizedText('Edit'),
+                            ],
                           ),
-                          SizedBox(width: 8),
-                          Text('Delete', style: TextStyle(color: Colors.red)),
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: Colors.red,
+                              ),
+                              SizedBox(width: 8),
+                              LocalizedText(
+                                'Delete',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                   onSelected: (value) {
                     if (value == 'edit') _startEdit();
                     if (value == 'delete') _deleteComment();
@@ -712,7 +723,7 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
               ],
             )
           else
-            Text(
+            LocalizedText(
               _content,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
             ),
@@ -728,19 +739,21 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
                         ? Icons.arrow_upward_rounded
                         : Icons.arrow_upward_rounded,
                     size: 18,
-                    color: _userVote == 1
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
+                    color:
+                        _userVote == 1
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
-              Text(
+              LocalizedText(
                 '$_score',
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: _userVote != 0
-                      ? colorScheme.primary
-                      : colorScheme.onSurfaceVariant,
+                  color:
+                      _userVote != 0
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
                 ),
               ),
               InkWell(
@@ -753,9 +766,10 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
                         ? Icons.arrow_downward_rounded
                         : Icons.arrow_downward_rounded,
                     size: 18,
-                    color: _userVote == -1
-                        ? colorScheme.error
-                        : colorScheme.onSurfaceVariant,
+                    color:
+                        _userVote == -1
+                            ? colorScheme.error
+                            : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -776,7 +790,10 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
                           color: colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 4),
-                        Text('Reply', style: theme.textTheme.labelSmall),
+                        LocalizedText(
+                          'Reply',
+                          style: theme.textTheme.labelSmall,
+                        ),
                       ],
                     ),
                   ),
@@ -856,7 +873,7 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
         if (!_isExpanded)
           Padding(
             padding: EdgeInsets.only(left: isRoot ? 50 : 24, bottom: 8),
-            child: Text(
+            child: LocalizedText(
               'Click to see ${_replies.length} replies...',
               style: TextStyle(color: colorScheme.primary, fontSize: 12),
             ),
@@ -894,23 +911,24 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Report Comment'),
+          title: const LocalizedText('Report Comment'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
-            children: reasons
-                .map(
-                  (r) => ListTile(
-                    title: Text(r),
-                    dense: true,
-                    onTap: () => Navigator.pop(context, r),
-                  ),
-                )
-                .toList(),
+            children:
+                reasons
+                    .map(
+                      (r) => ListTile(
+                        title: LocalizedText(r),
+                        dense: true,
+                        onTap: () => Navigator.pop(context, r),
+                      ),
+                    )
+                    .toList(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const LocalizedText('Cancel'),
             ),
           ],
         );
@@ -921,9 +939,9 @@ class _CommentItemState extends ConsumerState<_CommentItem> {
       try {
         await widget.comment.report(commentumClient, result);
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Report submitted')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: LocalizedText('Report submitted')),
+          );
         }
       } catch (e) {
         // Handle error silently or show snackbar
@@ -948,10 +966,11 @@ class _ThreadLinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final theme = Theme.of(context);
-    final paint = Paint()
-      ..color = theme.colorScheme.surfaceContainerHighest
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+    final paint =
+        Paint()
+          ..color = theme.colorScheme.surfaceContainerHighest
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
 
     final path = Path();
 
@@ -1078,7 +1097,7 @@ class _CommentInputBoxState extends State<_CommentInputBox> {
                     ),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(
+                      child: LocalizedText(
                         'Replying to ${widget.replyingTo!.username}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.secondary,
@@ -1104,16 +1123,18 @@ class _CommentInputBoxState extends State<_CommentInputBox> {
               children: [
                 CircleAvatar(
                   radius: 16,
-                  backgroundImage: widget.user?.avatarUrl != null
-                      ? NetworkImage(widget.user!.avatarUrl!)
-                      : null,
-                  child: widget.user?.avatarUrl == null
-                      ? Icon(
-                          Icons.person_rounded,
-                          size: 18,
-                          color: colorScheme.onPrimaryContainer,
-                        )
-                      : null,
+                  backgroundImage:
+                      widget.user?.avatarUrl != null
+                          ? NetworkImage(widget.user!.avatarUrl!)
+                          : null,
+                  child:
+                      widget.user?.avatarUrl == null
+                          ? Icon(
+                            Icons.person_rounded,
+                            size: 18,
+                            color: colorScheme.onPrimaryContainer,
+                          )
+                          : null,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1126,9 +1147,10 @@ class _CommentInputBoxState extends State<_CommentInputBox> {
                       color: colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
-                        color: widget.focusNode.hasFocus
-                            ? colorScheme.primary
-                            : colorScheme.outline.withValues(alpha: 0.3),
+                        color:
+                            widget.focusNode.hasFocus
+                                ? colorScheme.primary
+                                : colorScheme.outline.withValues(alpha: 0.3),
                       ),
                     ),
                     child: TextField(
@@ -1138,9 +1160,10 @@ class _CommentInputBoxState extends State<_CommentInputBox> {
                       maxLines: null,
                       textInputAction: TextInputAction.newline,
                       decoration: InputDecoration(
-                        hintText: widget.replyingTo != null
-                            ? 'Reply to ${widget.replyingTo!.username}...'
-                            : 'Add a comment...',
+                        hintText:
+                            widget.replyingTo != null
+                                ? 'Reply to ${widget.replyingTo!.username}...'
+                                : 'Add a comment...',
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -1154,23 +1177,25 @@ class _CommentInputBoxState extends State<_CommentInputBox> {
                 const SizedBox(width: 6),
                 IconButton(
                   onPressed: _hasText ? widget.onSubmit : null,
-                  icon: widget.isPosting
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colorScheme.primary,
+                  icon:
+                      widget.isPosting
+                          ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: colorScheme.primary,
+                            ),
+                          )
+                          : Icon(
+                            Icons.send_rounded,
+                            color:
+                                _hasText
+                                    ? colorScheme.primary
+                                    : colorScheme.onSurfaceVariant.withValues(
+                                      alpha: 0.4,
+                                    ),
                           ),
-                        )
-                      : Icon(
-                          Icons.send_rounded,
-                          color: _hasText
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant.withValues(
-                                  alpha: 0.4,
-                                ),
-                        ),
                 ),
               ],
             ),
@@ -1206,7 +1231,7 @@ class _LoginRequiredBanner extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 'Log in to comment, vote, and interact',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,

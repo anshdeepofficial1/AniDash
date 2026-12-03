@@ -7,6 +7,7 @@ import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/security_notifier.dart';
 import 'package:ani_dash/shared/ui/pin_lock_dialog.dart';
 import 'package:ani_dash/core/services/biometric_service.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SecuritySettingsScreen extends ConsumerWidget {
   const SecuritySettingsScreen({super.key});
@@ -41,7 +42,7 @@ class SecuritySettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Security & Privacy'),
+        title: const LocalizedText('Security & Privacy'),
         forceMaterialTransparency: true,
       ),
       body: SafeArea(
@@ -69,7 +70,7 @@ class SecuritySettingsScreen extends ConsumerWidget {
                         context: context,
                         builder:
                             (dialogContext) => SimpleDialog(
-                              title: const Text('Choose lock method'),
+                              title: const LocalizedText('Choose lock method'),
                               children:
                                   ['pin4', 'pin6', 'password', 'pattern']
                                       .map(
@@ -79,7 +80,9 @@ class SecuritySettingsScreen extends ConsumerWidget {
                                                 dialogContext,
                                                 method,
                                               ),
-                                          child: Text(_typeLabel(method)),
+                                          child: LocalizedText(
+                                            _typeLabel(method),
+                                          ),
                                         ),
                                       )
                                       .toList(),
@@ -124,7 +127,7 @@ class SecuritySettingsScreen extends ConsumerWidget {
                         context: context,
                         builder:
                             (dialogContext) => SimpleDialog(
-                              title: const Text('Choose lock method'),
+                              title: const LocalizedText('Choose lock method'),
                               children:
                                   ['pin4', 'pin6', 'password', 'pattern']
                                       .map(
@@ -134,7 +137,9 @@ class SecuritySettingsScreen extends ConsumerWidget {
                                                 dialogContext,
                                                 type,
                                               ),
-                                          child: Text(_typeLabel(type)),
+                                          child: LocalizedText(
+                                            _typeLabel(type),
+                                          ),
                                         ),
                                       )
                                       .toList(),
@@ -189,7 +194,9 @@ class SecuritySettingsScreen extends ConsumerWidget {
                         context: context,
                         builder:
                             (dialogContext) => SimpleDialog(
-                              title: const Text('Auto-lock after leaving app'),
+                              title: const LocalizedText(
+                                'Auto-lock after leaving app',
+                              ),
                               children:
                                   delays
                                       .map(
@@ -199,7 +206,9 @@ class SecuritySettingsScreen extends ConsumerWidget {
                                                 dialogContext,
                                                 seconds,
                                               ),
-                                          child: Text(_delayLabel(seconds)),
+                                          child: LocalizedText(
+                                            _delayLabel(seconds),
+                                          ),
                                         ),
                                       )
                                       .toList(),

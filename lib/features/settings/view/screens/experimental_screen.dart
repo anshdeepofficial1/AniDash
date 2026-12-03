@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ExperimentalScreen extends ConsumerWidget {
   const ExperimentalScreen({super.key});
@@ -19,7 +20,7 @@ class ExperimentalScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Experimental Features'),
+        title: const LocalizedText('Experimental Features'),
         forceMaterialTransparency: true,
       ),
       body: Padding(

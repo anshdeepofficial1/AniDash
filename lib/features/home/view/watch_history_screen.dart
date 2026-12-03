@@ -13,6 +13,7 @@ import 'package:ani_dash/features/watch/view/widgets/player/dialogs/jump_to_time
 import 'package:ani_dash/features/watch/view_model/watch_sync_notifier.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class WatchHistoryScreen extends ConsumerWidget {
   const WatchHistoryScreen({super.key});
@@ -37,7 +38,7 @@ class WatchHistoryScreen extends ConsumerWidget {
           icon: const Icon(Iconsax.arrow_left_2),
           onPressed: () => context.pop(),
         ),
-        title: const Text(
+        title: const LocalizedText(
           'Continue Watching',
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
         ),
@@ -50,23 +51,27 @@ class WatchHistoryScreen extends ConsumerWidget {
             onChanged: notifier.setSearchQuery,
           ),
           Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Text(
-                      state.searchQuery.isEmpty
-                          ? "No anime in continue watching"
-                          : "No matches found",
+            child:
+                filtered.isEmpty
+                    ? Center(
+                      child: LocalizedText(
+                        state.searchQuery.isEmpty
+                            ? "No anime in continue watching"
+                            : "No matches found",
+                      ),
+                    )
+                    : ListView.builder(
+                      padding: const EdgeInsets.only(top: 8),
+                      itemCount: filtered.length,
+                      itemBuilder:
+                          (context, index) => _HistoryTile(
+                            entry: filtered[index],
+                            onDelete:
+                                () => notifier.deleteProgress(
+                                  filtered[index].animeId,
+                                ),
+                          ),
                     ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.only(top: 8),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) => _HistoryTile(
-                      entry: filtered[index],
-                      onDelete: () =>
-                          notifier.deleteProgress(filtered[index].animeId),
-                    ),
-                  ),
           ),
         ],
       ),
@@ -112,11 +117,9 @@ class AnimeHistoryDetailScreen extends ConsumerWidget {
             icon: const Icon(Iconsax.arrow_left_2),
             onPressed: () => context.pop(),
           ),
-          title: const Text('Watch History'),
+          title: const LocalizedText('Watch History'),
         ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -128,7 +131,7 @@ class AnimeHistoryDetailScreen extends ConsumerWidget {
           icon: const Icon(Iconsax.arrow_left_2),
           onPressed: () => context.pop(),
         ),
-        title: Text(
+        title: LocalizedText(
           entry.animeTitle,
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
@@ -138,18 +141,20 @@ class AnimeHistoryDetailScreen extends ConsumerWidget {
           _DetailHeader(
             entry: entry,
             currentEp: filtered.isNotEmpty ? filtered.first.episodeNumber : 1,
-            onResume: () => _play(
-              context,
-              ref,
-              entry,
-              filtered.isNotEmpty ? filtered.first.episodeNumber : 1,
-            ),
-            onNext: () => _play(
-              context,
-              ref,
-              entry,
-              (filtered.isNotEmpty ? filtered.first.episodeNumber : 0) + 1,
-            ),
+            onResume:
+                () => _play(
+                  context,
+                  ref,
+                  entry,
+                  filtered.isNotEmpty ? filtered.first.episodeNumber : 1,
+                ),
+            onNext:
+                () => _play(
+                  context,
+                  ref,
+                  entry,
+                  (filtered.isNotEmpty ? filtered.first.episodeNumber : 0) + 1,
+                ),
           ),
           _SearchBar(
             hint: "Search episode number or title...",
@@ -159,14 +164,21 @@ class AnimeHistoryDetailScreen extends ConsumerWidget {
             child: ListView.builder(
               padding: const EdgeInsets.only(top: 8),
               itemCount: filtered.length,
-              itemBuilder: (context, index) => _EpisodeRow(
-                episode: filtered[index],
-                onPlay: () =>
-                    _play(context, ref, entry, filtered[index].episodeNumber),
-                onDelete: () => notifier.deleteEpisodeProgress(
-                  filtered[index].episodeNumber,
-                ),
-              ),
+              itemBuilder:
+                  (context, index) => _EpisodeRow(
+                    episode: filtered[index],
+                    onPlay:
+                        () => _play(
+                          context,
+                          ref,
+                          entry,
+                          filtered[index].episodeNumber,
+                        ),
+                    onDelete:
+                        () => notifier.deleteEpisodeProgress(
+                          filtered[index].episodeNumber,
+                        ),
+                  ),
             ),
           ),
         ],
@@ -253,7 +265,7 @@ class _DetailHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   "CURRENTLY AT",
                   style: TextStyle(
                     color: theme.colorScheme.primary,
@@ -263,7 +275,7 @@ class _DetailHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   "Episode $currentEp",
                   style: const TextStyle(
                     fontSize: 24,
@@ -285,7 +297,7 @@ class _DetailHeader extends StatelessWidget {
                             child: Container(
                               height: 44,
                               alignment: Alignment.center,
-                              child: Text(
+                              child: LocalizedText(
                                 "RESUME",
                                 style: TextStyle(
                                   color: theme.colorScheme.onPrimary,
@@ -307,7 +319,7 @@ class _DetailHeader extends StatelessWidget {
                             child: Container(
                               height: 44,
                               alignment: Alignment.center,
-                              child: Text(
+                              child: LocalizedText(
                                 "NEXT",
                                 style: TextStyle(
                                   color: theme.colorScheme.onPrimary,
@@ -342,17 +354,20 @@ class _HistoryTile extends ConsumerWidget {
     final currentEp = entry.episodesProgress[entry.currentEpisode];
     final dur = currentEp?.durationInSeconds ?? 0;
     final prog = currentEp?.progressInSeconds ?? 0;
-    final isCurrentCompleted = (currentEp?.isCompleted == true &&
+    final isCurrentCompleted =
+        (currentEp?.isCompleted == true &&
             (dur == 0 || prog >= dur - 45 || (prog / dur) >= 0.92)) ||
         (dur > 0 && (prog / dur) >= 0.92);
     final baseEp = entry.currentEpisode > 0 ? entry.currentEpisode : 1;
-    final nextEpNum = isCurrentCompleted &&
-            (entry.totalEpisodes == 0 || baseEp < entry.totalEpisodes)
-        ? baseEp + 1
-        : baseEp;
-    final epText = entry.totalEpisodes > 0
-        ? "Episode $nextEpNum of ${entry.totalEpisodes}"
-        : "Episode $nextEpNum";
+    final nextEpNum =
+        isCurrentCompleted &&
+                (entry.totalEpisodes == 0 || baseEp < entry.totalEpisodes)
+            ? baseEp + 1
+            : baseEp;
+    final epText =
+        entry.totalEpisodes > 0
+            ? "Episode $nextEpNum of ${entry.totalEpisodes}"
+            : "Episode $nextEpNum";
 
     return Dismissible(
       key: ValueKey(entry.animeId),
@@ -371,18 +386,18 @@ class _HistoryTile extends ConsumerWidget {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              title: const Text("Remove from Continue Watching"),
-              content: const Text(
+              title: const LocalizedText("Remove from Continue Watching"),
+              content: const LocalizedText(
                 "Are you sure you want to remove this anime from Continue Watching?",
               ),
               actions: <Widget>[
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text("Cancel"),
+                  child: const LocalizedText("Cancel"),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text("Remove"),
+                  child: const LocalizedText("Remove"),
                 ),
               ],
             );
@@ -391,12 +406,14 @@ class _HistoryTile extends ConsumerWidget {
       },
       onDismissed: (direction) => onDelete(),
       child: ListTile(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => AnimeHistoryDetailScreen(animeId: entry.animeId),
-          ),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (_) => AnimeHistoryDetailScreen(animeId: entry.animeId),
+              ),
+            ),
         onLongPress: () {
           showModalBottomSheet(
             context: context,
@@ -405,12 +422,14 @@ class _HistoryTile extends ConsumerWidget {
             ),
             builder: (sheetContext) {
               final ep = entry.episodesProgress[nextEpNum];
-              final totalDur = (ep?.durationInSeconds != null && ep!.durationInSeconds! > 0)
-                  ? Duration(seconds: ep.durationInSeconds!)
-                  : Duration.zero;
-              final currentPos = (ep?.progressInSeconds != null && ep!.progressInSeconds! > 0)
-                  ? Duration(seconds: ep.progressInSeconds!)
-                  : Duration.zero;
+              final totalDur =
+                  (ep?.durationInSeconds != null && ep!.durationInSeconds! > 0)
+                      ? Duration(seconds: ep.durationInSeconds!)
+                      : Duration.zero;
+              final currentPos =
+                  (ep?.progressInSeconds != null && ep!.progressInSeconds! > 0)
+                      ? Duration(seconds: ep.progressInSeconds!)
+                      : Duration.zero;
               return SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -429,7 +448,7 @@ class _HistoryTile extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      LocalizedText(
                         entry.animeTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -437,7 +456,7 @@ class _HistoryTile extends ConsumerWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      Text(
+                      LocalizedText(
                         'Episode $nextEpNum',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -445,71 +464,97 @@ class _HistoryTile extends ConsumerWidget {
                       ),
                       const Divider(height: 24),
                       ListTile(
-                        leading: const Icon(Iconsax.timer_1, color: Colors.cyanAccent),
-                        title: const Text('Jump to Time'),
-                        subtitle: Text('Start Episode $nextEpNum from a specific timestamp'),
+                        leading: const Icon(
+                          Iconsax.timer_1,
+                          color: Colors.cyanAccent,
+                        ),
+                        title: const LocalizedText('Jump to Time'),
+                        subtitle: LocalizedText(
+                          'Start Episode $nextEpNum from a specific timestamp',
+                        ),
                         onTap: () {
                           Navigator.pop(sheetContext);
                           showDialog(
                             context: context,
-                            builder: (dialogCtx) => JumpToTimeDialog(
-                              currentPosition: currentPos,
-                              totalDuration: totalDur,
-                              title: 'Jump to Time (Ep $nextEpNum)',
-                              actionLabel: 'Play',
-                              onJump: (targetDuration) async {
-                                await providerAnimeMatchSearch(
-                                  context: context,
-                                  ref: ref,
-                                  animeMedia: UniversalMedia(
-                                    id: entry.animeId,
-                                    title: UniversalTitle(
-                                      english: entry.animeTitle,
-                                      romaji: entry.animeTitle,
-                                      native: entry.animeTitle,
-                                    ),
-                                    coverImage: UniversalCoverImage(large: entry.animeCover),
-                                    isAdult: entry.isAdult,
-                                  ),
-                                  startAt: nextEpNum,
-                                  startAtPosition: targetDuration.inSeconds,
-                                  withAnimeMatch: true,
-                                  directAutoMatch: true,
-                                  fromHentaiHub: entry.isAdult,
-                                );
-                              },
-                            ),
+                            builder:
+                                (dialogCtx) => JumpToTimeDialog(
+                                  currentPosition: currentPos,
+                                  totalDuration: totalDur,
+                                  title: 'Jump to Time (Ep $nextEpNum)',
+                                  actionLabel: 'Play',
+                                  onJump: (targetDuration) async {
+                                    await providerAnimeMatchSearch(
+                                      context: context,
+                                      ref: ref,
+                                      animeMedia: UniversalMedia(
+                                        id: entry.animeId,
+                                        title: UniversalTitle(
+                                          english: entry.animeTitle,
+                                          romaji: entry.animeTitle,
+                                          native: entry.animeTitle,
+                                        ),
+                                        coverImage: UniversalCoverImage(
+                                          large: entry.animeCover,
+                                        ),
+                                        isAdult: entry.isAdult,
+                                      ),
+                                      startAt: nextEpNum,
+                                      startAtPosition: targetDuration.inSeconds,
+                                      withAnimeMatch: true,
+                                      directAutoMatch: true,
+                                      fromHentaiHub: entry.isAdult,
+                                    );
+                                  },
+                                ),
                           );
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.check_circle_outline_rounded, color: Colors.green),
-                        title: Text('Mark Episode $nextEpNum as Watched'),
-                        subtitle: const Text('Marks this episode complete and updates progress'),
+                        leading: const Icon(
+                          Icons.check_circle_outline_rounded,
+                          color: Colors.green,
+                        ),
+                        title: LocalizedText(
+                          'Mark Episode $nextEpNum as Watched',
+                        ),
+                        subtitle: const LocalizedText(
+                          'Marks this episode complete and updates progress',
+                        ),
                         onTap: () {
                           Navigator.pop(sheetContext);
-                          final dur = totalDur.inSeconds > 0 ? totalDur.inSeconds : 1440;
-                          ref.read(watchProgressRepositoryProvider).updateEpisodeProgress(
-                            entry.animeId,
-                            EpisodeProgress(
-                              episodeNumber: nextEpNum,
-                              episodeTitle: ep?.episodeTitle.isNotEmpty == true
-                                  ? ep!.episodeTitle
-                                  : 'Episode $nextEpNum',
-                              episodeThumbnail: ep?.episodeThumbnail ?? entry.animeCover,
-                              progressInSeconds: dur,
-                              durationInSeconds: dur,
-                              isCompleted: true,
-                              watchedAt: DateTime.now(),
-                            ),
-                          );
-                          ref.read(watchSyncProvider.notifier).handleTrackingUpdate(
-                            mediaId: entry.animeId,
-                            episodeNum: nextEpNum,
-                          );
+                          final dur =
+                              totalDur.inSeconds > 0
+                                  ? totalDur.inSeconds
+                                  : 1440;
+                          ref
+                              .read(watchProgressRepositoryProvider)
+                              .updateEpisodeProgress(
+                                entry.animeId,
+                                EpisodeProgress(
+                                  episodeNumber: nextEpNum,
+                                  episodeTitle:
+                                      ep?.episodeTitle.isNotEmpty == true
+                                          ? ep!.episodeTitle
+                                          : 'Episode $nextEpNum',
+                                  episodeThumbnail:
+                                      ep?.episodeThumbnail ?? entry.animeCover,
+                                  progressInSeconds: dur,
+                                  durationInSeconds: dur,
+                                  isCompleted: true,
+                                  watchedAt: DateTime.now(),
+                                ),
+                              );
+                          ref
+                              .read(watchSyncProvider.notifier)
+                              .handleTrackingUpdate(
+                                mediaId: entry.animeId,
+                                episodeNum: nextEpNum,
+                              );
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Marked Episode $nextEpNum as watched'),
+                              content: LocalizedText(
+                                'Marked Episode $nextEpNum as watched',
+                              ),
                               duration: const Duration(seconds: 2),
                             ),
                           );
@@ -531,12 +576,12 @@ class _HistoryTile extends ConsumerWidget {
             fit: BoxFit.cover,
           ),
         ),
-        title: Text(
+        title: LocalizedText(
           entry.animeTitle,
           maxLines: 1,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
         ),
-        subtitle: Text(
+        subtitle: LocalizedText(
           "$epText • ${DateFormat.MMMd().format(entry.effectiveLastPlayedTime)}",
           style: const TextStyle(fontSize: 12),
         ),
@@ -589,9 +634,10 @@ class _EpisodeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final progress = (episode.durationInSeconds ?? 0) > 0
-        ? (episode.progressInSeconds ?? 0) / episode.durationInSeconds!
-        : 0.0;
+    final progress =
+        (episode.durationInSeconds ?? 0) > 0
+            ? (episode.progressInSeconds ?? 0) / episode.durationInSeconds!
+            : 0.0;
     return Dismissible(
       key: ValueKey(episode.episodeNumber),
       direction: DismissDirection.endToStart,
@@ -609,18 +655,18 @@ class _EpisodeRow extends StatelessWidget {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              title: const Text("Delete Progress"),
-              content: const Text(
+              title: const LocalizedText("Delete Progress"),
+              content: const LocalizedText(
                 "Are you sure you want to delete progress for this episode?",
               ),
               actions: <Widget>[
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text("Cancel"),
+                  child: const LocalizedText("Cancel"),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text("Delete"),
+                  child: const LocalizedText("Delete"),
                 ),
               ],
             );
@@ -657,11 +703,11 @@ class _EpisodeRow extends StatelessWidget {
             ],
           ),
         ),
-        title: Text(
+        title: LocalizedText(
           "Episode ${episode.episodeNumber}",
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
         ),
-        subtitle: Text(
+        subtitle: LocalizedText(
           episode.episodeTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

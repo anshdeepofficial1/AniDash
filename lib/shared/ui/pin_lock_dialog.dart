@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ani_dash/core/services/biometric_service.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class PinLockDialog extends StatefulWidget {
   final String title;
@@ -326,7 +328,7 @@ class _PinLockDialogState extends State<PinLockDialog>
                   )
                 else
                   const SizedBox(width: 48),
-                Text(
+                LocalizedText(
                   widget.title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -368,7 +370,7 @@ class _PinLockDialogState extends State<PinLockDialog>
                           color: colorScheme.primary,
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        LocalizedText(
                           'DAILY ANIME SLOGAN',
                           style: TextStyle(
                             fontSize: 10,
@@ -380,7 +382,7 @@ class _PinLockDialogState extends State<PinLockDialog>
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    LocalizedText(
                       '“${_currentQuote['quote']}”',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -392,7 +394,7 @@ class _PinLockDialogState extends State<PinLockDialog>
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    LocalizedText(
                       '— ${_currentQuote['character']} (${_currentQuote['anime']})',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -409,7 +411,7 @@ class _PinLockDialogState extends State<PinLockDialog>
             const Spacer(),
 
             // Subtitle and Status
-            Text(
+            LocalizedText(
               subtitleText,
               style: TextStyle(
                 color:
@@ -431,8 +433,10 @@ class _PinLockDialogState extends State<PinLockDialog>
                 onSubmitted: (_) {
                   if (_pin.length >= 4) _handleSubmit();
                 },
-                decoration: const InputDecoration(
-                  labelText: 'Password',
+                decoration: InputDecoration(
+                  labelText: AppLocalizationController.instance.translate(
+                    'Password',
+                  ),
                   border: OutlineInputBorder(),
                 ),
               )
@@ -485,7 +489,7 @@ class _PinLockDialogState extends State<PinLockDialog>
             if (widget.allowLetters)
               FilledButton(
                 onPressed: _pin.length >= 4 ? _handleSubmit : null,
-                child: Text(widget.isCreating ? 'Continue' : 'Unlock'),
+                child: LocalizedText(widget.isCreating ? 'Continue' : 'Unlock'),
               )
             else
               _buildKeypad(colorScheme),
@@ -573,7 +577,7 @@ class _PinLockDialogState extends State<PinLockDialog>
           shape: BoxShape.circle,
           color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         ),
-        child: Text(
+        child: LocalizedText(
           label,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),

@@ -25,6 +25,8 @@ import 'package:ani_dash/features/ai/view/widgets/anidash_ai_emblem.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
 import 'package:ani_dash/shared/providers/anilist_service_provider.dart';
 import 'package:ani_dash/shared/ui/voice_text_button.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 Uint8List _prepareAiImage(Uint8List input) {
   final decoded = img.decodeImage(input);
@@ -292,7 +294,9 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       } else {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not create the share link.')),
+          const SnackBar(
+            content: LocalizedText('Could not create the share link.'),
+          ),
         );
       }
     }
@@ -308,7 +312,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               children: [
                 ListTile(
                   leading: const Icon(Icons.copy_rounded),
-                  title: const Text('Copy message'),
+                  title: const LocalizedText('Copy message'),
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: message.text));
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
@@ -317,7 +321,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 if (message.fromUser)
                   ListTile(
                     leading: const Icon(Icons.edit_rounded),
-                    title: const Text('Edit and resend'),
+                    title: const LocalizedText('Edit and resend'),
                     onTap: () async {
                       Navigator.pop(sheetContext);
                       final index = _messages.indexOf(message);
@@ -338,7 +342,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 if (message.fromUser)
                   ListTile(
                     leading: const Icon(Icons.refresh_rounded),
-                    title: const Text('Resend'),
+                    title: const LocalizedText('Resend'),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       _send(message.text);
@@ -346,7 +350,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   ),
                 ListTile(
                   leading: const Icon(Icons.share_rounded),
-                  title: const Text('Share message'),
+                  title: const LocalizedText('Share message'),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _shareMessages([message]);
@@ -355,7 +359,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 if (message.fromUser) ...[
                   ListTile(
                     leading: const Icon(Icons.edit_outlined),
-                    title: const Text('Edit and resend'),
+                    title: const LocalizedText('Edit and resend'),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       unawaited(_editAndResend(message));
@@ -363,7 +367,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   ),
                   ListTile(
                     leading: const Icon(Icons.refresh_rounded),
-                    title: const Text('Resend message'),
+                    title: const LocalizedText('Resend message'),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       unawaited(_send(message.text));
@@ -383,25 +387,27 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       context: context,
       builder:
           (dialog) => AlertDialog(
-            title: const Text('Edit your message'),
+            title: const LocalizedText('Edit your message'),
             content: TextField(
               controller: editController,
               autofocus: true,
               maxLines: 5,
               minLines: 2,
-              decoration: const InputDecoration(
-                hintText: 'Enter the corrected message',
+              decoration: InputDecoration(
+                hintText: AppLocalizationController.instance.translate(
+                  'Enter the corrected message',
+                ),
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialog),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed:
                     () => Navigator.pop(dialog, editController.text.trim()),
-                child: const Text('Save & resend'),
+                child: const LocalizedText('Save & resend'),
               ),
             ],
           ),
@@ -823,10 +829,10 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         context: context,
         builder:
             (context) => AlertDialog(
-              title: Text(
+              title: LocalizedText(
                 command == '/edit' ? 'Make changes with AI' : 'AniDash command',
               ),
-              content: Text(
+              content: LocalizedText(
                 command == '/edit'
                     ? '/edit can change watch status, episode progress, and your library. Large changes always ask for confirmation.'
                     : '$command is a special AnyCore command. Normal anime questions do not need commands.',
@@ -834,11 +840,11 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: const LocalizedText('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Got it'),
+                  child: const LocalizedText('Got it'),
                 ),
               ],
             ),
@@ -865,7 +871,11 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       if (bytes == null || !mounted) continue;
       if (bytes.length > 12 * 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${file.name}: Choose an image smaller than 12 MB.')),
+          SnackBar(
+            content: LocalizedText(
+              '${file.name}: Choose an image smaller than 12 MB.',
+            ),
+          ),
         );
         continue;
       }
@@ -873,7 +883,11 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       if (!mounted) return;
       if (prepared.length > 2200 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${file.name}: This image is still too large to send.')),
+          SnackBar(
+            content: LocalizedText(
+              '${file.name}: This image is still too large to send.',
+            ),
+          ),
         );
         continue;
       }
@@ -881,7 +895,9 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         () => _attachments.add(
           AiAttachment(
             type:
-                screenshot ? AiAttachmentType.screenshot : AiAttachmentType.image,
+                screenshot
+                    ? AiAttachmentType.screenshot
+                    : AiAttachmentType.image,
             value: 'data:image/jpeg;base64,${base64Encode(prepared)}',
             label: file.name,
           ),
@@ -952,19 +968,19 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       context: context,
                       builder:
                           (context) => AlertDialog(
-                            title: const Text('Confirm change'),
-                            content: Text(
+                            title: const LocalizedText('Confirm change'),
+                            content: LocalizedText(
                               action.label ??
                                   'AniDash will update your watch progress.',
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Cancel'),
+                                child: const LocalizedText('Cancel'),
                               ),
                               FilledButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Confirm Changes'),
+                                child: const LocalizedText('Confirm Changes'),
                               ),
                             ],
                           ),
@@ -1077,7 +1093,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           if (mounted && !silent) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('The change could not be completed.'),
+                content: LocalizedText('The change could not be completed.'),
               ),
             );
           }
@@ -1099,7 +1115,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           _completedActionKeys.add(actionKey);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('AniDash updated your progress.'),
+              content: const LocalizedText('AniDash updated your progress.'),
               action:
                   _undoProgress == null
                       ? null
@@ -1114,7 +1130,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       default:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
+            content: LocalizedText(
               'This action is not available in this build. No changes were made.',
             ),
           ),
@@ -1133,18 +1149,18 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           context: context,
           builder:
               (context) => AlertDialog(
-                title: const Text('Confirm changes'),
-                content: Text(
+                title: const LocalizedText('Confirm changes'),
+                content: LocalizedText(
                   '${writes.length} AniDash items will be updated. You can cancel without changing anything.',
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Cancel'),
+                    child: const LocalizedText('Cancel'),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Confirm Changes'),
+                    child: const LocalizedText('Confirm Changes'),
                   ),
                 ],
               ),
@@ -1158,7 +1174,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         barrierDismissible: false,
         builder:
             (dialogContext) => AlertDialog(
-              title: const Text('Updating library'),
+              title: const LocalizedText('Updating library'),
               content: ValueListenableBuilder<int>(
                 valueListenable: completed,
                 builder:
@@ -1170,7 +1186,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           value: writes.isEmpty ? 0 : value / writes.length,
                         ),
                         const SizedBox(height: 12),
-                        Text('$value / ${writes.length} completed'),
+                        LocalizedText('$value / ${writes.length} completed'),
                       ],
                     ),
               ),
@@ -1185,7 +1201,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     completed.dispose();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${writes.length} changes completed.')),
+        SnackBar(content: LocalizedText('${writes.length} changes completed.')),
       );
     }
   }
@@ -1202,8 +1218,8 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Ask AnyCore'),
-                const Text(
+                const LocalizedText('Ask AnyCore'),
+                const LocalizedText(
                   '4 specialists, one conversation',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.normal),
                 ),
@@ -1228,15 +1244,15 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           shrinkWrap: true,
                           children: [
                             const ListTile(
-                              title: Text('Your chats'),
-                              subtitle: Text(
+                              title: LocalizedText('Your chats'),
+                              subtitle: LocalizedText(
                                 'Choose a conversation to continue',
                               ),
                             ),
                             ..._stateRepository.conversations.map(
                               (chat) => ListTile(
                                 leading: const Icon(Icons.chat_bubble_outline),
-                                title: Text(
+                                title: LocalizedText(
                                   chat['title']?.toString() ?? 'Chat',
                                 ),
                                 selected: chat['id'] == _conversationId,
@@ -1266,7 +1282,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.add_comment_outlined),
-                      title: Text('New chat'),
+                      title: LocalizedText('New chat'),
                     ),
                   ),
                   PopupMenuItem(
@@ -1274,7 +1290,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.forum_outlined),
-                      title: Text('Your chats'),
+                      title: LocalizedText('Your chats'),
                     ),
                   ),
                   PopupMenuItem(
@@ -1282,7 +1298,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.share_outlined),
-                      title: Text('Share chat'),
+                      title: LocalizedText('Share chat'),
                     ),
                   ),
                   PopupMenuItem(
@@ -1290,7 +1306,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.delete_outline_rounded),
-                      title: Text('Clear chat history'),
+                      title: LocalizedText('Clear chat history'),
                     ),
                   ),
                 ],
@@ -1392,7 +1408,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                                               Icons.image_outlined,
                                               size: 16,
                                             ),
-                                            label: Text(label),
+                                            label: LocalizedText(label),
                                             visualDensity:
                                                 VisualDensity.compact,
                                           ),
@@ -1402,7 +1418,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                                   const SizedBox(height: 6),
                                 ],
                                 if (profile != null)
-                                  Text(
+                                  LocalizedText(
                                     profile.displayName,
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: visual.color,
@@ -1414,7 +1430,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 5,
                                     ),
-                                    child: Text(
+                                    child: LocalizedText(
                                       '${profile?.displayName ?? 'Nia'} is thinking…',
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
@@ -1480,7 +1496,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                                           avatar: const Icon(
                                             Icons.checklist_rounded,
                                           ),
-                                          label: Text(
+                                          label: LocalizedText(
                                             'Review ${item.actions.where((action) => action.capability == AiCapability.write).length} changes',
                                           ),
                                           onPressed:
@@ -1489,7 +1505,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                                         ),
                                       ...item.actions.map(
                                         (action) => ActionChip(
-                                          label: Text(
+                                          label: LocalizedText(
                                             action.label ?? action.type,
                                           ),
                                           onPressed:
@@ -1526,7 +1542,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           (item) => Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: InputChip(
-                              label: Text(item.label ?? 'Image'),
+                              label: LocalizedText(item.label ?? 'Image'),
                               onDeleted:
                                   () =>
                                       setState(() => _attachments.remove(item)),
@@ -1549,7 +1565,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           (command) => Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ActionChip(
-                              label: Text(command),
+                              label: LocalizedText(command),
                               onPressed: () => _controller.text = '$command ',
                             ),
                           ),
@@ -1602,30 +1618,34 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                         (_) => [
                           const PopupMenuItem(
                             value: '/edit',
-                            child: Text('/edit  Make changes'),
+                            child: LocalizedText('/edit  Make changes'),
                           ),
                           const PopupMenuItem(
                             value: '/plan',
-                            child: Text('/plan  Create watch plan'),
+                            child: LocalizedText('/plan  Create watch plan'),
                           ),
                           const PopupMenuItem(
                             value: '/undo',
-                            child: Text('/undo  Undo last supported change'),
+                            child: LocalizedText(
+                              '/undo  Undo last supported change',
+                            ),
                           ),
                           const PopupMenuDivider(),
                           const PopupMenuItem(
                             value: 'image',
-                            child: Text('Add image or screenshot'),
+                            child: LocalizedText('Add image or screenshot'),
                           ),
                           PopupMenuItem(
                             value: 'anime',
                             enabled: widget.contextData.animeId != null,
-                            child: const Text('Select current anime'),
+                            child: const LocalizedText('Select current anime'),
                           ),
                           PopupMenuItem(
                             value: 'episode',
                             enabled: widget.contextData.currentEpisode != null,
-                            child: const Text('Select current episode'),
+                            child: const LocalizedText(
+                              'Select current episode',
+                            ),
                           ),
                         ],
                   ),
@@ -1637,8 +1657,10 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
-                      decoration: const InputDecoration(
-                        hintText: 'Ask about anime…',
+                      decoration: InputDecoration(
+                        hintText: AppLocalizationController.instance.translate(
+                          'Ask about anime…',
+                        ),
                         border: OutlineInputBorder(),
                       ),
                     ),

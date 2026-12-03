@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ClassicCard extends StatelessWidget {
   final UniversalMedia? anime;
@@ -74,7 +75,7 @@ class ClassicCard extends StatelessWidget {
                     compact: false,
                   );
                   if (epText == null) return const SizedBox.shrink();
-                  return Text(
+                  return LocalizedText(
                     epText,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

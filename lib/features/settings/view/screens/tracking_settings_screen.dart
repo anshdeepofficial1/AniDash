@@ -10,6 +10,7 @@ import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/sync_settings_notifier.dart';
 import 'package:ani_dash/core/models/universal/universal_media_list_entry.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class TrackingSettingsScreen extends ConsumerStatefulWidget {
   const TrackingSettingsScreen({super.key});
@@ -43,7 +44,7 @@ class _TrackingSettingsScreenState
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Sync & Tracking'),
+        title: const LocalizedText('Sync & Tracking'),
         forceMaterialTransparency: true,
       ),
       body: ListView(
@@ -120,7 +121,7 @@ class _TrackingSettingsScreenState
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         'No sync targets enabled. Progress will not be tracked anywhere.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onErrorContainer,
@@ -145,8 +146,8 @@ class _TrackingSettingsScreenState
                 description: _syncModeDescription(syncSettings.syncMode),
                 selectedValue: syncSettings.syncMode,
                 children: const {
-                  'realtime': Text('Real-Time'),
-                  'background': Text('Background'),
+                  'realtime': LocalizedText('Real-Time'),
+                  'background': LocalizedText('Background'),
                 },
                 onValueChanged: (dynamic val) {
                   ref
@@ -162,9 +163,18 @@ class _TrackingSettingsScreenState
                   description: 'How often to sync in the background',
                   value: syncSettings.backgroundIntervalMinutes.toString(),
                   items: const [
-                    DropdownMenuItem(value: '15', child: Text('15 minutes')),
-                    DropdownMenuItem(value: '30', child: Text('30 minutes')),
-                    DropdownMenuItem(value: '60', child: Text('1 hour')),
+                    DropdownMenuItem(
+                      value: '15',
+                      child: LocalizedText('15 minutes'),
+                    ),
+                    DropdownMenuItem(
+                      value: '30',
+                      child: LocalizedText('30 minutes'),
+                    ),
+                    DropdownMenuItem(
+                      value: '60',
+                      child: LocalizedText('1 hour'),
+                    ),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -272,8 +282,8 @@ class _TrackingSettingsScreenState
       context: context,
       builder:
           (dialogContext) => AlertDialog(
-            title: const Text('Copy AniList library?'),
-            content: const Text(
+            title: const LocalizedText('Copy AniList library?'),
+            content: const LocalizedText(
               'Your existing AniList anime status, episode progress and scores '
               'will be copied to MyAnimeList. AniList will not be changed or '
               'deleted. Existing matching MAL entries will be updated.',
@@ -281,11 +291,11 @@ class _TrackingSettingsScreenState
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Copy'),
+                child: const LocalizedText('Copy'),
               ),
             ],
           ),
@@ -353,7 +363,7 @@ class _TrackingSettingsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             failed == 0
                 ? 'Copied $copied AniList entries to MyAnimeList'
                 : 'Copied $copied entries; $failed could not be matched or updated',
@@ -366,7 +376,7 @@ class _TrackingSettingsScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Library copy failed: $error'),
+            content: LocalizedText('Library copy failed: $error'),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -428,7 +438,7 @@ class _TrackingSettingsScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
+            content: LocalizedText(
               tasks.isEmpty
                   ? 'No sync services enabled'
                   : 'Sync completed successfully',
@@ -442,7 +452,7 @@ class _TrackingSettingsScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sync failed: ${e.toString()}'),
+            content: LocalizedText('Sync failed: ${e.toString()}'),
             behavior: SnackBarBehavior.floating,
           ),
         );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 void showSearchModal(BuildContext context, String heroTag) {
   Navigator.of(context).push(
@@ -55,7 +56,9 @@ void showSearchModal(BuildContext context, String heroTag) {
                             ),
                           ),
                         ),
-                        hintText: 'Search anime...',
+                        hintText: AppLocalizationController.instance.translate(
+                          'Search anime...',
+                        ),
                         hintStyle: WidgetStatePropertyAll(
                           TextStyle(
                             color: theme.colorScheme.onSurface.withValues(

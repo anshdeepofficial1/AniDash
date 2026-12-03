@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:ani_dash/core/constants/anidash_go.dart';
 import 'package:ani_dash/features/settings/data/device_pairing_service.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class DevicesScreen extends ConsumerStatefulWidget {
   const DevicesScreen({super.key});
@@ -57,14 +59,16 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Enter pairing code'),
+            title: const LocalizedText('Enter pairing code'),
             content: TextField(
               controller: controller,
               autofocus: true,
               autocorrect: false,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                hintText: 'Code shown on AniDash Go',
+              decoration: InputDecoration(
+                hintText: AppLocalizationController.instance.translate(
+                  'Code shown on AniDash Go',
+                ),
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
@@ -72,12 +76,12 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed:
                     () => Navigator.of(context).pop(controller.text.trim()),
-                child: const Text('Continue'),
+                child: const LocalizedText('Continue'),
               ),
             ],
           ),
@@ -126,7 +130,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       builder:
           (context) => AlertDialog(
             icon: const Icon(Icons.devices_rounded),
-            title: const Text('Connect this device?'),
+            title: const LocalizedText('Connect this device?'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,18 +145,21 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LocalizedText(
                         device.name,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
-                      Text('${device.browser} · ${device.operatingSystem}'),
-                      if (device.location != null) Text(device.location!),
+                      LocalizedText(
+                        '${device.browser} · ${device.operatingSystem}',
+                      ),
+                      if (device.location != null)
+                        LocalizedText(device.location!),
                     ],
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                LocalizedText(
                   'Connect ${connected.join(' and ')} to this AniDash Go browser? Only choose Yes for a code you requested yourself.',
                 ),
               ],
@@ -160,12 +167,12 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('No'),
+                child: const LocalizedText('No'),
               ),
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
                 icon: const Icon(Icons.link_rounded),
-                label: const Text('Yes, connect'),
+                label: const LocalizedText('Yes, connect'),
               ),
             ],
           ),
@@ -199,10 +206,10 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: Text(
+            title: LocalizedText(
               device.isRemote ? 'Revoke this device?' : 'Remove device record?',
             ),
-            content: Text(
+            content: LocalizedText(
               device.isRemote
                   ? '${device.name} will immediately lose access to your connected AniDash account.'
                   : 'This removes ${device.name} from this phone’s saved pairing history.',
@@ -210,11 +217,11 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(device.isRemote ? 'Revoke' : 'Remove'),
+                child: LocalizedText(device.isRemote ? 'Revoke' : 'Remove'),
               ),
             ],
           ),
@@ -240,12 +247,12 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: Text(title),
-            content: Text(message),
+            title: LocalizedText(title),
+            content: LocalizedText(message),
             actions: [
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('OK'),
+                child: const LocalizedText('OK'),
               ),
             ],
           ),
@@ -264,7 +271,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text('Devices'),
+        title: const LocalizedText('Devices'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
@@ -280,14 +287,14 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               children: [
                 Icon(Icons.laptop_mac_rounded, size: 36, color: colors.primary),
                 const SizedBox(height: 16),
-                Text(
+                LocalizedText(
                   'Connect AniDash Go',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   'Open AniDash Go on a PC or browser, choose Connect with AniDash, then scan its one-time QR code here.',
                   style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
                 ),
@@ -298,7 +305,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                       child: FilledButton.icon(
                         onPressed: _pairing ? null : _scanCode,
                         icon: const Icon(Icons.qr_code_scanner_rounded),
-                        label: const Text('Scan QR'),
+                        label: const LocalizedText('Scan QR'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -306,7 +313,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _pairing ? null : _enterCode,
                         icon: const Icon(Icons.keyboard_rounded),
-                        label: const Text('Enter code'),
+                        label: const LocalizedText('Enter code'),
                       ),
                     ),
                   ],
@@ -315,7 +322,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   const SizedBox(height: 16),
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
-                  const Text('Approving this browser securely…'),
+                  const LocalizedText('Approving this browser securely…'),
                 ],
               ],
             ),
@@ -324,12 +331,12 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   'Paired devices',
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              Text(
+              LocalizedText(
                 '${_pairedDevices.length}',
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colors.primary,
@@ -360,7 +367,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   Icon(Icons.devices_other_rounded),
                   SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       'No browsers have been paired from this phone yet.',
                     ),
                   ),
@@ -379,7 +386,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               ),
             ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             'AniDash Go sessions last up to 30 days. Connected browsers, recent activity, and remote revocation are synchronized securely from AniDash Go.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
@@ -387,7 +394,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Text(
+          LocalizedText(
             'Accounts available to sync',
             style: theme.textTheme.titleMedium,
           ),
@@ -404,7 +411,10 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             connected: auth.isMalAuthenticated,
           ),
           const SizedBox(height: 24),
-          Text('How pairing works', style: theme.textTheme.titleMedium),
+          LocalizedText(
+            'How pairing works',
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: 10),
           const _InfoRow(
             icon: Icons.looks_one_rounded,
@@ -421,7 +431,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                 'Watch progress and lists can then stay aligned through the same AniList or MyAnimeList account.',
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             'The QR code never contains your account password or tracker token. Local downloads, caches, and app-only settings do not sync to the website.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
@@ -436,7 +446,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   mode: LaunchMode.externalApplication,
                 ),
             icon: const Icon(Icons.open_in_new_rounded),
-            label: const Text('Open AniDash Go'),
+            label: const LocalizedText('Open AniDash Go'),
           ),
         ],
       ),
@@ -513,7 +523,7 @@ class _PairedDeviceCardState extends State<_PairedDeviceCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        LocalizedText(
                           device.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -522,7 +532,7 @@ class _PairedDeviceCardState extends State<_PairedDeviceCard> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        LocalizedText(
                           '${device.browser} · ${device.operatingSystem}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -545,7 +555,7 @@ class _PairedDeviceCardState extends State<_PairedDeviceCard> {
                             ),
                             const SizedBox(width: 5),
                             Flexible(
-                              child: Text(
+                              child: LocalizedText(
                                 statusText,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -579,7 +589,7 @@ class _PairedDeviceCardState extends State<_PairedDeviceCard> {
                               children: [
                                 Icon(Icons.delete_outline_rounded),
                                 SizedBox(width: 10),
-                                Text('Remove / revoke'),
+                                LocalizedText('Remove / revoke'),
                               ],
                             ),
                           ),
@@ -660,7 +670,7 @@ class _DeviceDetailRow extends StatelessWidget {
           const SizedBox(width: 10),
           SizedBox(
             width: 98,
-            child: Text(
+            child: LocalizedText(
               label,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colors.primary,
@@ -668,7 +678,9 @@ class _DeviceDetailRow extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(child: Text(value, style: theme.textTheme.bodySmall)),
+          Expanded(
+            child: LocalizedText(value, style: theme.textTheme.bodySmall),
+          ),
         ],
       ),
     );
@@ -702,9 +714,11 @@ class _AccountTile extends StatelessWidget {
           color: connected ? colors.primary : colors.onSurfaceVariant,
         ),
       ),
-      title: Text(name),
-      subtitle: Text(connected ? username ?? 'Connected' : 'Not connected'),
-      trailing: Text(connected ? 'Ready' : 'Unavailable'),
+      title: LocalizedText(name),
+      subtitle: LocalizedText(
+        connected ? username ?? 'Connected' : 'Not connected',
+      ),
+      trailing: LocalizedText(connected ? 'Ready' : 'Unavailable'),
     );
   }
 }
@@ -723,7 +737,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Icon(icon, size: 21),
         const SizedBox(width: 12),
-        Expanded(child: Text(text)),
+        Expanded(child: LocalizedText(text)),
       ],
     ),
   );
@@ -768,7 +782,7 @@ class _PairingScannerScreenState extends State<_PairingScannerScreen> {
     appBar: AppBar(
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
-      title: const Text('Scan AniDash Go'),
+      title: const LocalizedText('Scan AniDash Go'),
       actions: [
         IconButton(
           tooltip: 'Toggle flashlight',
@@ -795,7 +809,7 @@ class _PairingScannerScreenState extends State<_PairingScannerScreen> {
           left: 28,
           right: 28,
           bottom: 48,
-          child: Text(
+          child: LocalizedText(
             'Scan only the code shown by anidashgo.vercel.app',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.white, fontSize: 16),

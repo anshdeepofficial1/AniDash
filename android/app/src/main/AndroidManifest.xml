@@ -26,7 +26,7 @@
         android:name="${applicationName}"
         android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
-        android:supportsRtl="false"
+        android:supportsRtl="true"
         android:largeHeap="true"
         android:appCategory="video"
         android:isGame="false"

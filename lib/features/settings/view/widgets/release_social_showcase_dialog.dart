@@ -6,6 +6,7 @@ import 'package:ani_dash/core/constants/anidash_go.dart';
 import 'package:ani_dash/core/constants/anidash_social.dart';
 import 'package:ani_dash/main.dart';
 import 'package:ani_dash/shared/ui/instagram_logo.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 /// A one-time, release-specific introduction to AniDash's official channels.
 ///
@@ -109,12 +110,12 @@ class _ReleaseSocialShowcaseDialogState
                               curve: Curves.easeOutCubic,
                             ),
                         icon: const Icon(Icons.arrow_back_rounded),
-                        label: const Text('Back'),
+                        label: const LocalizedText('Back'),
                       )
                     else
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Not now'),
+                        child: const LocalizedText('Not now'),
                       ),
                     const Spacer(),
                     Row(
@@ -143,7 +144,7 @@ class _ReleaseSocialShowcaseDialogState
                             ? Icons.arrow_forward_rounded
                             : Icons.check_rounded,
                       ),
-                      label: Text(_page == 0 ? 'Next' : 'Done'),
+                      label: LocalizedText(_page == 0 ? 'Next' : 'Done'),
                     ),
                   ],
                 ),
@@ -171,7 +172,7 @@ class _InstagramPage extends StatelessWidget {
         children: [
           const InstagramLogo(size: 92),
           const SizedBox(height: 18),
-          Text(
+          LocalizedText(
             'Follow AniDash Official',
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
@@ -179,7 +180,7 @@ class _InstagramPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          LocalizedText(
             AniDashSocial.instagramHandle,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colors.primary,
@@ -194,7 +195,7 @@ class _InstagramPage extends StatelessWidget {
               color: colors.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
+            child: const LocalizedText(
               'Get instant anime news, release announcements, AniDash feature previews, update details, and community posts from the official account.',
               textAlign: TextAlign.center,
             ),
@@ -205,11 +206,11 @@ class _InstagramPage extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onOpen,
               icon: const InstagramLogo(size: 20),
-              label: const Text('Open Instagram Profile'),
+              label: const LocalizedText('Open Instagram Profile'),
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             'Swipe or tap Next to discover AniDash Go.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
@@ -235,14 +236,16 @@ class _WebsitePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             'AniDash Go on the web',
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 5),
-          const Text('Your AniDash experience on desktop and modern browsers.'),
+          const LocalizedText(
+            'Your AniDash experience on desktop and modern browsers.',
+          ),
           const SizedBox(height: 16),
           Container(
             decoration: BoxDecoration(
@@ -263,7 +266,7 @@ class _WebsitePage extends StatelessWidget {
                 Container(
                   height: 30,
                   alignment: Alignment.center,
-                  child: const Text(
+                  child: const LocalizedText(
                     'anidashgo.vercel.app',
                     style: TextStyle(color: Colors.white70, fontSize: 11),
                   ),
@@ -280,7 +283,7 @@ class _WebsitePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Text(
+          LocalizedText(
             'Connect the same tracker account or pair the browser from Settings → Devices to keep supported lists and watch progress aligned.',
             style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
           ),
@@ -290,7 +293,7 @@ class _WebsitePage extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onOpen,
               icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('Go to AniDash Go'),
+              label: const LocalizedText('Go to AniDash Go'),
             ),
           ),
         ],

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/utils/app_logger.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class RendererDebugScreen extends StatefulWidget {
   const RendererDebugScreen({super.key});
@@ -152,11 +153,12 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
     try {
       final glxinfo = await Process.run('glxinfo', ['-t']);
       if (glxinfo.exitCode == 0) {
-        final extCount = glxinfo.stdout
-            .toString()
-            .split('\n')
-            .where((line) => line.contains('GL_'))
-            .length;
+        final extCount =
+            glxinfo.stdout
+                .toString()
+                .split('\n')
+                .where((line) => line.contains('GL_'))
+                .length;
         testLog.add('📊 OpenGL extensions: $extCount');
       }
     } catch (_) {}
@@ -289,7 +291,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
   Widget _buildHeader(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-      child: Text(
+      child: LocalizedText(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           color: Theme.of(context).colorScheme.primary,
@@ -312,7 +314,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
         children: [
           Expanded(
             flex: 2,
-            child: Text(
+            child: LocalizedText(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -326,9 +328,10 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
             child: SelectableText(
               value.toString(),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: isError
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.onSurface,
+                color:
+                    isError
+                        ? Theme.of(context).colorScheme.error
+                        : Theme.of(context).colorScheme.onSurface,
                 fontFamily: Platform.isLinux ? 'Monospace' : null,
               ),
             ),
@@ -342,7 +345,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
   Widget build(BuildContext context) {
     if (kIsWeb || Platform.isIOS || Platform.isMacOS) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Renderer Debug')),
+        appBar: AppBar(title: const LocalizedText('Renderer Debug')),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -353,7 +356,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
                 color: Theme.of(context).colorScheme.outline,
               ),
               const SizedBox(height: 16),
-              Text(
+              LocalizedText(
                 'Not supported on this platform',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -365,7 +368,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Debug Renderer'),
+        title: const LocalizedText('Debug Renderer'),
         centerTitle: false,
         backgroundColor: Theme.of(context).colorScheme.surface,
         scrolledUnderElevation: 2,
@@ -453,25 +456,29 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: testLog
-                    .map(
-                      (log) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          log,
-                          style: TextStyle(
-                            fontFamily: 'Monospace',
-                            fontSize: 12,
-                            color: log.startsWith('✅')
-                                ? Colors.green[700]
-                                : log.startsWith('❌')
-                                ? Theme.of(context).colorScheme.error
-                                : Theme.of(context).colorScheme.onSurface,
+                children:
+                    testLog
+                        .map(
+                          (log) => Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: LocalizedText(
+                              log,
+                              style: TextStyle(
+                                fontFamily: 'Monospace',
+                                fontSize: 12,
+                                color:
+                                    log.startsWith('✅')
+                                        ? Colors.green[700]
+                                        : log.startsWith('❌')
+                                        ? Theme.of(context).colorScheme.error
+                                        : Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                        )
+                        .toList(),
               ),
             ),
           ],
@@ -485,7 +492,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Export Log'),
+                    label: const LocalizedText('Export Log'),
                     onPressed: _exportDebugLog,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -526,7 +533,7 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
     AppLogger.w(buffer.toString());
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Log exported to console'),
+        content: const LocalizedText('Log exported to console'),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -550,21 +557,22 @@ class _RendererDebugScreenState extends State<RendererDebugScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Environment'),
-        content: SingleChildScrollView(
-          child: SelectableText(
-            vars.isEmpty ? 'No relevant variables' : vars,
-            style: const TextStyle(fontFamily: 'Monospace', fontSize: 12),
+      builder:
+          (ctx) => AlertDialog(
+            title: const LocalizedText('Environment'),
+            content: SingleChildScrollView(
+              child: SelectableText(
+                vars.isEmpty ? 'No relevant variables' : vars,
+                style: const TextStyle(fontFamily: 'Monospace', fontSize: 12),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const LocalizedText('Close'),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
     );
   }
 }

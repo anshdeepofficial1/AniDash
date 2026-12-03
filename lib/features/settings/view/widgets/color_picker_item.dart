@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ColorPickerSettingsItem extends BaseSettingsItem {
   final int selectedColor;
@@ -97,7 +98,7 @@ class ColorPickerSettingsItem extends BaseSettingsItem {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
-          title: const Text('Customize Color'),
+          title: const LocalizedText('Customize Color'),
           content: ColorPicker(
             color: Color(selectedColor),
             onColorChanged: (color) => tempColor = color.toARGB32(),
@@ -107,15 +108,15 @@ class ColorPickerSettingsItem extends BaseSettingsItem {
             spacing: 5,
             runSpacing: 5,
             wheelDiameter: 200,
-            heading: Text(
+            heading: LocalizedText(
               'Select color',
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            subheading: Text(
+            subheading: LocalizedText(
               'Select color shade',
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            wheelSubheading: Text(
+            wheelSubheading: LocalizedText(
               'Selected color and its shades',
               style: Theme.of(context).textTheme.titleSmall,
             ),
@@ -140,14 +141,14 @@ class ColorPickerSettingsItem extends BaseSettingsItem {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const LocalizedText('Cancel'),
             ),
             FilledButton(
               onPressed: () {
                 onColorChanged(tempColor);
                 Navigator.pop(context);
               },
-              child: const Text('Apply'),
+              child: const LocalizedText('Apply'),
             ),
           ],
         );

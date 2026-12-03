@@ -38,6 +38,7 @@ import 'package:ani_dash/shared/providers/anime_source_provider.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AniDashVideoPlayer extends ConsumerStatefulWidget {
   final VoidCallback? onEpisodesPressed;
@@ -713,7 +714,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              LocalizedText(
                 'Audio & Language',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
@@ -733,7 +734,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                     ),
                     title: Row(
                       children: [
-                        Text(option.$2),
+                        LocalizedText(option.$2),
                         if (option.$1 == 'hindi') ...[
                           const SizedBox(width: 8),
                           Container(
@@ -745,7 +746,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                               color: Colors.orange.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: const LocalizedText(
                               'HINDI',
                               style: TextStyle(
                                 color: Colors.orange,
@@ -757,7 +758,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                         ],
                       ],
                     ),
-                    subtitle: Text(option.$3),
+                    subtitle: LocalizedText(option.$3),
                     onTap: () {
                       Navigator.pop(context);
                       if (!isSelected) {
@@ -832,7 +833,9 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
 
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Loaded: ${result.files.single.name}')),
+          SnackBar(
+            content: LocalizedText('Loaded: ${result.files.single.name}'),
+          ),
         );
       }
     } catch (e) {
@@ -1120,7 +1123,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                           if (sourceNotice != null &&
                               sourceNotice.trim().isNotEmpty) ...[
                             const SizedBox(height: 10),
-                            Text(
+                            LocalizedText(
                               sourceNotice,
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.primary,
@@ -1130,7 +1133,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                             ),
                           ],
                           const SizedBox(height: 10),
-                          Text(
+                          LocalizedText(
                             visiblePlaybackError,
                             style: const TextStyle(color: Colors.white),
                             textAlign: TextAlign.center,
@@ -1147,7 +1150,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                                         .read(episodeDataProvider.notifier)
                                         .retrySelectedServer,
                                 icon: const Icon(Icons.refresh),
-                                label: const Text('Retry server'),
+                                label: const LocalizedText('Retry server'),
                               ),
                               FilledButton.icon(
                                 onPressed:
@@ -1155,19 +1158,19 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                                         .read(episodeDataProvider.notifier)
                                         .retryWithAnotherServer,
                                 icon: const Icon(Icons.swap_horiz),
-                                label: const Text('Another server'),
+                                label: const LocalizedText('Another server'),
                               ),
                               FilledButton.tonalIcon(
                                 onPressed: _openSource,
                                 icon: const Icon(Icons.hub_rounded),
-                                label: const Text('Change source'),
+                                label: const LocalizedText('Change source'),
                               ),
                               FilledButton.tonalIcon(
                                 onPressed: () {
                                   Navigator.of(context).maybePop();
                                 },
                                 icon: const Icon(Icons.arrow_back),
-                                label: const Text('Go back'),
+                                label: const LocalizedText('Go back'),
                               ),
                             ],
                           ),
@@ -1187,7 +1190,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                             const SizedBox(height: 10),
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 300),
-                              child: Text(
+                              child: LocalizedText(
                                 sourceNotice,
                                 style: const TextStyle(
                                   color: Colors.white70,
@@ -1199,7 +1202,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                           ],
                           if (isOpening && !isPlaying) ...[
                             const SizedBox(height: 8),
-                            const Text(
+                            const LocalizedText(
                               'Starting video…',
                               style: TextStyle(color: Colors.white70),
                             ),
@@ -1234,7 +1237,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                           color: Colors.black.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           _fitLabel!,
                           style: const TextStyle(
                             color: Colors.white,
@@ -1313,7 +1316,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                               ),
                               const SizedBox(width: 8),
                               Flexible(
-                                child: Text(
+                                child: LocalizedText(
                                   _audioToastText!,
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -1344,7 +1347,7 @@ class _AniDashVideoPlayerState extends ConsumerState<AniDashVideoPlayer>
                                       width: 0.8,
                                     ),
                                   ),
-                                  child: const Text(
+                                  child: const LocalizedText(
                                     'Switch',
                                     style: TextStyle(
                                       color: Colors.orangeAccent,

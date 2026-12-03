@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/anime/episode_model.dart';
 import 'package:ani_dash/features/downloads/model/download_item.dart';
 import 'package:ani_dash/features/downloads/model/download_status.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeBlockItem extends StatelessWidget {
   final EpisodeDataModel episode;
@@ -59,13 +60,16 @@ class EpisodeBlockItem extends StatelessWidget {
                   : episode.isMixed == true
                   ? Border.all(color: theme.colorScheme.primary, width: 2)
                   : episode.isFiller == true
-                  ? Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.6), width: 1.5)
+                  ? Border.all(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.6),
+                    width: 1.5,
+                  )
                   : null,
         ),
         child: Stack(
           children: [
             Center(
-              child: Text(
+              child: LocalizedText(
                 '$episodeNumber',
                 style: TextStyle(
                   fontSize: 18,

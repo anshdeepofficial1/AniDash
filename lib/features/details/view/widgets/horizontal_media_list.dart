@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class HorizontalMediaSection<T> extends StatelessWidget {
   final String title;
@@ -31,7 +32,7 @@ class HorizontalMediaSection<T> extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              LocalizedText(
                 title,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -39,7 +40,10 @@ class HorizontalMediaSection<T> extends StatelessWidget {
                 ),
               ),
               if (onMoreTap != null)
-                TextButton(onPressed: onMoreTap, child: const Text('More')),
+                TextButton(
+                  onPressed: onMoreTap,
+                  child: const LocalizedText('More'),
+                ),
             ],
           ),
         ),
@@ -154,7 +158,7 @@ class MediaCard extends StatelessWidget {
                           color: theme.colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           badgeText!,
                           style: TextStyle(
                             color: theme.colorScheme.onPrimaryContainer,
@@ -187,7 +191,7 @@ class MediaCard extends StatelessWidget {
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
+              child: LocalizedText(
                 title,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w500,
@@ -319,7 +323,7 @@ class StaffCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     name,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
@@ -328,7 +332,7 @@ class StaffCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
+                  LocalizedText(
                     role,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

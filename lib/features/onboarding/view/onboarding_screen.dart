@@ -27,6 +27,7 @@ import 'package:ani_dash/features/ai/view/widgets/assistant_avatar.dart';
 import 'package:ani_dash/features/ai/view/widgets/anidash_ai_emblem.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:ani_dash/router/desktop/windows_caption_buttons.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -49,7 +50,7 @@ class _OnboardingBenefit extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 12),
-          Expanded(child: Text(text)),
+          Expanded(child: LocalizedText(text)),
         ],
       ),
     );
@@ -137,7 +138,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           color: colorScheme.primary,
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        LocalizedText(
                           'AniDash Setup',
                           style: TextStyle(
                             fontSize: 12,
@@ -211,7 +212,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         TextButton.icon(
                           onPressed: _previousPage,
                           icon: const Icon(Iconsax.arrow_left_2),
-                          label: const Text('Back'),
+                          label: const LocalizedText('Back'),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -222,7 +223,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       else
                         TextButton(
                           onPressed: _skipOnboarding,
-                          child: const Text('Skip to Home'),
+                          child: const LocalizedText('Skip to Home'),
                         ),
                       Row(
                         children: [
@@ -230,7 +231,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               _currentPage < _totalPages - 1) ...[
                             TextButton(
                               onPressed: _skipOnboarding,
-                              child: const Text('Skip to Home'),
+                              child: const LocalizedText('Skip to Home'),
                             ),
                             const SizedBox(width: 8),
                           ],
@@ -245,7 +246,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            label: Text(
+                            label: LocalizedText(
                               _currentPage == _totalPages - 1
                                   ? 'Get Started'
                                   : 'Next',
@@ -276,7 +277,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: theme.textTheme.displaySmall?.copyWith(
               fontWeight: FontWeight.w800,
@@ -285,7 +286,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             subtitle,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -364,11 +365,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: [
                       AssistantAvatar(assistantId: member.$1, size: 48),
                       const Spacer(),
-                      Text(
+                      LocalizedText(
                         member.$2,
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      Text(
+                      LocalizedText(
                         member.$3,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -382,7 +383,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(32, 18, 32, 8),
-            child: Text(
+            child: LocalizedText(
               'Ask from Home, Search, anime details, Episodes or Downloads. The right specialist joins automatically.',
               textAlign: TextAlign.center,
             ),
@@ -416,7 +417,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Why connect?',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -468,7 +469,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           const SizedBox(height: 34),
-          Text(
+          LocalizedText(
             'Welcome to AniDash',
             textAlign: TextAlign.center,
             style: Theme.of(
@@ -476,7 +477,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 16),
-          Text(
+          LocalizedText(
             'Discover anime, choose your preferred language and provider, download episodes, and continue exactly where you stopped.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -502,7 +503,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: [
                       Icon(Iconsax.keyboard, size: 16, color: scheme.primary),
                       const SizedBox(width: 8),
-                      Text(
+                      LocalizedText(
                         'Pro Desktop Shortcuts',
                         style: TextStyle(
                           fontSize: 12.5,
@@ -517,31 +518,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     spacing: 12,
                     runSpacing: 6,
                     children: const [
-                      Text(
+                      LocalizedText(
                         '• Esc : Step back',
                         style: TextStyle(fontSize: 11.5),
                       ),
-                      Text(
+                      LocalizedText(
                         '• F / Double-Click : Fullscreen',
                         style: TextStyle(fontSize: 11.5),
                       ),
-                      Text(
+                      LocalizedText(
                         '• Space : Play / Pause',
                         style: TextStyle(fontSize: 11.5),
                       ),
-                      Text(
+                      LocalizedText(
                         '• ← / → : Seek 10s',
                         style: TextStyle(fontSize: 11.5),
                       ),
-                      Text(
+                      LocalizedText(
                         '• Ctrl/⌘+F : Search',
                         style: TextStyle(fontSize: 11.5),
                       ),
-                      Text(
+                      LocalizedText(
                         '• Ctrl/⌘+H : Watch History',
                         style: TextStyle(fontSize: 11.5),
                       ),
-                      Text(
+                      LocalizedText(
                         '• Ctrl/⌘+, : Settings',
                         style: TextStyle(fontSize: 11.5),
                       ),
@@ -679,7 +680,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-                      child: Text(
+                      child: LocalizedText(
                         'CANONICAL SOURCES',
                         style: TextStyle(
                           fontSize: 12,
@@ -736,7 +737,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ],
                 ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, s) => Center(child: Text('Error: $e')),
+            error: (e, s) => Center(child: LocalizedText('Error: $e')),
           ),
         ),
       ],
@@ -860,7 +861,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                LocalizedText(
                   'AniDash is built and maintained by a passionate solo developer. If you love the experience and want to support active development and server costs, every contribution helps keep the app fast and ad-free! ❤️🚀',
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.8),
@@ -901,13 +902,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'Buy Me a Coffee',
                                   style: textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Text(
+                                LocalizedText(
                                   'buymeacoffee.com/anshdeepofficial',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -960,13 +961,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'GitHub Sponsor',
                                   style: textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Text(
+                                LocalizedText(
                                   'github.com/sponsors/anshdeepofficial1',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -1011,7 +1012,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'UPI ID ($upiId) copied to clipboard! Open your UPI app to sponsor.',
                             ),
                           ),
@@ -1035,13 +1036,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'Sponsor via UPI (GPay, PhonePe, Paytm)',
                                   style: textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Text(
+                                LocalizedText(
                                   upiId,
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.primary,
@@ -1101,18 +1102,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 context: context,
                 builder:
                     (dialogContext) => AlertDialog(
-                      title: const Text('Allow storage access?'),
-                      content: const Text(
+                      title: const LocalizedText('Allow storage access?'),
+                      content: const LocalizedText(
                         'AniDash will use its private app storage for downloads and extension data. Other apps cannot access these files.',
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(dialogContext, false),
-                          child: const Text('Not now'),
+                          child: const LocalizedText('Not now'),
                         ),
                         FilledButton(
                           onPressed: () => Navigator.pop(dialogContext, true),
-                          child: const Text('Allow'),
+                          child: const LocalizedText('Allow'),
                         ),
                       ],
                     ),
@@ -1195,7 +1196,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   (p) => p.copyWith(flexScheme: scheme.name),
                                 ),
                             leading: _buildMinimalPreview(scheme),
-                            title: Text(_formatSchemeName(scheme.name)),
+                            title: LocalizedText(
+                              _formatSchemeName(scheme.name),
+                            ),
                             trailing:
                                 isSelected
                                     ? Icon(
@@ -1239,7 +1242,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         child: FilledButton.icon(
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.check_rounded),
-                          label: const Text(
+                          label: const LocalizedText(
                             'Done',
                             style: TextStyle(
                               fontSize: 16,

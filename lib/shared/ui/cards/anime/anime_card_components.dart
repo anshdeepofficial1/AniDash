@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 String? animeSeasonBadge(UniversalMedia anime) {
   final format = anime.format?.toUpperCase() ?? '';
@@ -156,7 +157,7 @@ class EpisodesInfo extends StatelessWidget {
           color: Colors.white.withValues(alpha: 0.9),
         ),
         const SizedBox(width: 4),
-        Text(
+        LocalizedText(
           text,
           style: theme.textTheme.labelSmall?.copyWith(
             color: Colors.white.withValues(alpha: 0.9),
@@ -217,7 +218,7 @@ class Tag extends StatelessWidget {
             Icon(icon, size: 12, color: iconColor),
             const SizedBox(width: 4),
           ],
-          Text(
+          LocalizedText(
             text,
             style: theme.textTheme.labelSmall?.copyWith(
               color: txtColor,
@@ -257,7 +258,7 @@ class AnimeTitle extends StatelessWidget {
         'Unknown Title';
 
     if (minimal) {
-      return Text(
+      return LocalizedText(
         title,
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
@@ -269,7 +270,7 @@ class AnimeTitle extends StatelessWidget {
     }
 
     if (enhanced) {
-      return Text(
+      return LocalizedText(
         title,
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
@@ -291,7 +292,7 @@ class AnimeTitle extends StatelessWidget {
     }
 
     // Original style
-    return Text(
+    return LocalizedText(
       title,
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
@@ -392,7 +393,7 @@ class AdultBadge extends StatelessWidget {
           ),
         ],
       ),
-      child: const Text(
+      child: const LocalizedText(
         '18+',
         style: TextStyle(
           color: Colors.white,
@@ -432,7 +433,7 @@ class SeasonBadge extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
+      child: LocalizedText(
         label,
         style: TextStyle(
           color: colors.onPrimaryContainer,

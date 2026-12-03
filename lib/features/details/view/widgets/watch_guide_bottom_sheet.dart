@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/services/anime_filler_service.dart';
 import 'package:ani_dash/core/services/franchise_service.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class WatchGuideBottomSheet extends StatefulWidget {
   final FranchiseWatchOrderItem item;
@@ -23,10 +24,9 @@ class WatchGuideBottomSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => WatchGuideBottomSheet(
-        item: item,
-        onOpenDetails: onOpenDetails,
-      ),
+      builder:
+          (context) =>
+              WatchGuideBottomSheet(item: item, onOpenDetails: onOpenDetails),
     );
   }
 
@@ -41,11 +41,12 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
   void initState() {
     super.initState();
     final item = widget.item;
-    final altTitles = [
-      item.media.title.english,
-      item.media.title.romaji,
-      item.media.title.userPreferred,
-    ].whereType<String>().where((t) => t.isNotEmpty).toList();
+    final altTitles =
+        [
+          item.media.title.english,
+          item.media.title.romaji,
+          item.media.title.userPreferred,
+        ].whereType<String>().where((t) => t.isNotEmpty).toList();
 
     _fillerFuture = AnimeFillerService().getFillerInfo(
       title: item.displayTitle,
@@ -94,25 +95,27 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: item.coverImage.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: item.coverImage,
-                        width: 70,
-                        height: 100,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, _, _) => Container(
+                child:
+                    item.coverImage.isNotEmpty
+                        ? CachedNetworkImage(
+                          imageUrl: item.coverImage,
+                          width: 70,
+                          height: 100,
+                          fit: BoxFit.cover,
+                          errorWidget:
+                              (_, _, _) => Container(
+                                width: 70,
+                                height: 100,
+                                color: colorScheme.surfaceContainerHighest,
+                                child: const Icon(Iconsax.video_play),
+                              ),
+                        )
+                        : Container(
                           width: 70,
                           height: 100,
                           color: colorScheme.surfaceContainerHighest,
                           child: const Icon(Iconsax.video_play),
                         ),
-                      )
-                    : Container(
-                        width: 70,
-                        height: 100,
-                        color: colorScheme.surfaceContainerHighest,
-                        child: const Icon(Iconsax.video_play),
-                      ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -129,7 +132,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
                           color: colorScheme.primary,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           'CURRENT SELECTION',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onPrimary,
@@ -140,7 +143,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
                       ),
                       const SizedBox(height: 6),
                     ],
-                    Text(
+                    LocalizedText(
                       item.displayTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -214,7 +217,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       item.placementNote!,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSecondaryContainer,
@@ -229,7 +232,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
           ],
 
           // Filler / Skip Guide section
-          Text(
+          LocalizedText(
             'Filler & Skip Guide',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.bold,
@@ -252,7 +255,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                       const SizedBox(width: 10),
-                      Text(
+                      LocalizedText(
                         'Checking verified filler data...',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.6),
@@ -264,8 +267,10 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
               }
 
               final fillerInfo = snapshot.data;
-              final hasFillers = fillerInfo != null &&
-                  (fillerInfo.fillers.isNotEmpty || fillerInfo.mixed.isNotEmpty);
+              final hasFillers =
+                  fillerInfo != null &&
+                  (fillerInfo.fillers.isNotEmpty ||
+                      fillerInfo.mixed.isNotEmpty);
 
               if (!hasFillers) {
                 return Container(
@@ -286,7 +291,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: LocalizedText(
                           'No verified filler/skip information available.',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurface.withValues(alpha: 0.8),
@@ -343,7 +348,7 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
                   widget.onOpenDetails!();
                 },
                 icon: const Icon(Iconsax.info_circle, size: 20),
-                label: const Text(
+                label: const LocalizedText(
                   'Open Anime Details',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
@@ -355,19 +360,14 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
     );
   }
 
-  Widget _buildBadge(
-    BuildContext context,
-    String text,
-    Color bg,
-    Color fg,
-  ) {
+  Widget _buildBadge(BuildContext context, String text, Color bg, Color fg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
+      child: LocalizedText(
         text,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: fg,
@@ -391,19 +391,16 @@ class _WatchGuideBottomSheetState extends State<WatchGuideBottomSheet> {
           width: 8,
           height: 8,
           margin: const EdgeInsets.only(top: 6, right: 8),
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        Text(
+        LocalizedText(
           '$label ',
           style: theme.textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
         Expanded(
-          child: Text(
+          child: LocalizedText(
             episodes,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.8),

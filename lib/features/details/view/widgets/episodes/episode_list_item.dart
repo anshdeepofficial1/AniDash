@@ -5,6 +5,7 @@ import 'package:ani_dash/core/models/anime/episode_model.dart';
 import 'package:ani_dash/data/hive/models/anime_watch_progress_model.dart';
 import 'package:ani_dash/features/downloads/model/download_item.dart';
 import 'package:ani_dash/features/downloads/model/download_status.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeListItem extends StatelessWidget {
   final EpisodeDataModel episode;
@@ -83,8 +84,11 @@ class EpisodeListItem extends StatelessWidget {
                 ),
               ],
             ),
-            title: Text(
-              (isMovie && (episode.title == null || episode.title!.isEmpty || episode.title!.startsWith('Episode ')))
+            title: LocalizedText(
+              (isMovie &&
+                      (episode.title == null ||
+                          episode.title!.isEmpty ||
+                          episode.title!.startsWith('Episode ')))
                   ? 'Movie'
                   : (episode.title ?? 'Episode ${episode.number ?? index + 1}'),
               maxLines: 2,
@@ -187,7 +191,7 @@ class EpisodeListItem extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(
+                child: LocalizedText(
                   '$episodeNumber',
                   style: const TextStyle(
                     color: Colors.white,
@@ -232,7 +236,9 @@ class EpisodeListItem extends StatelessWidget {
 
     switch (download!.state) {
       case DownloadStatus.downloading:
-        final progress = (download!.progressPercentage * 100).toStringAsFixed(0);
+        final progress = (download!.progressPercentage * 100).toStringAsFixed(
+          0,
+        );
         return IconButton(
           icon: SizedBox(
             width: 22,
@@ -241,7 +247,10 @@ class EpisodeListItem extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 CircularProgressIndicator(
-                  value: download!.progressPercentage > 0 ? download!.progressPercentage : null,
+                  value:
+                      download!.progressPercentage > 0
+                          ? download!.progressPercentage
+                          : null,
                   strokeWidth: 2.5,
                   color: theme.colorScheme.primary,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
@@ -277,10 +286,7 @@ class EpisodeListItem extends StatelessWidget {
         );
       case DownloadStatus.failed || DownloadStatus.error:
         return IconButton(
-          icon: Icon(
-            Icons.replay_rounded,
-            color: theme.colorScheme.error,
-          ),
+          icon: Icon(Icons.replay_rounded, color: theme.colorScheme.error),
           tooltip: 'Retry Download',
           onPressed: onDownload,
         );
@@ -322,7 +328,7 @@ class EpisodeListItem extends StatelessWidget {
             color: theme.colorScheme.tertiary,
           ),
         const SizedBox(width: 6),
-        Text(
+        LocalizedText(
           download.state == DownloadStatus.downloaded
               ? 'Downloaded'
               : download.state == DownloadStatus.downloading
@@ -339,12 +345,14 @@ class EpisodeListItem extends StatelessWidget {
 
   Widget _buildBadges(BuildContext context, ThemeData theme) {
     final titleLower = (episode.title ?? '').toLowerCase();
-    final isHindiEp = isHindi ||
+    final isHindiEp =
+        isHindi ||
         titleLower.contains('hindi') ||
         titleLower.contains('hin dub') ||
         titleLower.contains('[hin]') ||
         titleLower.contains('(hin)');
-    final isDubEp = !isHindiEp && (episode.dub == true || titleLower.contains('dub'));
+    final isDubEp =
+        !isHindiEp && (episode.dub == true || titleLower.contains('dub'));
     final isSubEp = episode.sub == true || titleLower.contains('sub');
 
     final badges = <Widget>[
@@ -357,7 +365,7 @@ class EpisodeListItem extends StatelessWidget {
             border: Border.all(color: Colors.orange, width: 0.9),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: const Text(
+          child: const LocalizedText(
             'HINDI DUB',
             style: TextStyle(
               color: Colors.orange,
@@ -376,7 +384,7 @@ class EpisodeListItem extends StatelessWidget {
             border: Border.all(color: Colors.blue, width: 0.8),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: const Text(
+          child: const LocalizedText(
             'DUB',
             style: TextStyle(
               color: Colors.blue,
@@ -395,7 +403,7 @@ class EpisodeListItem extends StatelessWidget {
             border: Border.all(color: Colors.teal, width: 0.8),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: const Text(
+          child: const LocalizedText(
             'SUB',
             style: TextStyle(
               color: Colors.teal,
@@ -414,7 +422,7 @@ class EpisodeListItem extends StatelessWidget {
             border: Border.all(color: theme.colorScheme.primary, width: 1.0),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Text(
+          child: LocalizedText(
             'MIXED',
             style: TextStyle(
               color: theme.colorScheme.primary,
@@ -436,7 +444,7 @@ class EpisodeListItem extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Text(
+          child: LocalizedText(
             'FILLER',
             style: TextStyle(
               color: theme.colorScheme.primary.withValues(alpha: 0.85),

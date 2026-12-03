@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 enum FeedbackType {
   bug('Bug / Error', Iconsax.danger),
@@ -37,8 +39,7 @@ class FeedbackIssueSheet extends ConsumerStatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder:
-          (_) => FeedbackIssueSheet(initialAnimeTitle: initialAnimeTitle),
+      builder: (_) => FeedbackIssueSheet(initialAnimeTitle: initialAnimeTitle),
     );
   }
 
@@ -103,14 +104,18 @@ Date: ${DateTime.now().toIso8601String()}
 
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a brief title or summary.')),
+        const SnackBar(
+          content: LocalizedText('Please enter a brief title or summary.'),
+        ),
       );
       return;
     }
     if (desc.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please describe what happened or what you need.'),
+          content: LocalizedText(
+            'Please describe what happened or what you need.',
+          ),
         ),
       );
       return;
@@ -142,7 +147,7 @@ Date: ${DateTime.now().toIso8601String()}
             const Icon(Icons.check_circle_rounded, color: Colors.greenAccent),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 githubUrl != null
                     ? 'Report submitted and tracked on GitHub!'
                     : 'Report submitted! Developer will review it for upcoming updates.',
@@ -154,9 +159,7 @@ Date: ${DateTime.now().toIso8601String()}
           label: 'View Issues',
           onPressed: () {
             Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const AdminIssuesScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const AdminIssuesScreen()),
             );
           },
         ),
@@ -198,9 +201,13 @@ Date: ${DateTime.now().toIso8601String()}
       children: [
         Row(
           children: [
-            Icon(Iconsax.message_question, color: colorScheme.primary, size: 24),
+            Icon(
+              Iconsax.message_question,
+              color: colorScheme.primary,
+              size: 24,
+            ),
             const SizedBox(width: 10),
-            Text(
+            LocalizedText(
               'Report Issue / Feedback',
               style: textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -209,7 +216,7 @@ Date: ${DateTime.now().toIso8601String()}
           ],
         ),
         const SizedBox(height: 6),
-        Text(
+        LocalizedText(
           'Select your preferred way to report an issue or request a new feature:',
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
@@ -237,11 +244,11 @@ Date: ${DateTime.now().toIso8601String()}
               backgroundColor: colorScheme.primary.withValues(alpha: 0.15),
               child: Icon(Iconsax.edit, color: colorScheme.primary),
             ),
-            title: const Text(
+            title: const LocalizedText(
               'In-App Feedback (No Account Needed)',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            subtitle: const Text(
+            subtitle: const LocalizedText(
               'Report bugs, request anime, or share feedback directly inside the app.',
             ),
             trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
@@ -270,11 +277,11 @@ Date: ${DateTime.now().toIso8601String()}
               backgroundColor: Colors.cyanAccent.withValues(alpha: 0.15),
               child: const Icon(Iconsax.user_tag, color: Colors.cyanAccent),
             ),
-            title: const Text(
+            title: const LocalizedText(
               'My Reports & Dev Responses',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            subtitle: const Text(
+            subtitle: const LocalizedText(
               'Check progress, developer replies, and status for reports you submitted.',
             ),
             trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
@@ -290,61 +297,57 @@ Date: ${DateTime.now().toIso8601String()}
         ),
         const SizedBox(height: 10),
         // Option: View Community Issues & Discussions In-App
-        if (ref.watch(authProvider).anilistUser?.id.toString() != ADMIN_ANILIST_ID)
-        Card(
-          elevation: 0,
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: colorScheme.outline.withValues(alpha: 0.2),
+        if (ref.watch(authProvider).anilistUser?.id.toString() !=
+            ADMIN_ANILIST_ID)
+          Card(
+            elevation: 0,
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: colorScheme.outline.withValues(alpha: 0.2),
+              ),
+            ),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
+              leading: CircleAvatar(
+                backgroundColor: colorScheme.primary.withValues(alpha: 0.15),
+                child: Icon(Iconsax.task, color: colorScheme.primary),
+              ),
+              title: const LocalizedText(
+                'Community Feedback & Issues',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const LocalizedText(
+                'View reported issues, dev responses, and status right inside the app.',
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdminIssuesScreen()),
+                );
+              },
             ),
           ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            leading: CircleAvatar(
-              backgroundColor: colorScheme.primary.withValues(alpha: 0.15),
-              child: Icon(Iconsax.task, color: colorScheme.primary),
-            ),
-            title: const Text(
-              'Community Feedback & Issues',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: const Text(
-              'View reported issues, dev responses, and status right inside the app.',
-            ),
-            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const AdminIssuesScreen(),
-                ),
-              );
-            },
-          ),
-        ),
         const SizedBox(height: 10),
-
-
 
         // Quick Share Option
         ListTile(
           dense: true,
           leading: const Icon(Iconsax.share, size: 20),
-          title: const Text('Share Diagnostic Template'),
-          subtitle: const Text('Send details via Telegram, WhatsApp, or Email'),
+          title: const LocalizedText('Share Diagnostic Template'),
+          subtitle: const LocalizedText(
+            'Send details via Telegram, WhatsApp, or Email',
+          ),
           onTap: () async {
             final report = _buildFormattedReport();
             Navigator.pop(context);
             await SharePlus.instance.share(
-              ShareParams(
-                text: report,
-                subject: 'AniDash Issue Report',
-              ),
+              ShareParams(text: report, subject: 'AniDash Issue Report'),
             );
           },
         ),
@@ -367,7 +370,7 @@ Date: ${DateTime.now().toIso8601String()}
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: () => setState(() => _showInAppForm = false),
             ),
-            Text(
+            LocalizedText(
               'Submit In-App Report',
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -395,7 +398,7 @@ Date: ${DateTime.now().toIso8601String()}
                                 ? colorScheme.onPrimary
                                 : colorScheme.onSurfaceVariant,
                       ),
-                      label: Text(type.label),
+                      label: LocalizedText(type.label),
                       selected: isSelected,
                       onSelected: (val) {
                         if (val) setState(() => _selectedType = type);
@@ -411,8 +414,12 @@ Date: ${DateTime.now().toIso8601String()}
         TextField(
           controller: _titleController,
           decoration: InputDecoration(
-            labelText: 'Summary / Title *',
-            hintText: 'e.g. Subtitles out of sync or Season missing',
+            labelText: AppLocalizationController.instance.translate(
+              'Summary / Title *',
+            ),
+            hintText: AppLocalizationController.instance.translate(
+              'e.g. Subtitles out of sync or Season missing',
+            ),
             filled: true,
             fillColor: colorScheme.surfaceContainerHighest.withValues(
               alpha: 0.3,
@@ -430,9 +437,12 @@ Date: ${DateTime.now().toIso8601String()}
           controller: _descController,
           maxLines: 4,
           decoration: InputDecoration(
-            labelText: 'Details / Description *',
-            hintText:
-                'What happened, which anime or episode, and what you expected...',
+            labelText: AppLocalizationController.instance.translate(
+              'Details / Description *',
+            ),
+            hintText: AppLocalizationController.instance.translate(
+              'What happened, which anime or episode, and what you expected...',
+            ),
             filled: true,
             fillColor: colorScheme.surfaceContainerHighest.withValues(
               alpha: 0.3,
@@ -449,8 +459,12 @@ Date: ${DateTime.now().toIso8601String()}
         TextField(
           controller: _contactController,
           decoration: InputDecoration(
-            labelText: 'Contact Info (Optional)',
-            hintText: 'Email or Telegram so we can follow up',
+            labelText: AppLocalizationController.instance.translate(
+              'Contact Info (Optional)',
+            ),
+            hintText: AppLocalizationController.instance.translate(
+              'Email or Telegram so we can follow up',
+            ),
             filled: true,
             fillColor: colorScheme.surfaceContainerHighest.withValues(
               alpha: 0.3,
@@ -468,7 +482,7 @@ Date: ${DateTime.now().toIso8601String()}
           children: [
             Icon(Icons.info_outline, size: 14, color: colorScheme.outline),
             const SizedBox(width: 4),
-            Text(
+            LocalizedText(
               'AniDash v${_packageInfo?.version ?? '2.1.2'} • ${Platform.operatingSystem}',
               style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
             ),
@@ -487,7 +501,9 @@ Date: ${DateTime.now().toIso8601String()}
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                   : const Icon(Icons.send_rounded),
-          label: Text(_isSubmitting ? 'Submitting...' : 'Submit Report'),
+          label: LocalizedText(
+            _isSubmitting ? 'Submitting...' : 'Submit Report',
+          ),
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(

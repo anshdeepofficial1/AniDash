@@ -6,6 +6,7 @@ import 'package:ani_dash/core/models/universal/universal_media_list_entry.dart';
 import 'package:ani_dash/features/details/view/widgets/tracker/tracker_search_sheet.dart';
 import 'package:ani_dash/features/details/view/widgets/tracker/tracker_update_dialogs.dart';
 import 'package:ani_dash/shared/providers/tracker/media_tracker_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class TrackBottomSheet extends ConsumerStatefulWidget {
   final UniversalMedia anime;
@@ -215,7 +216,7 @@ class _TrackerListItem extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
+                                    LocalizedText(
                                       title.toUpperCase(),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -226,7 +227,7 @@ class _TrackerListItem extends ConsumerWidget {
                                       ),
                                     ),
                                     if (entry == null)
-                                      Text(
+                                      LocalizedText(
                                         'Tap to add to Watching (Current)',
                                         style: TextStyle(
                                           color: colorScheme.primary,
@@ -252,7 +253,7 @@ class _TrackerListItem extends ConsumerWidget {
                         child: Container(
                           height: 48,
                           alignment: Alignment.center,
-                          child: Text(
+                          child: LocalizedText(
                             'Add tracking',
                             style: TextStyle(
                               color: colorScheme.primary,
@@ -276,7 +277,7 @@ class _TrackerListItem extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     'Track this anime on ${type.name.toUpperCase()}',
                     style: TextStyle(
                       color: colorScheme.onSurfaceVariant,
@@ -291,7 +292,7 @@ class _TrackerListItem extends ConsumerWidget {
                         .trackAsCurrent(type, anime: anime);
                   },
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add to Watching'),
+                  label: const LocalizedText('Add to Watching'),
                 ),
               ],
             ),
@@ -350,7 +351,7 @@ class _TrackerListItem extends ConsumerWidget {
                           onTap: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
+                                content: LocalizedText(
                                   'Rewatched ${entry!.repeat} times on ${type.name.toUpperCase()}',
                                 ),
                                 duration: const Duration(seconds: 2),
@@ -366,7 +367,7 @@ class _TrackerListItem extends ConsumerWidget {
                           onTap: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
+                                content: LocalizedText(
                                   entry!.isPrivate
                                       ? 'This list entry is set to private'
                                       : 'This list entry is publicly visible on your profile',
@@ -416,7 +417,7 @@ class _StatCell extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Center(
-          child: Text(
+          child: LocalizedText(
             value,
             style: Theme.of(
               context,

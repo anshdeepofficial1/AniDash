@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 enum SettingsItemLayout { auto, horizontal, vertical }
 
@@ -184,7 +185,7 @@ abstract class BaseSettingsItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: isExpressive ? FontWeight.w600 : FontWeight.w500,
@@ -196,7 +197,7 @@ abstract class BaseSettingsItem extends StatelessWidget {
           ),
           if (description.isNotEmpty) ...[
             SizedBox(height: 2),
-            Text(
+            LocalizedText(
               description,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,

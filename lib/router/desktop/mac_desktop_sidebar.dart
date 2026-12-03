@@ -12,6 +12,7 @@ import 'package:ani_dash/shared/ui/sponsor/sponsor_dialog.dart';
 import 'package:ani_dash/shared/ui/brand_logo.dart';
 import 'package:ani_dash/router/router_wrapper.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class _SettingsNavCategory {
   final String path;
@@ -272,16 +273,16 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                           },
                         ),
                         if (kAniCoreGloballyEnabled)
-                        _SidebarTile(
-                          icon: Iconsax.magicpen,
-                          label: 'AniCore',
-                          shortcutHint: '${mod}K',
-                          isSelected: currentRoute == '/ai',
-                          isCollapsed: isCollapsed,
-                          isDark: isDark,
-                          isAiSparkle: true,
-                          onTap: () => context.go('/ai'),
-                        ),
+                          _SidebarTile(
+                            icon: Iconsax.magicpen,
+                            label: 'AniCore',
+                            shortcutHint: '${mod}K',
+                            isSelected: currentRoute == '/ai',
+                            isCollapsed: isCollapsed,
+                            isDark: isDark,
+                            isAiSparkle: true,
+                            onTap: () => context.go('/ai'),
+                          ),
                         _SidebarTile(
                           icon: Iconsax.document_text,
                           label: 'Anime News',
@@ -365,7 +366,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                 ),
                 if (!isCollapsed) ...[
                   const SizedBox(width: 8),
-                  Text(
+                  LocalizedText(
                     'Main Menu',
                     style: TextStyle(
                       fontSize: 12.5,
@@ -463,7 +464,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  LocalizedText(
                     'AniDash',
                     style: TextStyle(
                       fontSize: 14.5,
@@ -604,7 +605,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Ask AniCore',
                       style: TextStyle(
                         fontSize: 13,
@@ -612,7 +613,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       'Recommend & Explore',
                       style: TextStyle(
                         fontSize: 10.5,
@@ -631,7 +632,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                           : colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(5),
                 ),
-                child: Text(
+                child: LocalizedText(
                   '${mod}K',
                   style: TextStyle(
                     fontSize: 9.5,
@@ -650,7 +651,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
   Widget _buildSectionHeader(String title, bool isDark) {
     return Padding(
       padding: const EdgeInsets.only(left: 10, top: 8, bottom: 5),
-      child: Text(
+      child: LocalizedText(
         title,
         style: TextStyle(
           fontSize: 10,
@@ -719,7 +720,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             user?.name ?? 'Guest User',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -743,7 +744,7 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                                 ),
                               ),
                               const SizedBox(width: 5),
-                              Text(
+                              LocalizedText(
                                 user != null ? 'Synced' : 'Not logged in',
                                 style: TextStyle(
                                   fontSize: 10,
@@ -878,7 +879,7 @@ class _SidebarTileState extends State<_SidebarTile> {
                 if (!isCollapsed) ...[
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       widget.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -912,7 +913,7 @@ class _SidebarTileState extends State<_SidebarTile> {
                                     : Colors.black.withValues(alpha: 0.08)),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         widget.badgeText!,
                         style: TextStyle(
                           fontSize: 10,
@@ -925,7 +926,7 @@ class _SidebarTileState extends State<_SidebarTile> {
                       ),
                     ),
                   ] else if (widget.shortcutHint != null && _isHovered) ...[
-                    Text(
+                    LocalizedText(
                       widget.shortcutHint!,
                       style: TextStyle(
                         fontSize: 10,

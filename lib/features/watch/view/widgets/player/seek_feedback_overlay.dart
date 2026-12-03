@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SeekFeedbackOverlay extends StatelessWidget {
   final Duration targetPosition;
@@ -76,7 +77,7 @@ class SeekFeedbackOverlay extends StatelessWidget {
                   size: 28,
                 ),
                 const SizedBox(width: 10),
-                Text(
+                LocalizedText(
                   _formatDiff(diffDuration),
                   style: TextStyle(
                     color: isForward ? Colors.cyanAccent : Colors.orangeAccent,
@@ -91,7 +92,7 @@ class SeekFeedbackOverlay extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                LocalizedText(
                   _formatDuration(targetPosition),
                   style: const TextStyle(
                     color: Colors.white,
@@ -100,7 +101,7 @@ class SeekFeedbackOverlay extends StatelessWidget {
                   ),
                 ),
                 if (totalDuration > Duration.zero) ...[
-                  Text(
+                  LocalizedText(
                     ' / ${_formatDuration(totalDuration)}',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),

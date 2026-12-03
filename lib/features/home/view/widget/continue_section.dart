@@ -23,6 +23,7 @@ import 'package:ani_dash/features/watch/view_model/watch_sync_notifier.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:ani_dash/core/repositories/source_preference_repository.dart';
 import 'package:ani_dash/features/watch/view/widgets/player/dialogs/jump_to_time_dialog.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 final Map<String, String> _continueEpisodeThumbnailCache = {};
 final ValueNotifier<Set<String>> _continueLaunches = ValueNotifier(<String>{});
@@ -275,7 +276,7 @@ class ContinueSection extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
+              child: LocalizedText(
                 "Continue Watching",
                 style: theme.textTheme.titleLarge,
               ),
@@ -615,7 +616,7 @@ class ContinueSection extends ConsumerWidget {
                                                             ),
                                                       ),
                                                       SizedBox(height: 7),
-                                                      Text(
+                                                      LocalizedText(
                                                         'Opening episode...',
                                                         style: TextStyle(
                                                           color: Colors.white,
@@ -661,7 +662,7 @@ class ContinueSection extends ConsumerWidget {
                                             4,
                                           ),
                                         ),
-                                        child: Text(
+                                        child: LocalizedText(
                                           isMovie
                                               ? 'MOVIE'
                                               : 'EP $nextEpisodeNum',
@@ -693,7 +694,7 @@ class ContinueSection extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
+                            LocalizedText(
                               entry.animeTitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -702,7 +703,7 @@ class ContinueSection extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            LocalizedText(
                               episodeLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -713,7 +714,7 @@ class ContinueSection extends ConsumerWidget {
                             ),
                             if (timeLabel != null) ...[
                               const SizedBox(height: 2),
-                              Text(
+                              LocalizedText(
                                 timeLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -877,7 +878,7 @@ class ContinueSection extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  LocalizedText(
                     entry.animeTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -885,7 +886,7 @@ class ContinueSection extends ConsumerWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
+                  LocalizedText(
                     resolvedTitle,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -898,7 +899,7 @@ class ContinueSection extends ConsumerWidget {
                       Iconsax.info_circle,
                       color: theme.colorScheme.primary,
                     ),
-                    title: const Text('View Anime Details'),
+                    title: const LocalizedText('View Anime Details'),
                     onTap: () async {
                       Navigator.pop(sheetContext);
                       context.push('/details', extra: entry.toUniversalMedia());
@@ -912,8 +913,8 @@ class ContinueSection extends ConsumerWidget {
                         Iconsax.next,
                         color: theme.colorScheme.primary,
                       ),
-                      title: Text('Play Episode ${targetEpNum + 1}'),
-                      subtitle: const Text('Open the next episode'),
+                      title: LocalizedText('Play Episode ${targetEpNum + 1}'),
+                      subtitle: const LocalizedText('Open the next episode'),
                       onTap: () async {
                         Navigator.pop(sheetContext);
                         await providerAnimeMatchSearch(
@@ -946,8 +947,10 @@ class ContinueSection extends ConsumerWidget {
                       Icons.check_circle_outline_rounded,
                       color: Colors.green,
                     ),
-                    title: Text('Mark Episode $targetEpNum as Watched'),
-                    subtitle: const Text(
+                    title: LocalizedText(
+                      'Mark Episode $targetEpNum as Watched',
+                    ),
+                    subtitle: const LocalizedText(
                       'Marks this episode complete and updates progress',
                     ),
                     onTap: () async {
@@ -986,7 +989,7 @@ class ContinueSection extends ConsumerWidget {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(
+                          content: LocalizedText(
                             isMovie
                                 ? 'Marked Movie as watched'
                                 : (entry.totalEpisodes == 0 ||
@@ -1005,8 +1008,8 @@ class ContinueSection extends ConsumerWidget {
                       Iconsax.timer_1,
                       color: theme.colorScheme.primary,
                     ),
-                    title: const Text('Jump to Time'),
-                    subtitle: Text(
+                    title: const LocalizedText('Jump to Time'),
+                    subtitle: LocalizedText(
                       isMovie
                           ? 'Start movie from a specific timestamp'
                           : 'Start Episode $targetEpNum from a specific timestamp',
@@ -1099,10 +1102,10 @@ class ContinueSection extends ConsumerWidget {
                       Iconsax.document_download,
                       color: theme.colorScheme.primary,
                     ),
-                    title: Text(
+                    title: LocalizedText(
                       isMovie ? 'Download movie' : 'Download this episode',
                     ),
-                    subtitle: Text(
+                    subtitle: LocalizedText(
                       isMovie ? entry.animeTitle : 'Episode $targetEpNum',
                     ),
                     onTap: () async {
@@ -1145,8 +1148,8 @@ class ContinueSection extends ConsumerWidget {
                       Icons.refresh_rounded,
                       color: theme.colorScheme.primary,
                     ),
-                    title: const Text('Refresh source match'),
-                    subtitle: const Text(
+                    title: const LocalizedText('Refresh source match'),
+                    subtitle: const LocalizedText(
                       'Clear the saved stream match and resolve it again',
                     ),
                     onTap: () async {
@@ -1163,7 +1166,7 @@ class ContinueSection extends ConsumerWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Source match will refresh on next play.',
                             ),
                           ),
@@ -1177,8 +1180,8 @@ class ContinueSection extends ConsumerWidget {
                       Iconsax.close_circle,
                       color: theme.colorScheme.error,
                     ),
-                    title: const Text('Remove from Continue Watching'),
-                    subtitle: const Text('Clears your watch progress'),
+                    title: const LocalizedText('Remove from Continue Watching'),
+                    subtitle: const LocalizedText('Clears your watch progress'),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       showContinueWatchingUndoSnackBar(

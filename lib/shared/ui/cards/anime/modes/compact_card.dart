@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class CompactCard extends StatelessWidget {
   final UniversalMedia? anime;
@@ -43,7 +44,7 @@ class CompactCard extends StatelessWidget {
                   children: [
                     const Icon(Iconsax.star1, size: 8, color: Colors.amber),
                     const SizedBox(width: 2),
-                    Text(
+                    LocalizedText(
                       '${anime!.averageScore}',
                       style: const TextStyle(
                         color: Colors.white,
@@ -113,7 +114,7 @@ class CompactCard extends StatelessWidget {
                             color: Colors.white70,
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          LocalizedText(
                             epText,
                             style: const TextStyle(
                               color: Colors.white70,

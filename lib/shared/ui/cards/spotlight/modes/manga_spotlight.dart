@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class MangaSpotlight extends StatelessWidget {
   final UniversalMedia? anime;
@@ -89,7 +90,7 @@ class MangaSpotlight extends StatelessWidget {
                               bottom: BorderSide(color: Colors.white, width: 2),
                             ),
                           ),
-                          child: const Text(
+                          child: const LocalizedText(
                             '18+',
                             style: TextStyle(
                               color: Colors.white,
@@ -116,7 +117,7 @@ class MangaSpotlight extends StatelessWidget {
                               bottom: BorderSide(color: Colors.white, width: 2),
                             ),
                           ),
-                          child: Text(
+                          child: LocalizedText(
                             '${anime!.averageScore}',
                             style: const TextStyle(
                               color: Colors.white,
@@ -139,7 +140,7 @@ class MangaSpotlight extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       (anime!.title.english ?? anime!.title.romaji ?? 'Unknown')
                           .toUpperCase(),
                       maxLines: 1,
@@ -162,7 +163,7 @@ class MangaSpotlight extends StatelessWidget {
                       color: Colors.black,
                       borderRadius: BorderRadius.circular(2),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       anime!.episodes != null
                           ? 'VOL. ${anime!.episodes}'
                           : 'VOLUMES TBA',

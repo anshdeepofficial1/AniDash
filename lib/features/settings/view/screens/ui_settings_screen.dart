@@ -13,6 +13,7 @@ import 'package:ani_dash/shared/providers/settings/ui_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class UiSettingsScreen extends ConsumerWidget {
   const UiSettingsScreen({super.key});
@@ -29,7 +30,7 @@ class UiSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('UI Settings'),
+        title: const LocalizedText('UI Settings'),
         forceMaterialTransparency: true,
       ),
       body: Align(
@@ -71,16 +72,25 @@ class UiSettingsScreen extends ConsumerWidget {
                       description: 'Choose how episodes are displayed',
                       value: uiSettings.episodeViewMode,
                       items: const [
-                        DropdownMenuItem(value: 'list', child: Text('List')),
+                        DropdownMenuItem(
+                          value: 'list',
+                          child: LocalizedText('List'),
+                        ),
                         DropdownMenuItem(
                           value: 'compact',
-                          child: Text('Compact'),
+                          child: LocalizedText('Compact'),
                         ),
-                        DropdownMenuItem(value: 'grid', child: Text('Grid')),
-                        DropdownMenuItem(value: 'block', child: Text('Block')),
+                        DropdownMenuItem(
+                          value: 'grid',
+                          child: LocalizedText('Grid'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'block',
+                          child: LocalizedText('Block'),
+                        ),
                         DropdownMenuItem(
                           value: 'banner',
-                          child: Text('Banner'),
+                          child: LocalizedText('Banner'),
                         ),
                       ],
                       onChanged: (value) {
@@ -108,7 +118,9 @@ class UiSettingsScreen extends ConsumerWidget {
                       onChanged: (val) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Home tab cannot be disabled'),
+                            content: LocalizedText(
+                              'Home tab cannot be disabled',
+                            ),
                             duration: Duration(seconds: 2),
                           ),
                         );
@@ -345,7 +357,7 @@ class StyleSelectorState extends State<StyleSelector> {
                 ),
               ),
             ),
-            Text(
+            LocalizedText(
               widget.isSpotlight ? 'Spotlight Style' : 'Card Style',
               style: theme.textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -356,7 +368,7 @@ class StyleSelectorState extends State<StyleSelector> {
             const SizedBox(height: 4),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
-              child: Text(
+              child: LocalizedText(
                 _modes[_currentIndex],
                 key: ValueKey(_currentIndex),
                 style: theme.textTheme.headlineLarge?.copyWith(

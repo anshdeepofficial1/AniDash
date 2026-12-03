@@ -16,6 +16,7 @@ import 'package:ani_dash/core/services/update_service.dart';
 import 'package:ani_dash/core/services/notification_service.dart';
 import 'package:ani_dash/core/utils/updater.dart';
 import 'package:ani_dash/shared/ui/brand_logo.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class UpdateScreen extends ConsumerStatefulWidget {
   const UpdateScreen({super.key});
@@ -82,7 +83,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('AniDash is completely up to date!'),
+          content: LocalizedText('AniDash is completely up to date!'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -130,7 +131,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   },
                   icon: const Icon(Iconsax.arrow_left_2),
                 ),
-                title: const Text('Check for Updates'),
+                title: const LocalizedText('Check for Updates'),
                 forceMaterialTransparency: true,
               ),
       body: Center(
@@ -154,7 +155,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                         children: [
                           Row(
                             children: [
-                              Text(
+                              LocalizedText(
                                 'Software Update',
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -179,7 +180,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                                     width: 1,
                                   ),
                                 ),
-                                child: Text(
+                                child: LocalizedText(
                                   'DESKTOP CLIENT',
                                   style: TextStyle(
                                     fontSize: 10,
@@ -192,7 +193,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          LocalizedText(
                             'Manage system updates, background checks, and hardware acceleration updates.',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
@@ -213,7 +214,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                                   ),
                                 )
                                 : const Icon(Icons.refresh_rounded, size: 16),
-                        label: Text(
+                        label: LocalizedText(
                           _isChecking ? 'Checking...' : 'Check for Updates',
                         ),
                         style: FilledButton.styleFrom(
@@ -266,7 +267,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LocalizedText(
                               'Notification Permission Needed',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -274,7 +275,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                               ),
                             ),
                             SizedBox(height: 2),
-                            Text(
+                            LocalizedText(
                               'Allow notifications so AniDash can alert you when updates are ready.',
                               style: TextStyle(
                                 fontSize: 11,
@@ -290,7 +291,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                           await permissionsNotifier
                               .requestNotificationPermission();
                         },
-                        child: const Text('Allow'),
+                        child: const LocalizedText('Allow'),
                       ),
                     ],
                   ),
@@ -442,7 +443,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                       color: colorScheme.primary,
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    const LocalizedText(
                       'Background Automation',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -452,7 +453,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
+                LocalizedText(
                   'Automate version checking in the background while running on your laptop.',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -462,14 +463,14 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                 const SizedBox(height: 14),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
+                  title: const LocalizedText(
                     'Auto-Check for Updates',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                     ),
                   ),
-                  subtitle: const Text(
+                  subtitle: const LocalizedText(
                     'Query GitHub releases silently in the background',
                     style: TextStyle(fontSize: 11.5),
                   ),
@@ -483,14 +484,14 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                 const Divider(height: 20),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
+                  title: const LocalizedText(
                     '24-Hour Continuous Checking',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                     ),
                   ),
-                  subtitle: const Text(
+                  subtitle: const LocalizedText(
                     'Checks stay active round the clock without quiet hours',
                     style: TextStyle(fontSize: 11.5),
                   ),
@@ -500,7 +501,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   },
                 ),
                 const Divider(height: 20),
-                Text(
+                LocalizedText(
                   'Check Frequency',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
@@ -513,7 +514,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   spacing: 8,
                   children: [
                     ChoiceChip(
-                      label: const Text('15 Min'),
+                      label: const LocalizedText('15 Min'),
                       selected: settings.checkIntervalMinutes == 15,
                       onSelected:
                           (_) => notifier.updateSettings(
@@ -521,7 +522,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                           ),
                     ),
                     ChoiceChip(
-                      label: const Text('1 Hour'),
+                      label: const LocalizedText('1 Hour'),
                       selected: settings.checkIntervalMinutes == 60,
                       onSelected:
                           (_) => notifier.updateSettings(
@@ -529,7 +530,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                           ),
                     ),
                     ChoiceChip(
-                      label: const Text('6 Hours'),
+                      label: const LocalizedText('6 Hours'),
                       selected: settings.checkIntervalMinutes == 360,
                       onSelected:
                           (_) => notifier.updateSettings(
@@ -537,7 +538,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                           ),
                     ),
                     ChoiceChip(
-                      label: const Text('Daily'),
+                      label: const LocalizedText('Daily'),
                       selected: settings.checkIntervalMinutes == 1440,
                       onSelected:
                           (_) => notifier.updateSettings(
@@ -577,7 +578,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                       color: colorScheme.primary,
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    const LocalizedText(
                       'System & Diagnostics',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -587,7 +588,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
+                LocalizedText(
                   'Verified laptop environment parameters and hardware decoding status.',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -634,7 +635,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                       Clipboard.setData(ClipboardData(text: diag));
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
+                          content: LocalizedText(
                             'System diagnostics copied to clipboard!',
                           ),
                           behavior: SnackBarBehavior.floating,
@@ -642,7 +643,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                       );
                     },
                     icon: const Icon(Iconsax.copy, size: 16),
-                    label: const Text('Copy Diagnostics'),
+                    label: const LocalizedText('Copy Diagnostics'),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -667,12 +668,12 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        LocalizedText(
           label,
           style: TextStyle(fontSize: 12.5, color: colorScheme.onSurfaceVariant),
         ),
         Flexible(
-          child: Text(
+          child: LocalizedText(
             value,
             textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
@@ -744,7 +745,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                       spacing: 8,
                       runSpacing: 6,
                       children: [
-                        Text(
+                        LocalizedText(
                           'AniDash for ${_getPlatformName()}',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -760,7 +761,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                             color: colorScheme.primary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text(
+                          child: LocalizedText(
                             'Stable Channel',
                             style: TextStyle(
                               fontSize: 10.5,
@@ -772,7 +773,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    LocalizedText(
                       'Installed Version: v$_currentVersion • Native Release',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -794,7 +795,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                             shape: BoxShape.circle,
                           ),
                         ),
-                        Text(
+                        LocalizedText(
                           _availableUpdate != null
                               ? 'Update available (v${_availableUpdate!.version})'
                               : 'System is up to date',
@@ -808,7 +809,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                           ),
                         ),
                         if (_lastCheckedTime != null) ...[
-                          Text(
+                          LocalizedText(
                             ' • Checked ${_lastCheckedTime!.hour}:${_lastCheckedTime!.minute.toString().padLeft(2, '0')}',
                             style: TextStyle(
                               fontSize: 11,
@@ -843,7 +844,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                     icon: const Icon(Icons.code_rounded, size: 15),
                     label: const FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('View Release on GitHub'),
+                      child: LocalizedText('View Release on GitHub'),
                     ),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -874,7 +875,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                             : const Icon(Icons.refresh_rounded, size: 15),
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: LocalizedText(
                         _isChecking ? 'Checking...' : 'Check for Updates',
                       ),
                     ),
@@ -924,7 +925,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
               Icon(Iconsax.direct_up, color: colorScheme.primary, size: 24),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   'AniDash ${update.version} Ready for Installation',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -940,7 +941,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   color: colorScheme.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
+                child: LocalizedText(
                   isWindows ? 'Windows .exe verified' : 'Official Update',
                   style: TextStyle(
                     fontSize: 11,
@@ -952,7 +953,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             "What's New in this Release:",
             style: TextStyle(
               fontSize: 13,
@@ -997,7 +998,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   );
                 },
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: Text(
+                label: LocalizedText(
                   isWindows
                       ? 'Download & Install Windows .exe'
                       : 'Install Update Now',
@@ -1072,7 +1073,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       );
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
+          content: LocalizedText(
             '24-Hour schedule selected. Switched to 24-Hour Checking mode.',
           ),
           behavior: SnackBarBehavior.floating,
@@ -1103,7 +1104,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       );
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
+          content: LocalizedText(
             '24-Hour schedule selected. Switched to 24-Hour Checking mode.',
           ),
           behavior: SnackBarBehavior.floating,
@@ -1116,4 +1117,3 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     }
   }
 }
-

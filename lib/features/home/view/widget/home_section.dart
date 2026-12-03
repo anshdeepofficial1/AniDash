@@ -6,6 +6,7 @@ import 'package:ani_dash/shared/ui/cards/anime/anime_card.dart';
 
 import 'package:ani_dash/shared/providers/settings/ui_notifier.dart';
 import 'package:ani_dash/helpers/navigation.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class HomeSectionWidget extends ConsumerWidget {
   final String title;
@@ -40,7 +41,12 @@ class HomeSectionWidget extends ConsumerWidget {
             borderRadius: BorderRadius.circular(8),
             child: Row(
               children: [
-                Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
+                Expanded(
+                  child: LocalizedText(
+                    title,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
                 if (onTitleTap != null) const Icon(Icons.chevron_right_rounded),
               ],
             ),

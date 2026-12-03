@@ -12,6 +12,7 @@ import 'package:ani_dash/features/downloads/view/widgets/download_card.dart';
 import 'package:ani_dash/features/downloads/view_model/downloads_notifier.dart';
 import 'package:ani_dash/storage_provider.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DownloadsScreen extends ConsumerWidget {
   final bool isAdult;
@@ -41,95 +42,96 @@ class DownloadsScreen extends ConsumerWidget {
         length: 3,
         child: Scaffold(
           appBar: AppBar(
-            leading: Navigator.of(context).canPop()
-                ? IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else if (Navigator.of(context).canPop()) {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                  )
-                : null,
-            title: Text(isAdult ? '18+ Downloads' : 'Downloads'),
-          actions: const [AskNiaButton(compact: true), SizedBox(width: 8)],
-          bottom: TabBar(
-            tabs: const [
-              Tab(text: 'All'),
-              Tab(text: 'Downloading'),
-              Tab(text: 'Completed'),
-            ],
-            indicatorColor: theme.colorScheme.primary,
-            labelColor: theme.colorScheme.primary,
-            unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+            leading:
+                Navigator.of(context).canPop()
+                    ? IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    )
+                    : null,
+            title: LocalizedText(isAdult ? '18+ Downloads' : 'Downloads'),
+            actions: const [AskNiaButton(compact: true), SizedBox(width: 8)],
+            bottom: TabBar(
+              tabs: const [
+                Tab(text: 'All'),
+                Tab(text: 'Downloading'),
+                Tab(text: 'Completed'),
+              ],
+              indicatorColor: theme.colorScheme.primary,
+              labelColor: theme.colorScheme.primary,
+              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _buildDownloadList(context, downloads, groupByAnime: true),
-            _buildDownloadList(
-              context,
-              downloads
-                  .where(
-                    (d) =>
-                        d.state == DownloadStatus.downloading ||
-                        d.state == DownloadStatus.paused ||
-                        d.state == DownloadStatus.queued,
-                  )
-                  .toList(),
-              groupByAnime: true,
-            ),
-            _buildDownloadList(
-              context,
-              downloads
-                  .where((d) => d.state == DownloadStatus.downloaded)
-                  .toList(),
-              groupByAnime: true,
-            ),
-          ],
-        ),
-        floatingActionButton:
-            kDebugMode
-                ? FloatingActionButton(
-                  onPressed: () async {
-                    final path =
-                        (await StorageProvider.getDefaultDirectory())!.path;
-                    AppLogger.d(
-                      "$path/Offline/One piece/1 - I am gonna be king of the pirates/Auto",
-                    );
+          body: TabBarView(
+            children: [
+              _buildDownloadList(context, downloads, groupByAnime: true),
+              _buildDownloadList(
+                context,
+                downloads
+                    .where(
+                      (d) =>
+                          d.state == DownloadStatus.downloading ||
+                          d.state == DownloadStatus.paused ||
+                          d.state == DownloadStatus.queued,
+                    )
+                    .toList(),
+                groupByAnime: true,
+              ),
+              _buildDownloadList(
+                context,
+                downloads
+                    .where((d) => d.state == DownloadStatus.downloaded)
+                    .toList(),
+                groupByAnime: true,
+              ),
+            ],
+          ),
+          floatingActionButton:
+              kDebugMode
+                  ? FloatingActionButton(
+                    onPressed: () async {
+                      final path =
+                          (await StorageProvider.getDefaultDirectory())!.path;
+                      AppLogger.d(
+                        "$path/Offline/One piece/1 - I am gonna be king of the pirates/Auto",
+                      );
 
-                    ref
-                        .read(downloadsProvider.notifier)
-                        .addDownload(
-                          DownloadItem(
-                            animeTitle: 'One piece',
-                            episodeTitle:
-                                '1 - I am gonna be king of the pirates',
-                            episodeNumber: 1,
-                            thumbnail:
-                                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbUFgoWQMHU93hyXCzppyDfhPEcAf76WscJg&s',
-                            state: DownloadStatus.downloading,
-                            downloadUrl:
-                                'https://proxy.animetsu.cc/oppai/pahe/Fw8cARFZQkZuChkMER0eWl4OHkYeEQYWFC1KX1BdSUdbSQNbWA8GEktNIVdXW0EaEUAfB1hQVQQWQEAiBw8HFEpHTElUCghYAEMRRnNVDFBLHUFMT1FbDQxTTBBCcwBbV10MBwEEDF0cVQ',
-                            quality: 'Auto',
-                            progress: 0,
-                            filePath:
-                                '$path/Anime Title/1 - Episode Title/Auto',
-                            headers: {
-                              'User-Agent':
-                                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-                              // 'Referer':
-                              //     'https://megacloud.blog/embed-2/v3/e-1/j7cbMWEbkUys?k=1',
-                              // 'Origin': 'https://megacloud.blog',
-                            },
-                          ),
-                        );
-                  },
-                  child: const Icon(Iconsax.add),
-                )
-                : null,
+                      ref
+                          .read(downloadsProvider.notifier)
+                          .addDownload(
+                            DownloadItem(
+                              animeTitle: 'One piece',
+                              episodeTitle:
+                                  '1 - I am gonna be king of the pirates',
+                              episodeNumber: 1,
+                              thumbnail:
+                                  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbUFgoWQMHU93hyXCzppyDfhPEcAf76WscJg&s',
+                              state: DownloadStatus.downloading,
+                              downloadUrl:
+                                  'https://proxy.animetsu.cc/oppai/pahe/Fw8cARFZQkZuChkMER0eWl4OHkYeEQYWFC1KX1BdSUdbSQNbWA8GEktNIVdXW0EaEUAfB1hQVQQWQEAiBw8HFEpHTElUCghYAEMRRnNVDFBLHUFMT1FbDQxTTBBCcwBbV10MBwEEDF0cVQ',
+                              quality: 'Auto',
+                              progress: 0,
+                              filePath:
+                                  '$path/Anime Title/1 - Episode Title/Auto',
+                              headers: {
+                                'User-Agent':
+                                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+                                // 'Referer':
+                                //     'https://megacloud.blog/embed-2/v3/e-1/j7cbMWEbkUys?k=1',
+                                // 'Origin': 'https://megacloud.blog',
+                              },
+                            ),
+                          );
+                    },
+                    child: const Icon(Iconsax.add),
+                  )
+                  : null,
         ),
       ),
     );
@@ -153,7 +155,7 @@ class DownloadsScreen extends ConsumerWidget {
               ).colorScheme.onSurface.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
-            Text(
+            LocalizedText(
               'Your offline library starts here',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: Theme.of(
@@ -162,7 +164,7 @@ class DownloadsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            LocalizedText(
               'Download episodes to watch without internet. AniDash keeps each anime together and orders episodes by number.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -173,7 +175,7 @@ class DownloadsScreen extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () => context.go('/browse'),
               icon: const Icon(Iconsax.search_normal_1),
-              label: const Text('Find anime to download'),
+              label: const LocalizedText('Find anime to download'),
             ),
             const SizedBox(height: 28),
             Card(
@@ -184,24 +186,24 @@ class DownloadsScreen extends ConsumerWidget {
                     ListTile(
                       dense: true,
                       leading: Icon(Icons.folder_copy_outlined),
-                      title: Text('Organized automatically'),
-                      subtitle: Text(
+                      title: LocalizedText('Organized automatically'),
+                      subtitle: LocalizedText(
                         'Episodes are grouped into anime folders.',
                       ),
                     ),
                     ListTile(
                       dense: true,
                       leading: Icon(Icons.play_circle_outline_rounded),
-                      title: Text('Same AniDash player'),
-                      subtitle: Text(
+                      title: LocalizedText('Same AniDash player'),
+                      subtitle: LocalizedText(
                         'Offline and online playback use the same controls.',
                       ),
                     ),
                     ListTile(
                       dense: true,
                       leading: Icon(Icons.subtitles_outlined),
-                      title: Text('Audio and subtitles'),
-                      subtitle: Text(
+                      title: LocalizedText('Audio and subtitles'),
+                      subtitle: LocalizedText(
                         'Choose language, quality, and subtitles before downloading.',
                       ),
                     ),
@@ -251,12 +253,12 @@ class DownloadsScreen extends ConsumerWidget {
             child: ExpansionTile(
               initiallyExpanded: groups.length == 1,
               leading: const Icon(Icons.folder_rounded),
-              title: Text(
+              title: LocalizedText(
                 group.first.animeTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text(
+              subtitle: LocalizedText(
                 '${group.length} episode${group.length == 1 ? '' : 's'} • $completed ready',
               ),
               children: [for (final item in group) DownloadCard(item: item)],

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeThumbnail extends StatelessWidget {
   final String? episodeThumbnail;
@@ -32,11 +33,11 @@ class EpisodeThumbnail extends StatelessWidget {
             if (episodeThumbnail != null)
               episodeThumbnail!.startsWith('http')
                   ? CachedNetworkImage(
-                      imageUrl: episodeThumbnail!,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
-                      errorWidget: (_, _, _) => _buildFallbackIcon(theme),
-                    )
+                    imageUrl: episodeThumbnail!,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.high,
+                    errorWidget: (_, _, _) => _buildFallbackIcon(theme),
+                  )
                   : _buildBase64Image(theme, episodeThumbnail!)
             else if (fallbackUrl != null && fallbackUrl!.isNotEmpty)
               CachedNetworkImage(
@@ -63,7 +64,7 @@ class EpisodeThumbnail extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(
+                child: LocalizedText(
                   '$episodeNumber',
                   style: const TextStyle(
                     color: Colors.white,

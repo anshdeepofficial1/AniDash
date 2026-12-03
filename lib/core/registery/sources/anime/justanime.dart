@@ -325,23 +325,6 @@ class JustAnimeProvider extends AnimeProvider {
     // so a DNS failure becomes a clear server error instead of a black player.
     final checks = <String, Future<bool>>{};
 
-    Future<bool> resolves(String value) async {
-      final uri = Uri.tryParse(value);
-      final host = uri?.host ?? '';
-      if (host.isEmpty) return false;
-      if (InternetAddress.tryParse(host) != null) return true;
-      return checks.putIfAbsent('dns:$host', () async {
-        try {
-          final addresses = await InternetAddress.lookup(
-            host,
-          ).timeout(const Duration(milliseconds: 1600));
-          return addresses.isNotEmpty;
-        } catch (_) {
-          return false;
-        }
-      });
-    }
-
     Uri? childUri(Uri parent, String line) {
       final value = line.trim();
       if (value.isEmpty || value.startsWith('#')) return null;
@@ -349,7 +332,6 @@ class JustAnimeProvider extends AnimeProvider {
     }
 
     Future<bool> probeMedia(Uri uri, Map<String, String>? headers) async {
-      if (!await resolves(uri.toString())) return false;
       final client =
           HttpClient()..connectionTimeout = const Duration(seconds: 3);
       try {
@@ -377,7 +359,7 @@ class JustAnimeProvider extends AnimeProvider {
     Future<bool> validate(Source source) async {
       final value = source.url;
       final uri = Uri.tryParse(value ?? '');
-      if (uri == null || uri.host.isEmpty || !await resolves(uri.toString())) {
+      if (uri == null || uri.host.isEmpty) {
         return false;
       }
 
@@ -409,7 +391,7 @@ class JustAnimeProvider extends AnimeProvider {
                   orElse: () => '',
                 );
             final next = childUri(current, nextLine);
-            if (next == null || !await resolves(next.toString())) return false;
+            if (next == null) return false;
             if (!next.path.toLowerCase().contains('.m3u8')) {
               return probeMedia(next, source.headers ?? model.headers);
             }

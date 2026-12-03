@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ani_dash/core/repositories/manga_reading_progress_repository.dart';
 import 'package:ani_dash/features/manga/utils/manga_helpers.dart';
 import 'manga_reader_screen.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class MangaDetailsScreen extends ConsumerStatefulWidget {
   final DMedia manga;
@@ -78,7 +79,9 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
     final sources = ref.read(sourceProvider).installedMangaExtensions;
     if (sources.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No other manga extensions installed.')),
+        const SnackBar(
+          content: LocalizedText('No other manga extensions installed.'),
+        ),
       );
       return;
     }
@@ -100,7 +103,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  child: Text(
+                  child: LocalizedText(
                     'Switch Manga Source',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -116,7 +119,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                       final isCurrent = src.id == widget.mangaSource.id;
                       return ListTile(
                         leading: const Icon(Iconsax.book),
-                        title: Text(src.name ?? 'Unknown Source'),
+                        title: LocalizedText(src.name ?? 'Unknown Source'),
                         trailing:
                             isCurrent
                                 ? const Icon(Icons.check, color: Colors.green)
@@ -195,7 +198,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: LocalizedText(
           manga.title ?? 'Manga Details',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -258,7 +261,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    LocalizedText(
                                       manga.title ?? 'Untitled',
                                       style: theme.textTheme.titleMedium
                                           ?.copyWith(
@@ -269,7 +272,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                     ),
                                     if (manga.author?.isNotEmpty == true) ...[
                                       const SizedBox(height: 6),
-                                      Text(
+                                      LocalizedText(
                                         'Author: ${manga.author}',
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
@@ -294,7 +297,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                               8,
                                             ),
                                           ),
-                                          child: Text(
+                                          child: LocalizedText(
                                             widget.mangaSource.name ??
                                                 'Manga Source',
                                             style: theme.textTheme.labelSmall
@@ -311,7 +314,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                       ],
                                     ),
                                     const SizedBox(height: 8),
-                                    Text(
+                                    LocalizedText(
                                       '${chapters.length} Chapters',
                                       style: theme.textTheme.labelMedium
                                           ?.copyWith(
@@ -363,7 +366,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                   );
                                 },
                                 icon: const Icon(Iconsax.book_1),
-                                label: Text(
+                                label: LocalizedText(
                                   'Resume ${currentProgress.chapterTitle} (Page ${currentProgress.pageIndex}/${currentProgress.totalPages})',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -374,7 +377,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
 
                           if (manga.description?.isNotEmpty == true) ...[
                             const SizedBox(height: 16),
-                            Text(
+                            LocalizedText(
                               manga.description!,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onSurface.withValues(
@@ -391,7 +394,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              LocalizedText(
                                 'Chapters (${chapters.length})',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -434,7 +437,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                 color: colorScheme.outlineVariant,
                               ),
                               const SizedBox(height: 12),
-                              Text(
+                              LocalizedText(
                                 _error ??
                                     'No chapters found on ${widget.mangaSource.name ?? "current source"}',
                                 textAlign: TextAlign.center,
@@ -446,7 +449,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                               const SizedBox(height: 16),
                               FilledButton.tonalIcon(
                                 icon: const Icon(Iconsax.refresh, size: 18),
-                                label: const Text(
+                                label: const LocalizedText(
                                   'Try Another Source (MangaSee, Mangakakalot)',
                                 ),
                                 onPressed: () => _showSourceSwitcher(context),
@@ -486,7 +489,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                         color: Colors.green,
                                         size: 18,
                                       )
-                                      : Text(
+                                      : LocalizedText(
                                         '${index + 1}',
                                         style: TextStyle(
                                           color: colorScheme.primary,
@@ -496,7 +499,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                       ),
                             ),
                           ),
-                          title: Text(
+                          title: LocalizedText(
                             chapter.name ?? 'Chapter ${index + 1}',
                             style: TextStyle(
                               fontWeight:
@@ -506,7 +509,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                           ),
                           subtitle:
                               chapter.dateUpload?.isNotEmpty == true
-                                  ? Text(chapter.dateUpload!)
+                                  ? LocalizedText(chapter.dateUpload!)
                                   : null,
                           trailing: const Icon(Iconsax.arrow_right_3, size: 18),
                           onTap: () {

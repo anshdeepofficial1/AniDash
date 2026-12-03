@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ani_dash/core/services/notification_inbox_service.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NotificationInboxScreen extends StatefulWidget {
   const NotificationInboxScreen({super.key});
@@ -83,7 +84,7 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: const LocalizedText('Notifications'),
         actions: [
           IconButton(
             tooltip: 'Mark all read',
@@ -97,22 +98,23 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('Clear All Notifications?'),
-                  content: const Text(
-                    'This will remove all notifications from your inbox. This action cannot be undone.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel'),
+                builder:
+                    (ctx) => AlertDialog(
+                      title: const LocalizedText('Clear All Notifications?'),
+                      content: const LocalizedText(
+                        'This will remove all notifications from your inbox. This action cannot be undone.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: const LocalizedText('Cancel'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: const LocalizedText('Clear All'),
+                        ),
+                      ],
                     ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Clear All'),
-                    ),
-                  ],
-                ),
               );
               if (confirmed == true) {
                 await _service.clear();
@@ -133,25 +135,24 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
                   Icon(
                     Icons.notifications_off_rounded,
                     size: 72,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .withValues(alpha: 0.4),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  LocalizedText(
                     'No notifications yet',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  LocalizedText(
                     'Episode releases, updates, and reminders\nwill appear here',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   ),
                 ],
               ),
@@ -186,12 +187,12 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
                 },
                 child: Card(
                   elevation: 0,
-                  color: item.isRead
-                      ? null
-                      : Theme.of(context)
-                          .colorScheme
-                          .primaryContainer
-                          .withValues(alpha: 0.3),
+                  color:
+                      item.isRead
+                          ? null
+                          : Theme.of(
+                            context,
+                          ).colorScheme.primaryContainer.withValues(alpha: 0.3),
                   child: ListTile(
                     leading: Stack(
                       clipBehavior: Clip.none,
@@ -202,11 +203,12 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
                           child: Icon(
                             typeIcon,
                             size: 22,
-                            color: item.isRead
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant
-                                : typeColor,
+                            color:
+                                item.isRead
+                                    ? Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant
+                                    : typeColor,
                           ),
                         ),
                         if (!item.isRead)
@@ -217,13 +219,10 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
                               width: 10,
                               height: 10,
                               decoration: BoxDecoration(
-                                color:
-                                    Theme.of(context).colorScheme.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surface,
+                                  color: Theme.of(context).colorScheme.surface,
                                   width: 1.5,
                                 ),
                               ),
@@ -231,7 +230,7 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
                           ),
                       ],
                     ),
-                    title: Text(
+                    title: LocalizedText(
                       item.title,
                       style: TextStyle(
                         fontWeight:
@@ -243,14 +242,14 @@ class _NotificationInboxScreenState extends State<NotificationInboxScreen> {
                       children: [
                         if (item.body.isNotEmpty) ...[
                           const SizedBox(height: 2),
-                          Text(
+                          LocalizedText(
                             item.body,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
                         const SizedBox(height: 4),
-                        Text(
+                        LocalizedText(
                           _formatTime(item.createdAt),
                           style: TextStyle(
                             fontSize: 12,

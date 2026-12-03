@@ -29,6 +29,7 @@ import 'package:go_router/go_router.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:ani_dash/router/desktop/windows_caption_buttons.dart';
 import 'package:ani_dash/features/details/view_model/details_page_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class WatchScreen extends ConsumerStatefulWidget {
   final String mediaId;
@@ -486,18 +487,18 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
         barrierDismissible: false,
         builder:
             (context) => AlertDialog(
-              title: const Text('Update Progress?'),
-              content: Text(
+              title: const LocalizedText('Update Progress?'),
+              content: LocalizedText(
                 'Do you want to update your list progress to Episode $episodeNum?',
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('No'),
+                  child: const LocalizedText('No'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Yes'),
+                  child: const LocalizedText('Yes'),
                 ),
               ],
             ),
@@ -522,7 +523,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(next),
+          content: LocalizedText(next),
           action: SnackBarAction(
             label: 'WATCH SUB',
             onPressed:
@@ -878,7 +879,7 @@ class _WatchDesktopTopBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Text(
+                    child: LocalizedText(
                       animeName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -903,7 +904,7 @@ class _WatchDesktopTopBar extends StatelessWidget {
                         width: 0.5,
                       ),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       'EP $episodeNumber',
                       style: TextStyle(
                         color: theme.colorScheme.primary,
@@ -924,7 +925,7 @@ class _WatchDesktopTopBar extends StatelessWidget {
                         color: Colors.white12,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         animeFormat!.toUpperCase(),
                         style: const TextStyle(
                           color: Colors.white70,

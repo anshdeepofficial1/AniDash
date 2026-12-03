@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/core/utils/html_parser.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DefaultSpotlight extends StatefulWidget {
   final UniversalMedia? anime;
@@ -126,7 +127,7 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
                                   : const Offset(0, 0.05),
                           duration: const Duration(milliseconds: 400),
                           curve: Curves.easeOutBack,
-                          child: Text(
+                          child: LocalizedText(
                             widget.anime!.title.english ??
                                 widget.anime!.title.romaji ??
                                 widget.anime!.title.native ??
@@ -145,7 +146,7 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
                         if (!isSmallScreen &&
                             widget.anime!.description != null) ...[
                           const SizedBox(height: 12),
-                          Text(
+                          LocalizedText(
                             parseHtmlToString(widget.anime!.description!),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -218,7 +219,7 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
         children: [
           Icon(Iconsax.star1, size: 18, color: colorScheme.onPrimaryContainer),
           const SizedBox(width: 6),
-          Text(
+          LocalizedText(
             ((score ?? 0) / 10).toStringAsFixed(1),
             style: TextStyle(
               fontSize: 14,
@@ -256,7 +257,7 @@ class _SpotlightChip extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: Colors.white),
           const SizedBox(width: 8),
-          Text(
+          LocalizedText(
             label,
             style: const TextStyle(
               fontSize: 13,

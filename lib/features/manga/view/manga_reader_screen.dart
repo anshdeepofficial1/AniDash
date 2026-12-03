@@ -10,6 +10,7 @@ import 'package:ani_dash/features/manga/utils/manga_helpers.dart';
 import 'package:ani_dash/helpers/ui.dart';
 import 'package:ani_dash/main.dart';
 import 'package:ani_dash/router/desktop/windows_caption_buttons.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 enum _ReaderMode { vertical, book }
 
@@ -254,7 +255,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
               ),
           errorWidget:
               (_, _, _) => Center(
-                child: Text(
+                child: LocalizedText(
                   'Failed to load page ${index + 1}',
                   style: const TextStyle(color: Colors.white70),
                 ),
@@ -377,7 +378,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                           children: [
                             CircularProgressIndicator(color: Colors.white),
                             SizedBox(height: 16),
-                            Text(
+                            LocalizedText(
                               'Loading chapter...',
                               style: TextStyle(color: Colors.white70),
                             ),
@@ -397,7 +398,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                                 size: 48,
                               ),
                               const SizedBox(height: 16),
-                              Text(
+                              LocalizedText(
                                 _error!,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(color: Colors.white70),
@@ -406,7 +407,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                               ElevatedButton.icon(
                                 onPressed: _loadPages,
                                 icon: const Icon(Icons.refresh),
-                                label: const Text('Retry'),
+                                label: const LocalizedText('Retry'),
                               ),
                             ],
                           ),
@@ -440,7 +441,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                                             color: Colors.white60,
                                           ),
                                           const SizedBox(height: 10),
-                                          Text(
+                                          LocalizedText(
                                             'Page ${index + 1}',
                                             style: const TextStyle(
                                               color: Colors.white54,
@@ -465,7 +466,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                                             size: 36,
                                           ),
                                           const SizedBox(height: 8),
-                                          Text(
+                                          LocalizedText(
                                             'Failed to load page ${index + 1}',
                                             style: const TextStyle(
                                               color: Colors.white54,
@@ -521,7 +522,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                           Row(
                             children: [
                               Flexible(
-                                child: Text(
+                                child: LocalizedText(
                                   widget.chapter.name ??
                                       'Chapter ${widget.chapter.episodeNumber}',
                                   style: const TextStyle(
@@ -539,7 +540,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                               ],
                             ],
                           ),
-                          Text(
+                          LocalizedText(
                             widget.mangaTitle,
                             style: const TextStyle(
                               fontSize: 12,
@@ -561,7 +562,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                           color: Colors.white24,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           '$_currentPage / ${_pages.length}',
                           style: const TextStyle(
                             color: Colors.white,
@@ -603,15 +604,19 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                                       children: [
                                         RadioListTile<_ReaderMode>(
                                           value: _ReaderMode.vertical,
-                                          title: const Text('Vertical scroll'),
-                                          subtitle: const Text(
+                                          title: const LocalizedText(
+                                            'Vertical scroll',
+                                          ),
+                                          subtitle: const LocalizedText(
                                             'Continuous chapter reading',
                                           ),
                                         ),
                                         RadioListTile<_ReaderMode>(
                                           value: _ReaderMode.book,
-                                          title: const Text('Book mode'),
-                                          subtitle: const Text(
+                                          title: const LocalizedText(
+                                            'Book mode',
+                                          ),
+                                          subtitle: const LocalizedText(
                                             'Animated pages; two pages in landscape',
                                           ),
                                         ),
@@ -652,7 +657,7 @@ class _MangaReaderScreenState extends ConsumerState<MangaReaderScreen> {
                           color: Colors.white.withValues(alpha: 0.15),
                         ),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         'Page $_currentPage of ${_pages.length}',
                         style: const TextStyle(
                           color: Colors.white,

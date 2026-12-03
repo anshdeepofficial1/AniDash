@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/shared/providers/settings/security_notifier.dart';
 import 'package:ani_dash/shared/ui/pin_lock_dialog.dart';
 import 'package:ani_dash/shared/ui/brand_logo.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SecurityGate extends ConsumerStatefulWidget {
   final Widget child;
@@ -80,7 +81,7 @@ class _SecurityGateState extends ConsumerState<SecurityGate>
                   children: [
                     const BrandLogo(size: 80),
                     const SizedBox(height: 16),
-                    const Text(
+                    const LocalizedText(
                       'AniDash Protected',
                       style: TextStyle(
                         color: Colors.white70,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 const voiceInputLocaleKey = 'voice_input_locale';
 
@@ -66,7 +67,7 @@ class _VoiceTextButtonState extends State<VoiceTextButton> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
+            content: LocalizedText(
               'Voice typing is unavailable. Check microphone access.',
             ),
           ),
@@ -131,14 +132,14 @@ class _VoiceTextButtonState extends State<VoiceTextButton> {
               child: Column(
                 children: [
                   const ListTile(
-                    title: Text('Voice input language'),
-                    subtitle: Text(
+                    title: LocalizedText('Voice input language'),
+                    subtitle: LocalizedText(
                       'Choose any language installed on this device.',
                     ),
                   ),
                   ListTile(
                     leading: const Icon(Icons.language_rounded),
-                    title: const Text('Automatic (device language)'),
+                    title: const LocalizedText('Automatic (device language)'),
                     onTap: () => Navigator.pop(context, ''),
                   ),
                   const Divider(height: 1),
@@ -148,8 +149,8 @@ class _VoiceTextButtonState extends State<VoiceTextButton> {
                       itemBuilder: (context, index) {
                         final locale = locales[index];
                         return ListTile(
-                          title: Text(locale.name),
-                          subtitle: Text(locale.localeId),
+                          title: LocalizedText(locale.name),
+                          subtitle: LocalizedText(locale.localeId),
                           onTap: () => Navigator.pop(context, locale.localeId),
                         );
                       },
@@ -169,7 +170,7 @@ class _VoiceTextButtonState extends State<VoiceTextButton> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             selected.isEmpty
                 ? 'Voice input will use the device language.'
                 : 'Voice input language updated.',

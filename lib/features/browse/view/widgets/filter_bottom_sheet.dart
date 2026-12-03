@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ani_dash/features/browse/model/search_filter.dart';
 import 'package:ani_dash/shared/providers/anime_repo_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class FilterBottomSheet extends ConsumerStatefulWidget {
   final SearchFilter initialFilter;
@@ -172,7 +174,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          LocalizedText(
             'Filters',
             style: Theme.of(
               context,
@@ -190,7 +192,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               visualDensity: VisualDensity.compact,
             ),
-            child: const Text('Reset'),
+            child: const LocalizedText('Reset'),
           ),
         ],
       ),
@@ -200,7 +202,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
   Widget _buildSectionTitle(ThemeData theme, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
+      child: LocalizedText(
         title,
         style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
@@ -230,7 +232,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
           children: List.generate(sorts.length, (i) {
             final selected = _filter.sort == sorts[i];
             return ChoiceChip(
-              label: Text(labels[i]),
+              label: LocalizedText(labels[i]),
               selected: selected,
               onSelected: (v) {
                 setState(() {
@@ -286,10 +288,12 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
-      hint: const Text("Any"),
+      hint: const LocalizedText("Any"),
       items: [
-        const DropdownMenuItem(value: null, child: Text("Any")),
-        ...seasons.map((s) => DropdownMenuItem(value: s, child: Text(s))),
+        const DropdownMenuItem(value: null, child: LocalizedText("Any")),
+        ...seasons.map(
+          (s) => DropdownMenuItem(value: s, child: LocalizedText(s)),
+        ),
       ],
       onChanged:
           (v) => setState(
@@ -308,10 +312,12 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
-      hint: const Text("Any"),
+      hint: const LocalizedText("Any"),
       items: [
-        const DropdownMenuItem(value: null, child: Text("Any")),
-        ...years.map((y) => DropdownMenuItem(value: y, child: Text("$y"))),
+        const DropdownMenuItem(value: null, child: LocalizedText("Any")),
+        ...years.map(
+          (y) => DropdownMenuItem(value: y, child: LocalizedText("$y")),
+        ),
       ],
       onChanged:
           (v) => setState(
@@ -331,7 +337,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
           children: [
             ...['TV', 'MOVIE', 'OVA', 'SPECIAL'].map(
               (f) => FilterChip(
-                label: Text(f),
+                label: LocalizedText(f),
                 selected: _filter.format == f,
                 onSelected:
                     (v) => setState(
@@ -345,7 +351,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             ),
             ...['RELEASING', 'FINISHED'].map(
               (s) => FilterChip(
-                label: Text(s),
+                label: LocalizedText(s),
                 selected: _filter.status == s,
                 onSelected:
                     (v) => setState(
@@ -384,7 +390,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 final label = item.$2;
                 final isSelected = _filter.contentRating == key;
                 return ChoiceChip(
-                  label: Text(label),
+                  label: LocalizedText(label),
                   selected: isSelected,
                   onSelected: (selected) {
                     setState(() {
@@ -423,7 +429,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     return Theme(
       data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
-        title: Text(
+        title: LocalizedText(
           title,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
@@ -438,7 +444,10 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     : theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text("$count selected", style: theme.textTheme.labelSmall),
+          child: LocalizedText(
+            "$count selected",
+            style: theme.textTheme.labelSmall,
+          ),
         ),
         childrenPadding: const EdgeInsets.symmetric(
           horizontal: 20,
@@ -457,7 +466,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
           _genres.map((g) {
             final selected = _filter.genres.contains(g);
             return FilterChip(
-              label: Text(g),
+              label: LocalizedText(g),
               selected: selected,
               onSelected: (v) {
                 setState(() {
@@ -487,7 +496,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             controller: _tagSearchController,
             onChanged: _onTagSearchChanged,
             decoration: InputDecoration(
-              hintText: 'Search tags...',
+              hintText: AppLocalizationController.instance.translate(
+                'Search tags...',
+              ),
               prefixIcon: const Icon(Icons.search, size: 20),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -509,7 +520,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
           ),
         ),
         if (selectedTags.isNotEmpty) ...[
-          Text(
+          LocalizedText(
             "Selected",
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.primary,
@@ -523,7 +534,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             children:
                 selectedTags.map((t) {
                   return FilterChip(
-                    label: Text(t),
+                    label: LocalizedText(t),
                     selected: true,
                     onSelected: (_) {
                       setState(() {
@@ -540,7 +551,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
           const Divider(height: 1),
           const SizedBox(height: 16),
         ],
-        Text(
+        LocalizedText(
           _tagSearchController.text.isEmpty ? "Popular Tags" : "Matches",
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -553,7 +564,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
           children:
               suggestions.map((t) {
                 return FilterChip(
-                  label: Text(t),
+                  label: LocalizedText(t),
                   selected: false,
                   onSelected: (_) {
                     setState(() {
@@ -590,7 +601,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-          child: const Text(
+          child: const LocalizedText(
             'Apply Filters',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ClassicSpotlight extends StatelessWidget {
   final UniversalMedia? anime;
@@ -60,7 +61,7 @@ class ClassicSpotlight extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   anime!.title.english ??
                       anime!.title.romaji ??
                       anime!.title.native ??
@@ -72,7 +73,7 @@ class ClassicSpotlight extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   [
                     if (anime!.episodes != null) '${anime!.episodes} EP',
                     if (anime!.format != null) anime!.format!,

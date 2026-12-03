@@ -6,6 +6,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/player_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class AdvancedPlayerSettingsScreen extends ConsumerStatefulWidget {
   const AdvancedPlayerSettingsScreen({super.key});
@@ -84,7 +86,7 @@ class _AdvancedPlayerSettingsScreenState
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Settings saved. If not applied restart app.'),
+        content: LocalizedText('Settings saved. If not applied restart app.'),
       ),
     );
   }
@@ -101,13 +103,13 @@ class _AdvancedPlayerSettingsScreenState
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Settings'),
+        title: const LocalizedText('Settings'),
         forceMaterialTransparency: true,
         actions: [
           TextButton.icon(
             onPressed: _save,
             icon: const Icon(Icons.save),
-            label: const Text('Save'),
+            label: const LocalizedText('Save'),
           ),
           const SizedBox(width: 10),
         ],
@@ -140,18 +142,21 @@ class _AdvancedPlayerSettingsScreenState
                   accent: colorScheme.primary,
                   value: _currentMap['hwdec'] ?? 'auto',
                   items: const [
-                    DropdownMenuItem(value: 'auto', child: Text('Auto')),
+                    DropdownMenuItem(
+                      value: 'auto',
+                      child: LocalizedText('Auto'),
+                    ),
                     DropdownMenuItem(
                       value: 'no',
-                      child: Text('Disabled (Software)'),
+                      child: LocalizedText('Disabled (Software)'),
                     ),
                     DropdownMenuItem(
                       value: 'mediacodec',
-                      child: Text('MediaCodec'),
+                      child: LocalizedText('MediaCodec'),
                     ),
                     DropdownMenuItem(
                       value: 'mediacodec-copy',
-                      child: Text('MediaCodec (Copy)'),
+                      child: LocalizedText('MediaCodec (Copy)'),
                     ),
                   ],
                   onChanged: (v) => _updateKey('hwdec', v),
@@ -163,10 +168,10 @@ class _AdvancedPlayerSettingsScreenState
                   accent: colorScheme.primary,
                   value: _currentMap['vo'] ?? 'gpu',
                   items: const [
-                    DropdownMenuItem(value: 'gpu', child: Text('GPU')),
+                    DropdownMenuItem(value: 'gpu', child: LocalizedText('GPU')),
                     DropdownMenuItem(
                       value: 'null',
-                      child: Text('Null (No Video)'),
+                      child: LocalizedText('Null (No Video)'),
                     ),
                   ],
                   onChanged: (v) => _updateKey('vo', v),
@@ -181,10 +186,19 @@ class _AdvancedPlayerSettingsScreenState
                   accent: colorScheme.primary,
                   value: _currentMap['gpu-context'] ?? 'auto',
                   items: const [
-                    DropdownMenuItem(value: 'auto', child: Text('Auto')),
-                    DropdownMenuItem(value: 'android', child: Text('Android')),
-                    DropdownMenuItem(value: 'wayland', child: Text('Wayland')),
-                    DropdownMenuItem(value: 'x11', child: Text('X11')),
+                    DropdownMenuItem(
+                      value: 'auto',
+                      child: LocalizedText('Auto'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'android',
+                      child: LocalizedText('Android'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'wayland',
+                      child: LocalizedText('Wayland'),
+                    ),
+                    DropdownMenuItem(value: 'x11', child: LocalizedText('X11')),
                   ],
                   onChanged: (v) => _updateKey('gpu-context', v),
                 ),
@@ -197,13 +211,16 @@ class _AdvancedPlayerSettingsScreenState
                   items: const [
                     DropdownMenuItem(
                       value: 'fast',
-                      child: Text('Fast (Recommended)'),
+                      child: LocalizedText('Fast (Recommended)'),
                     ),
                     DropdownMenuItem(
                       value: 'high-quality',
-                      child: Text('High Quality'),
+                      child: LocalizedText('High Quality'),
                     ),
-                    DropdownMenuItem(value: 'gpu-hq', child: Text('GPU HQ')),
+                    DropdownMenuItem(
+                      value: 'gpu-hq',
+                      child: LocalizedText('GPU HQ'),
+                    ),
                   ],
                   onChanged: (v) => _updateKey('profile', v),
                 ),
@@ -233,16 +250,19 @@ class _AdvancedPlayerSettingsScreenState
                   items: const [
                     DropdownMenuItem(
                       value: 'bilinear',
-                      child: Text('Bilinear (Fast)'),
+                      child: LocalizedText('Bilinear (Fast)'),
                     ),
                     DropdownMenuItem(
                       value: 'spline36',
-                      child: Text('Spline36'),
+                      child: LocalizedText('Spline36'),
                     ),
-                    DropdownMenuItem(value: 'lanczos', child: Text('Lanczos')),
+                    DropdownMenuItem(
+                      value: 'lanczos',
+                      child: LocalizedText('Lanczos'),
+                    ),
                     DropdownMenuItem(
                       value: 'ewa_lanczossharp',
-                      child: Text('EWA Lanczos Sharp'),
+                      child: LocalizedText('EWA Lanczos Sharp'),
                     ),
                   ],
                   onChanged: (v) => _updateKey('scale', v),
@@ -267,7 +287,7 @@ class _AdvancedPlayerSettingsScreenState
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: LocalizedText(
                           'Warning: Incorrect settings may cause instability. Use "key=value" format.',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onErrorContainer,
@@ -284,7 +304,9 @@ class _AdvancedPlayerSettingsScreenState
                     minLines: 5,
                     maxLines: null,
                     decoration: InputDecoration(
-                      hintText: 'hwdec=auto\nvo=gpu',
+                      hintText: AppLocalizationController.instance.translate(
+                        'hwdec=auto\nvo=gpu',
+                      ),
                       border: const OutlineInputBorder(),
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest

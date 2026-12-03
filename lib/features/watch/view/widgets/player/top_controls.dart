@@ -11,6 +11,7 @@ import 'package:ani_dash/shared/providers/incognito_provider.dart';
 import 'package:ani_dash/features/watch/view_model/player/orientation_lock_provider.dart';
 import 'package:ani_dash/router/desktop/windows_caption_buttons.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class TopControls extends ConsumerWidget {
   final VoidCallback onInteraction;
@@ -171,144 +172,144 @@ class TopControls extends ConsumerWidget {
                 ),
               ),
             ),
-              const SizedBox(width: 12),
+            const SizedBox(width: 12),
 
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          sourceOverride ?? _getSourceName(ref).toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        if (isIncognito) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.purple.shade900.withValues(
-                                alpha: 0.9,
-                              ),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: Colors.purpleAccent,
-                                width: 0.8,
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.visibility_off_rounded,
-                                  size: 11,
-                                  color: Colors.purpleAccent,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'INCOGNITO',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (titleOverride != null ||
-                        (selectedEp != null && sources.isNotEmpty))
-                      Text(
-                        titleOverride ??
-                            (isMovie
-                                ? (animeTitle != null && animeTitle.isNotEmpty
-                                    ? animeTitle
-                                    : (episodeTitle?.isNotEmpty == true
-                                        ? episodeTitle!
-                                        : 'Movie'))
-                                : (episodeTitle?.trim().isNotEmpty == true
-                                    ? 'E$selectedEp — $episodeTitle'
-                                    : 'Episode $selectedEp')),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 12),
-
-              Row(
+            Expanded(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (Platform.isAndroid || Platform.isIOS)
-                    Consumer(
-                      builder: (context, ref, _) {
-                        final lockMode = ref.watch(orientationLockProvider);
-                        IconData lockIcon = Icons.screen_rotation_rounded;
-                        Color iconColor = Colors.white;
-                        String tooltipText =
-                            'Auto-Rotate Landscape (Tap to lock)';
-
-                        if (lockMode == OrientationLockMode.lockedLandscape) {
-                          lockIcon = Icons.screen_lock_landscape_rounded;
-                          iconColor = Theme.of(context).colorScheme.primary;
-                          tooltipText = 'Landscape Locked (Tap to unlock)';
-                        }
-
-                        return _TopIconButton(
-                          icon: lockIcon,
-                          color: iconColor,
-                          tooltip: tooltipText,
-                          onTap: () async {
-                            await ref
-                                .read(orientationLockProvider.notifier)
-                                .toggle();
-                            onInteraction();
-                          },
-                          onLongPress: () {
-                            _showRotationSheet(context, ref);
-                            onInteraction();
-                          },
-                        );
-                      },
+                  Row(
+                    children: [
+                      LocalizedText(
+                        sourceOverride ?? _getSourceName(ref).toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      if (isIncognito) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.purple.shade900.withValues(
+                              alpha: 0.9,
+                            ),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: Colors.purpleAccent,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.visibility_off_rounded,
+                                size: 11,
+                                color: Colors.purpleAccent,
+                              ),
+                              SizedBox(width: 4),
+                              LocalizedText(
+                                'INCOGNITO',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (titleOverride != null ||
+                      (selectedEp != null && sources.isNotEmpty))
+                    LocalizedText(
+                      titleOverride ??
+                          (isMovie
+                              ? (animeTitle != null && animeTitle.isNotEmpty
+                                  ? animeTitle
+                                  : (episodeTitle?.isNotEmpty == true
+                                      ? episodeTitle!
+                                      : 'Movie'))
+                              : (episodeTitle?.trim().isNotEmpty == true
+                                  ? 'E$selectedEp — $episodeTitle'
+                                  : 'Episode $selectedEp')),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-
-                  if (!isMovie)
-                    _TopIconButton(
-                      icon: Icons.view_list_rounded,
-                      onTap: _wrap(onEpisodesPressed),
-                    ),
-
-                  if (!Platform.isAndroid && !Platform.isIOS) ...[
-                    const SizedBox(width: 8),
-                    const WindowsCaptionButtons(height: 36, isDark: true),
-                  ],
                 ],
               ),
-            ],
-          ),
+            ),
+
+            const SizedBox(width: 12),
+
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (Platform.isAndroid || Platform.isIOS)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final lockMode = ref.watch(orientationLockProvider);
+                      IconData lockIcon = Icons.screen_rotation_rounded;
+                      Color iconColor = Colors.white;
+                      String tooltipText =
+                          'Auto-Rotate Landscape (Tap to lock)';
+
+                      if (lockMode == OrientationLockMode.lockedLandscape) {
+                        lockIcon = Icons.screen_lock_landscape_rounded;
+                        iconColor = Theme.of(context).colorScheme.primary;
+                        tooltipText = 'Landscape Locked (Tap to unlock)';
+                      }
+
+                      return _TopIconButton(
+                        icon: lockIcon,
+                        color: iconColor,
+                        tooltip: tooltipText,
+                        onTap: () async {
+                          await ref
+                              .read(orientationLockProvider.notifier)
+                              .toggle();
+                          onInteraction();
+                        },
+                        onLongPress: () {
+                          _showRotationSheet(context, ref);
+                          onInteraction();
+                        },
+                      );
+                    },
+                  ),
+
+                if (!isMovie)
+                  _TopIconButton(
+                    icon: Icons.view_list_rounded,
+                    onTap: _wrap(onEpisodesPressed),
+                  ),
+
+                if (!Platform.isAndroid && !Platform.isIOS) ...[
+                  const SizedBox(width: 8),
+                  const WindowsCaptionButtons(height: 36, isDark: true),
+                ],
+              ],
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 
   void _showRotationSheet(BuildContext context, WidgetRef ref) {
@@ -344,7 +345,7 @@ class TopControls extends ConsumerWidget {
                           size: 22,
                         ),
                         const SizedBox(width: 10),
-                        const Text(
+                        const LocalizedText(
                           'Landscape Screen Rotation',
                           style: TextStyle(
                             color: Colors.white,
@@ -396,14 +397,14 @@ class TopControls extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
       leading: Icon(icon, color: isSelected ? scheme.primary : Colors.white70),
-      title: Text(
+      title: LocalizedText(
         title,
         style: TextStyle(
           color: isSelected ? scheme.primary : Colors.white,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
-      subtitle: Text(
+      subtitle: LocalizedText(
         subtitle,
         style: const TextStyle(color: Colors.white54, fontSize: 12),
       ),
@@ -431,7 +432,10 @@ class TopControls extends ConsumerWidget {
     if (activeKey != null && activeKey.isNotEmpty) {
       final registry = ref.watch(animeSourceRegistryProvider);
       final normalized = activeKey.replaceFirst('ext:', '');
-      final nativeName = registry.has(normalized) ? registry.get(normalized)?.providerName : null;
+      final nativeName =
+          registry.has(normalized)
+              ? registry.get(normalized)?.providerName
+              : null;
       if (nativeName != null) return nativeName;
       final extension = ref.watch(sourceProvider).activeAnimeSource;
       if (extension != null) return extension.name ?? 'AniDash';

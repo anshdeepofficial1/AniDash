@@ -20,6 +20,7 @@ import 'package:ani_dash/core/utils/app_logger.dart';
 import 'package:ani_dash/core/repositories/local_media_repository.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class WatchlistSelectionNotifier extends Notifier<Set<String>> {
   @override
@@ -141,14 +142,14 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Delete Selected?'),
-            content: Text(
+            title: const LocalizedText('Delete Selected?'),
+            content: LocalizedText(
               'Are you sure you want to delete ${selectedIds.length} items? This action cannot be undone.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
@@ -156,7 +157,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
                   backgroundColor: Theme.of(context).colorScheme.error,
                   foregroundColor: Theme.of(context).colorScheme.onError,
                 ),
-                child: const Text('Delete'),
+                child: const LocalizedText('Delete'),
               ),
             ],
           ),
@@ -211,9 +212,9 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Deleted $successCount items')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: LocalizedText('Deleted $successCount items')),
+        );
       }
 
       // Refresh current list with fresh network fetch
@@ -256,8 +257,8 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
                 : null,
         title:
             isSelectionMode
-                ? Text('${selected.length} Selected')
-                : const Text('Your Library'),
+                ? LocalizedText('${selected.length} Selected')
+                : const LocalizedText('Your Library'),
         actions: [
           if (isSelectionMode)
             IconButton(
@@ -344,7 +345,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        LocalizedText(
                           'Customize Library Tabs',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -353,11 +354,11 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
                         TextButton.icon(
                           onPressed: () => notifier.resetToDefault(),
                           icon: const Icon(Icons.restore, size: 18),
-                          label: const Text('Reset'),
+                          label: const LocalizedText('Reset'),
                         ),
                       ],
                     ),
-                    Text(
+                    LocalizedText(
                       'Drag to reorder tabs or toggle switches to show/hide them.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -397,7 +398,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
                                         : theme.colorScheme.onSurfaceVariant
                                             .withValues(alpha: 0.5),
                               ),
-                              title: Text(
+                              title: LocalizedText(
                                 label,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
@@ -548,7 +549,7 @@ class _SwitchOption extends StatelessWidget {
           color: isSelected ? theme.colorScheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
+        child: LocalizedText(
           label,
           style: theme.textTheme.labelMedium?.copyWith(
             color:

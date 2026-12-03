@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/shared/ui/instagram_logo.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SettingsSearchDelegate extends SearchDelegate<void> {
   SettingsSearchDelegate()
@@ -198,7 +199,7 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
           );
 
     if (matches.isEmpty) {
-      return const Center(child: Text('No matching setting found'));
+      return const Center(child: LocalizedText('No matching setting found'));
     }
     return ListView.separated(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -211,8 +212,8 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
               entry.title == 'AniDash on Instagram'
                   ? const InstagramLogo(size: 28)
                   : Icon(entry.icon),
-          title: Text(entry.title),
-          subtitle: Text(entry.section),
+          title: LocalizedText(entry.title),
+          subtitle: LocalizedText(entry.section),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () {
             close(context, null);

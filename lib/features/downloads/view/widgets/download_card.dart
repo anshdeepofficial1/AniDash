@@ -11,6 +11,7 @@ import 'package:ani_dash/features/downloads/model/download_item.dart';
 import 'package:ani_dash/features/downloads/view/local_player_screen.dart';
 import 'package:ani_dash/features/downloads/view_model/downloads_notifier.dart';
 import 'package:ani_dash/core/utils/formatter.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DownloadCard extends ConsumerWidget {
   final DownloadItem item;
@@ -142,7 +143,7 @@ class DownloadCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
+        LocalizedText(
           item.animeTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -151,7 +152,7 @@ class DownloadCard extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        LocalizedText(
           item.episodeTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -169,7 +170,7 @@ class DownloadCard extends ConsumerWidget {
               color: theme.colorScheme.primary,
             ),
             const SizedBox(width: 4),
-            Text(
+            LocalizedText(
               item.audioLanguage,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.primary,
@@ -198,7 +199,7 @@ class DownloadCard extends ConsumerWidget {
         seconds != null && seconds > 0
             ? ' • ${formatDuration(Duration(seconds: seconds))}'
             : '';
-    return Text(
+    return LocalizedText(
       '$sizeMB MB$durationText • Downloaded',
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.primary,
@@ -207,7 +208,7 @@ class DownloadCard extends ConsumerWidget {
   }
 
   Widget _buildFailedStatus(ThemeData theme) {
-    return Text(
+    return LocalizedText(
       item.error == null
           ? 'Download failed — tap Resume to retry'
           : 'Failed: ${item.error}',
@@ -220,7 +221,7 @@ class DownloadCard extends ConsumerWidget {
   }
 
   Widget _buildPausedStatus(ThemeData theme) {
-    return Text(
+    return LocalizedText(
       'Paused • ${item.getProgressText()}',
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
@@ -247,7 +248,7 @@ class DownloadCard extends ConsumerWidget {
         Row(
           children: [
             Expanded(child: _buildStatusText(theme)),
-            Text(
+            LocalizedText(
               '${(progressValue * 100).toStringAsFixed(0)}%',
               style: theme.textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -264,7 +265,7 @@ class DownloadCard extends ConsumerWidget {
     if (item.hasSegmentCount &&
         item.progress >= item.totalSegments! &&
         item.state == DownloadStatus.downloading) {
-      return Text(
+      return LocalizedText(
         'Merging segments...',
         style: theme.textTheme.labelSmall?.copyWith(
           color: theme.colorScheme.primary,
@@ -283,12 +284,15 @@ class DownloadCard extends ConsumerWidget {
     if (item.speed > 0) {
       final speedMB = (item.speed / 1024 / 1024).toStringAsFixed(1);
       final etaText = item.eta != null ? formatDuration(item.eta!) : '--:--';
-      final currentMB = ((item.downloadedBytes ?? item.progress) / 1024 / 1024).toStringAsFixed(1);
-      final totalMB = (item.size != null && item.size! > 0)
-          ? ((item.size!) / 1024 / 1024).toStringAsFixed(1)
-          : null;
-      final sizePart = totalMB != null ? '$currentMB / $totalMB MB • ' : '$currentMB MB • ';
-      return Text(
+      final currentMB = ((item.downloadedBytes ?? item.progress) / 1024 / 1024)
+          .toStringAsFixed(1);
+      final totalMB =
+          (item.size != null && item.size! > 0)
+              ? ((item.size!) / 1024 / 1024).toStringAsFixed(1)
+              : null;
+      final sizePart =
+          totalMB != null ? '$currentMB / $totalMB MB • ' : '$currentMB MB • ';
+      return LocalizedText(
         '$sizePart$speedMB MB/s • $etaText',
         style: textStyle,
         maxLines: 1,
@@ -297,7 +301,7 @@ class DownloadCard extends ConsumerWidget {
     }
 
     // Show progress text without duplicate percentage
-    return Text(
+    return LocalizedText(
       item.getProgressText(includePercent: false),
       style: textStyle,
       maxLines: 1,
@@ -334,14 +338,17 @@ class DownloadCard extends ConsumerWidget {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('File not found on disk'),
+                      content: LocalizedText('File not found on disk'),
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
                 }
               }
             },
-            icon: Icon(Iconsax.export_1, color: theme.colorScheme.onSurfaceVariant),
+            icon: Icon(
+              Iconsax.export_1,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             iconSize: 18,
             constraints: const BoxConstraints(),
             padding: const EdgeInsets.all(8),
@@ -349,7 +356,10 @@ class DownloadCard extends ConsumerWidget {
           ),
           IconButton(
             onPressed: () => downloadNotifier.deleteDownload(item),
-            icon: Icon(Iconsax.trash, color: theme.colorScheme.onSurfaceVariant),
+            icon: Icon(
+              Iconsax.trash,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             iconSize: 18,
             constraints: const BoxConstraints(),
             padding: const EdgeInsets.all(8),

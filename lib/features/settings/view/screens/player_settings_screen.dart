@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ani_dash/shared/providers/settings/player_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class PlayerSettingsScreen extends ConsumerWidget {
   const PlayerSettingsScreen({super.key});
@@ -21,7 +22,7 @@ class PlayerSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Video Player'),
+        title: const LocalizedText('Video Player'),
         forceMaterialTransparency: true,
       ),
       body: Padding(
@@ -39,15 +40,31 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   description: 'Current: ${playerSettings.defaultQuality}',
                   value: playerSettings.defaultQuality,
                   items: const [
-                    DropdownMenuItem(value: 'Auto', child: Text('Auto')),
-                    DropdownMenuItem(value: '1080p', child: Text('1080p')),
-                    DropdownMenuItem(value: '720p', child: Text('720p')),
-                    DropdownMenuItem(value: '480p', child: Text('480p')),
-                    DropdownMenuItem(value: '360p', child: Text('360p')),
+                    DropdownMenuItem(
+                      value: 'Auto',
+                      child: LocalizedText('Auto'),
+                    ),
+                    DropdownMenuItem(
+                      value: '1080p',
+                      child: LocalizedText('1080p'),
+                    ),
+                    DropdownMenuItem(
+                      value: '720p',
+                      child: LocalizedText('720p'),
+                    ),
+                    DropdownMenuItem(
+                      value: '480p',
+                      child: LocalizedText('480p'),
+                    ),
+                    DropdownMenuItem(
+                      value: '360p',
+                      child: LocalizedText('360p'),
+                    ),
                   ],
-                  onChanged: (value) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(defaultQuality: value!),
-                  ),
+                  onChanged:
+                      (value) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(defaultQuality: value!),
+                      ),
                 ),
                 DropdownSettingsItem(
                   icon: Icon(Iconsax.microphone, color: colorScheme.primary),
@@ -55,17 +72,17 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   title: 'Preferred Audio Track',
                   description:
                       (playerSettings.preferredAudioLanguage == 'sub'
-                              ? 'Subtitled / Original (SUB)'
-                              : 'Dubbed (DUB)'),
+                          ? 'Subtitled / Original (SUB)'
+                          : 'Dubbed (DUB)'),
                   value: playerSettings.preferredAudioLanguage,
                   items: const [
                     DropdownMenuItem(
                       value: 'sub',
-                      child: Text('Subtitled / Original (SUB)'),
+                      child: LocalizedText('Subtitled / Original (SUB)'),
                     ),
                     DropdownMenuItem(
                       value: 'dub',
-                      child: Text('Dubbed (DUB)'),
+                      child: LocalizedText('Dubbed (DUB)'),
                     ),
                   ],
                   onChanged: (value) {
@@ -86,9 +103,10 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   title: 'Enable AniSkip',
                   description: 'Skip intro and outro automatically or manually',
                   value: playerSettings.enableAniSkip,
-                  onChanged: (value) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(enableAniSkip: value),
-                  ),
+                  onChanged:
+                      (value) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(enableAniSkip: value),
+                      ),
                 ),
                 ToggleableSettingsItem(
                   icon: Icon(
@@ -117,9 +135,10 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   description:
                       'Show a one-tap skip button during opening intros',
                   value: playerSettings.showManualSkip,
-                  onChanged: (value) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(showManualSkip: value),
-                  ),
+                  onChanged:
+                      (value) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(showManualSkip: value),
+                      ),
                 ),
                 if (playerSettings.showManualSkip)
                   SliderSettingsItem(
@@ -132,9 +151,11 @@ class PlayerSettingsScreen extends ConsumerWidget {
                     min: 30,
                     max: 120,
                     divisions: 18,
-                    onChanged: (value) => playerNotifier.updateSettings(
-                      (prev) => prev.copyWith(manualSkipDuration: value.toInt()),
-                    ),
+                    onChanged:
+                        (value) => playerNotifier.updateSettings(
+                          (prev) =>
+                              prev.copyWith(manualSkipDuration: value.toInt()),
+                        ),
                   ),
               ],
             ),
@@ -149,9 +170,10 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   description:
                       'Pre-fetches stream servers and URLs in memory for instant switching with zero lag',
                   value: playerSettings.prefetchNextEpisode,
-                  onChanged: (value) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(prefetchNextEpisode: value),
-                  ),
+                  onChanged:
+                      (value) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(prefetchNextEpisode: value),
+                      ),
                 ),
                 ToggleableSettingsItem(
                   icon: Icon(Iconsax.play_add, color: colorScheme.primary),
@@ -160,9 +182,10 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   description:
                       'Show floating Netflix-style next episode card during outro/credits',
                   value: playerSettings.showNextEpisodePrompt,
-                  onChanged: (value) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(showNextEpisodePrompt: value),
-                  ),
+                  onChanged:
+                      (value) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(showNextEpisodePrompt: value),
+                      ),
                 ),
               ],
             ),
@@ -177,9 +200,10 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   description:
                       'Automatically show subtitles when video playback starts',
                   value: playerSettings.autoEnableSubtitles,
-                  onChanged: (value) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(autoEnableSubtitles: value),
-                  ),
+                  onChanged:
+                      (value) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(autoEnableSubtitles: value),
+                      ),
                 ),
                 NormalSettingsItem(
                   icon: Icon(Iconsax.colorfilter, color: colorScheme.primary),
@@ -206,9 +230,10 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   min: 5,
                   max: 30,
                   divisions: 5,
-                  onChanged: (val) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(seekDuration: val.toInt()),
-                  ),
+                  onChanged:
+                      (val) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(seekDuration: val.toInt()),
+                      ),
                 ),
                 SliderSettingsItem(
                   icon: Icon(Iconsax.timer_pause, color: colorScheme.primary),
@@ -218,22 +243,31 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   value: playerSettings.autoHideDuration.toDouble(),
                   min: 2,
                   max: 10,
-                  onChanged: (val) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(autoHideDuration: val.toInt()),
-                  ),
+                  onChanged:
+                      (val) => playerNotifier.updateSettings(
+                        (prev) => prev.copyWith(autoHideDuration: val.toInt()),
+                      ),
                 ),
                 SliderSettingsItem(
-                  icon: Icon(Icons.lock_clock_outlined, color: colorScheme.primary),
+                  icon: Icon(
+                    Icons.lock_clock_outlined,
+                    color: colorScheme.primary,
+                  ),
                   accent: colorScheme.primary,
                   title: 'Lock Button Auto Hide',
                   description: '${playerSettings.lockAutoHideDuration}s',
-                  value: playerSettings.lockAutoHideDuration.toDouble().clamp(2.0, 30.0),
+                  value: playerSettings.lockAutoHideDuration.toDouble().clamp(
+                    2.0,
+                    30.0,
+                  ),
                   min: 2,
                   max: 30,
                   divisions: 28,
-                  onChanged: (val) => playerNotifier.updateSettings(
-                    (prev) => prev.copyWith(lockAutoHideDuration: val.toInt()),
-                  ),
+                  onChanged:
+                      (val) => playerNotifier.updateSettings(
+                        (prev) =>
+                            prev.copyWith(lockAutoHideDuration: val.toInt()),
+                      ),
                 ),
               ],
             ),

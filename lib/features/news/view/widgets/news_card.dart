@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/core/models/universal/universal_news.dart';
 import 'package:ani_dash/features/news/view/news_detail_screen.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NewsCard extends ConsumerWidget {
   final UniversalNews news;
@@ -109,7 +110,7 @@ class NewsCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: Colors.white12),
                           ),
-                          child: Text(
+                          child: LocalizedText(
                             [
                               if (news.sourceName != null) news.sourceName!,
                               if (news.displayDate != null) news.displayDate!,
@@ -128,7 +129,7 @@ class NewsCard extends ConsumerWidget {
                       const SizedBox(height: 8),
 
                       // Title
-                      Text(
+                      LocalizedText(
                         news.title ?? 'Untitled News',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: Colors.white,
@@ -148,7 +149,7 @@ class NewsCard extends ConsumerWidget {
 
                       if (news.excerpt != null) ...[
                         const SizedBox(height: 6),
-                        Text(
+                        LocalizedText(
                           news.excerpt!,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: Colors.white70, height: 1.4),

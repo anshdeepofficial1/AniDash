@@ -10,6 +10,7 @@ import 'package:ani_dash/core/constants/anidash_go.dart';
 import 'package:ani_dash/core/constants/anidash_social.dart';
 import 'package:ani_dash/shared/ui/instagram_logo.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -25,7 +26,7 @@ class AboutScreen extends StatelessWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('About'),
+        title: const LocalizedText('About'),
         forceMaterialTransparency: true,
       ),
       body: ListView(
@@ -59,7 +60,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(
+                LocalizedText(
                   'AniDash',
                   style: textTheme.headlineLarge?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -67,7 +68,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   'Your Gateway to Anime Streaming',
                   style: textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onPrimaryContainer.withValues(
@@ -89,7 +90,7 @@ class AboutScreen extends StatelessWidget {
                         color: colorScheme.surface.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         info != null
                             ? 'Version ${info.version} (${info.buildNumber})'
                             : 'Loading version info...',
@@ -111,7 +112,7 @@ class AboutScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   'About AniDash',
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -119,7 +120,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                LocalizedText(
                   'AniDash is a passion project built with Flutter, designed to provide anime enthusiasts with a seamless streaming experience. The app leverages various providers through the Consumet API to bring you the latest and greatest anime content.',
                   style: textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.8),
@@ -160,14 +161,14 @@ class AboutScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'AniDash Go',
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
+                                LocalizedText(
                                   'Open the official web app on PCs, tablets, or any modern browser.\n${AniDashGo.websiteUrl}',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -228,14 +229,14 @@ class AboutScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'Sponsor AniDash 💖',
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
+                                LocalizedText(
                                   'Help keep this project 100% free and ad-free',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -288,7 +289,7 @@ class AboutScreen extends StatelessWidget {
                 const SizedBox(height: 32),
 
                 // Features Section
-                Text(
+                LocalizedText(
                   'Features',
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -329,7 +330,7 @@ class AboutScreen extends StatelessWidget {
                 const SizedBox(height: 32),
 
                 // Contact/Support Section
-                Text(
+                LocalizedText(
                   'Support & Contact',
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -403,14 +404,14 @@ class AboutScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'Follow ${AniDashSocial.instagramHandle}',
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                LocalizedText(
                                   'Instant anime news, release updates, and new AniDash features.',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -429,7 +430,7 @@ class AboutScreen extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Sponsor & Donate Section
-                Text(
+                LocalizedText(
                   'Support AniDash',
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -437,7 +438,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   'If you enjoy using AniDash and want to support its ongoing development, consider sponsoring or buying me a coffee!',
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.8),
@@ -472,7 +473,7 @@ class AboutScreen extends StatelessWidget {
                                   size: 22,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
+                                LocalizedText(
                                   'Buy Me a Coffee',
                                   style: textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -510,7 +511,7 @@ class AboutScreen extends StatelessWidget {
                                   size: 22,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
+                                LocalizedText(
                                   'GitHub Sponsor',
                                   style: textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -548,7 +549,7 @@ class AboutScreen extends StatelessWidget {
                             size: 20,
                           ),
                           const SizedBox(width: 12),
-                          Text(
+                          LocalizedText(
                             'Legal Notice',
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
@@ -558,7 +559,7 @@ class AboutScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(
+                      LocalizedText(
                         'AniDash does not host any content. All anime content is provided by third-party sources through the Consumet API & Custom Extensions . Please respect copyright laws and support official anime distributors.',
                         style: textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant.withValues(
@@ -575,7 +576,7 @@ class AboutScreen extends StatelessWidget {
 
                 // Footer
                 Center(
-                  child: Text(
+                  child: LocalizedText(
                     'Made with ❤️ by anshdeepofficial1\n© 2026 AniDash',
                     textAlign: TextAlign.center,
                     style: textTheme.bodySmall?.copyWith(
@@ -626,7 +627,7 @@ class AboutScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   title,
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.6),
@@ -634,7 +635,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   content,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
@@ -642,7 +643,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                LocalizedText(
                   subtitle,
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.7),
@@ -683,7 +684,7 @@ class AboutScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   title,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
@@ -691,7 +692,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   description,
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.7),
@@ -727,7 +728,7 @@ class AboutScreen extends StatelessWidget {
             children: [
               Icon(icon, color: colorScheme.primary, size: 24),
               const SizedBox(height: 8),
-              Text(
+              LocalizedText(
                 label,
                 style: textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -765,14 +766,14 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   const InstagramLogo(size: 78),
                   const SizedBox(height: 16),
-                  Text(
+                  LocalizedText(
                     'AniDash Official',
                     style: textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  LocalizedText(
                     AniDashSocial.instagramHandle,
                     style: textTheme.titleMedium?.copyWith(
                       color: colorScheme.primary,
@@ -780,7 +781,7 @@ class AboutScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
+                  LocalizedText(
                     'Follow the official AniDash account for instant anime news, release alerts, app feature previews, and update announcements.',
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
@@ -810,7 +811,7 @@ class AboutScreen extends StatelessWidget {
                                 ),
                               ),
                           icon: const Icon(Icons.share_rounded),
-                          label: const Text('Share'),
+                          label: const LocalizedText('Share'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -821,7 +822,7 @@ class AboutScreen extends StatelessWidget {
                             _launchUrl(AniDashSocial.instagramUrl);
                           },
                           icon: const InstagramLogo(size: 20),
-                          label: const Text('Follow'),
+                          label: const LocalizedText('Follow'),
                         ),
                       ),
                     ],

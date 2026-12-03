@@ -16,6 +16,7 @@ import 'package:ani_dash/main.dart';
 import 'package:ani_dash/core/models/anime/episode_model.dart';
 import 'package:ani_dash/features/episode_groups/model/named_episode_group.dart';
 import 'package:ani_dash/features/episode_groups/repository/episode_grouping_repository.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodesPanel extends ConsumerStatefulWidget {
   final AnimationController panelAnimation;
@@ -195,13 +196,13 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
         return StatefulBuilder(
           builder:
               (context, setDialogState) => AlertDialog(
-                title: const Text("Episode Range Size"),
+                title: const LocalizedText("Episode Range Size"),
                 content: Wrap(
                   spacing: 8,
                   children:
                       [25, 50, 100].map((size) {
                         return ChoiceChip(
-                          label: Text("$size"),
+                          label: LocalizedText("$size"),
                           selected: temp == size,
                           onSelected: (_) {
                             setDialogState(() {
@@ -214,7 +215,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text("Cancel"),
+                    child: const LocalizedText("Cancel"),
                   ),
                   ElevatedButton(
                     onPressed: () async {
@@ -228,7 +229,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
                       if (!context.mounted) return;
                       Navigator.pop(context);
                     },
-                    child: const Text("Apply"),
+                    child: const LocalizedText("Apply"),
                   ),
                 ],
               ),
@@ -345,7 +346,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
             children: [
               Row(
                 children: [
-                  Text("Episodes", style: theme.textTheme.titleMedium),
+                  LocalizedText("Episodes", style: theme.textTheme.titleMedium),
                   const Spacer(),
                   if (_useNamedGroups && _namedGroups.isNotEmpty)
                     DropdownButton<String>(
@@ -356,7 +357,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
                               .map(
                                 (group) => DropdownMenuItem(
                                   value: group.id,
-                                  child: Text(
+                                  child: LocalizedText(
                                     group.title,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -383,7 +384,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
                               .map(
                                 (r) => DropdownMenuItem(
                                   value: r.$1,
-                                  child: Text("${r.$1}-${r.$2}"),
+                                  child: LocalizedText("${r.$1}-${r.$2}"),
                                 ),
                               )
                               .toList(),
@@ -528,7 +529,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
                                         ),
                                       ),
                                     ),
-                                    Text(
+                                    LocalizedText(
                                       episode.title ?? 'Episode $epNum',
                                       style: Theme.of(
                                         context,
@@ -550,7 +551,7 @@ class _EpisodesPanelState extends ConsumerState<EpisodesPanel> {
                                                 ? Colors.orange
                                                 : Colors.green,
                                       ),
-                                      title: Text(
+                                      title: LocalizedText(
                                         isCompleted
                                             ? 'Mark as Unwatched'
                                             : 'Mark as Watched',
@@ -729,7 +730,7 @@ class EpisodeTile extends StatelessWidget {
                           color: Colors.black.withValues(alpha: .76),
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           'E$episodeNumber',
                           style: const TextStyle(
                             color: Colors.white,
@@ -763,7 +764,7 @@ class EpisodeTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LocalizedText(
                         episodeTitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -780,7 +781,7 @@ class EpisodeTile extends StatelessWidget {
                       ),
                       if (durationSeconds != null && durationSeconds! > 0) ...[
                         const SizedBox(height: 3),
-                        Text(
+                        LocalizedText(
                           durationLabel(durationSeconds!),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -805,7 +806,7 @@ class EpisodeTile extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       'Mixed',
                       style: TextStyle(
                         fontSize: 10,
@@ -829,7 +830,7 @@ class EpisodeTile extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       'Filler',
                       style: TextStyle(
                         fontSize: 10,
@@ -849,7 +850,7 @@ class EpisodeTile extends StatelessWidget {
                       color: theme.colorScheme.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       'Watched',
                       style: TextStyle(
                         fontSize: 9.5,

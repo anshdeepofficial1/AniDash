@@ -18,6 +18,7 @@ import 'package:ani_dash/core/utils/video_utils.dart';
 import 'package:ani_dash/core/utils/language_utils.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
 import 'package:ani_dash/helpers/ui.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DownloadSourceSelector extends ConsumerStatefulWidget {
   final String animeTitle;
@@ -126,13 +127,18 @@ class _DownloadSourceSelectorState
           if (!hasDub && _selectedLanguage == 'dub') {
             _selectedLanguage = 'sub';
           }
-          _selectedSource = _findMatchingSource(data.sources, _selectedLanguage, _selectedQuality);
+          _selectedSource = _findMatchingSource(
+            data.sources,
+            _selectedLanguage,
+            _selectedQuality,
+          );
         });
         unawaited(_probeSizes());
       } else {
         setState(() {
           _loading = false;
-          _error = 'No streaming links found from this server. Try another server.';
+          _error =
+              'No streaming links found from this server. Try another server.';
         });
       }
     } catch (e) {
@@ -144,27 +150,42 @@ class _DownloadSourceSelectorState
     }
   }
 
-  Source? _findMatchingSource(List<Source> sources, String language, String quality) {
+  Source? _findMatchingSource(
+    List<Source> sources,
+    String language,
+    String quality,
+  ) {
     if (sources.isEmpty) return null;
     final isDubTarget = language == 'dub';
-    final langSources = sources.where((s) => isDubTarget ? _isSourceDub(s) : !_isSourceDub(s)).toList();
+    final langSources =
+        sources
+            .where((s) => isDubTarget ? _isSourceDub(s) : !_isSourceDub(s))
+            .toList();
     final candidates = langSources.isNotEmpty ? langSources : sources;
 
     // 1. Direct quality match in candidate sources (e.g. 1080p, 720p, 360p)
     final directMatch = candidates.firstWhereOrNull(
-      (s) => s.quality != null && s.quality!.toLowerCase().contains(quality.toLowerCase()),
+      (s) =>
+          s.quality != null &&
+          s.quality!.toLowerCase().contains(quality.toLowerCase()),
     );
     if (directMatch != null) return directMatch;
 
     // 2. Fallback to M3U8 source for variant playlist extraction
-    final m3u8 = candidates.firstWhereOrNull((s) => s.isM3U8 || (s.url?.contains('.m3u8') ?? false));
+    final m3u8 = candidates.firstWhereOrNull(
+      (s) => s.isM3U8 || (s.url?.contains('.m3u8') ?? false),
+    );
     return m3u8 ?? candidates.firstOrNull;
   }
 
   Future<void> _selectLanguage(String language) async {
     setState(() {
       _selectedLanguage = language;
-      _selectedSource = _findMatchingSource(_sources, language, _selectedQuality);
+      _selectedSource = _findMatchingSource(
+        _sources,
+        language,
+        _selectedQuality,
+      );
     });
     final wantsDub = language == 'dub';
     final matching =
@@ -189,7 +210,11 @@ class _DownloadSourceSelectorState
   void _selectQuality(String quality) {
     setState(() {
       _selectedQuality = quality;
-      _selectedSource = _findMatchingSource(_sources, _selectedLanguage, quality);
+      _selectedSource = _findMatchingSource(
+        _sources,
+        _selectedLanguage,
+        quality,
+      );
     });
   }
 
@@ -274,21 +299,29 @@ class _DownloadSourceSelectorState
     if (widget.episode == null) return;
 
     final epNum = widget.episode!.number ?? 0;
-    Source? matchedSource = _selectedSource ?? _findMatchingSource(_sources, _selectedLanguage, _selectedQuality);
+    Source? matchedSource =
+        _selectedSource ??
+        _findMatchingSource(_sources, _selectedLanguage, _selectedQuality);
 
-    if (matchedSource == null || !VideoUtils.isValidNetworkUrl(matchedSource.url)) {
+    if (matchedSource == null ||
+        !VideoUtils.isValidNetworkUrl(matchedSource.url)) {
       if (!mounted) return;
       setState(() {
-        _error = 'This server did not provide a valid streaming link. Choose another server.';
+        _error =
+            'This server did not provide a valid streaming link. Choose another server.';
       });
       return;
     }
 
     final isDubSource = _isSourceDub(matchedSource);
-    if (_selectedLanguage == 'dub' && !isDubSource && !_sources.any((s) => _isSourceDub(s)) && _selectedServer?.isDub != true) {
+    if (_selectedLanguage == 'dub' &&
+        !isDubSource &&
+        !_sources.any((s) => _isSourceDub(s)) &&
+        _selectedServer?.isDub != true) {
       if (!mounted) return;
       setState(() {
-        _error = 'English DUB is unavailable from this server. Choose SUB or another server.';
+        _error =
+            'English DUB is unavailable from this server. Choose SUB or another server.';
       });
       return;
     }
@@ -309,9 +342,12 @@ class _DownloadSourceSelectorState
             .timeout(const Duration(seconds: 8));
 
         final target = extracted.firstWhereOrNull(
-          (q) => (q['quality'] as String).toLowerCase().contains(_selectedQuality.toLowerCase()),
+          (q) => (q['quality'] as String).toLowerCase().contains(
+            _selectedQuality.toLowerCase(),
+          ),
         );
-        if (target != null && VideoUtils.isValidNetworkUrl(target['url']?.toString())) {
+        if (target != null &&
+            VideoUtils.isValidNetworkUrl(target['url']?.toString())) {
           downloadUrl = target['url'] as String;
           finalQuality = _selectedQuality;
         } else if (extracted.isNotEmpty) {
@@ -338,10 +374,7 @@ class _DownloadSourceSelectorState
       RegExp(r'[\\/:*?"<>|]'),
       '_',
     );
-    final qualityName = finalQuality.replaceAll(
-      RegExp(r'[\\/:*?"<>|]'),
-      '_',
-    );
+    final qualityName = finalQuality.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
     final fileName = '${sanitizedTitle}_EP${epNum}_$qualityName.$ext';
 
     final thumb =
@@ -375,10 +408,10 @@ class _DownloadSourceSelectorState
         _selectedLanguage,
         ref.read(experimentalProvider).useExtensions
             ? LanguageUtils.detectLanguage(
-                sourceLang: ref.read(sourceProvider).activeAnimeSource?.lang,
-                genres: widget.genres,
-                title: widget.animeTitle,
-              )
+              sourceLang: ref.read(sourceProvider).activeAnimeSource?.lang,
+              genres: widget.genres,
+              title: widget.animeTitle,
+            )
             : 'ja',
       ),
     );
@@ -395,7 +428,7 @@ class _DownloadSourceSelectorState
           content: Row(
             children: [
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   'Download queued for Episode $epNum ($_selectedQuality)',
                 ),
               ),
@@ -406,7 +439,7 @@ class _DownloadSourceSelectorState
                   UIHelper.forcePortrait();
                   routerConfig.push('/downloads');
                 },
-                child: const Text('View Downloads'),
+                child: const LocalizedText('View Downloads'),
               ),
             ],
           ),
@@ -433,13 +466,14 @@ class _DownloadSourceSelectorState
     final totalSizeMB = basePerEpSize * widget.episodeCount;
     final useExt = ref.watch(experimentalProvider).useExtensions;
     final activeSource = ref.watch(sourceProvider).activeAnimeSource;
-    final activeSourceLang = useExt
-        ? LanguageUtils.detectLanguage(
-            sourceLang: activeSource?.lang,
-            genres: widget.genres,
-            title: widget.animeTitle,
-          )
-        : 'ja';
+    final activeSourceLang =
+        useExt
+            ? LanguageUtils.detectLanguage(
+              sourceLang: activeSource?.lang,
+              genres: widget.genres,
+              title: widget.animeTitle,
+            )
+            : 'ja';
     final subLabel = LanguageUtils.getSubLabel(activeSourceLang);
     final dubLabel = LanguageUtils.getDubLabel(activeSourceLang);
 
@@ -450,502 +484,561 @@ class _DownloadSourceSelectorState
           color: colorScheme.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          controller: widget.scrollController,
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: SizedBox(
-                      width: 54,
-                      height: 54,
-                      child:
-                          (widget.episode?.thumbnail?.isNotEmpty == true ||
-                                  widget.animeCover?.isNotEmpty == true)
-                              ? Image.network(
-                                widget.episode?.thumbnail ?? widget.animeCover!,
-                                fit: BoxFit.cover,
-                                errorBuilder:
-                                    (_, _, _) => ColoredBox(
-                                      color: colorScheme.primaryContainer,
-                                      child: Icon(
-                                        Icons.download_rounded,
-                                        color: colorScheme.onPrimaryContainer,
-                                      ),
-                                    ),
-                              )
-                              : ColoredBox(
-                                color: colorScheme.primaryContainer,
-                                child: Icon(
-                                  Icons.download_rounded,
-                                  color: colorScheme.onPrimaryContainer,
-                                ),
-                              ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            controller: widget.scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.3,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isBatch
-                              ? 'Download ${widget.episodeCount} Episodes'
-                              : 'Download Episode ${widget.episode?.number ?? 1}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        width: 54,
+                        height: 54,
+                        child:
+                            (widget.episode?.thumbnail?.isNotEmpty == true ||
+                                    widget.animeCover?.isNotEmpty == true)
+                                ? Image.network(
+                                  widget.episode?.thumbnail ??
+                                      widget.animeCover!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder:
+                                      (_, _, _) => ColoredBox(
+                                        color: colorScheme.primaryContainer,
+                                        child: Icon(
+                                          Icons.download_rounded,
+                                          color: colorScheme.onPrimaryContainer,
+                                        ),
+                                      ),
+                                )
+                                : ColoredBox(
+                                  color: colorScheme.primaryContainer,
+                                  child: Icon(
+                                    Icons.download_rounded,
+                                    color: colorScheme.onPrimaryContainer,
+                                  ),
+                                ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LocalizedText(
+                            isBatch
+                                ? 'Download ${widget.episodeCount} Episodes'
+                                : 'Download Episode ${widget.episode?.number ?? 1}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.animeTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        if (!isBatch && widget.episode?.title != null)
-                          Text(
-                            widget.episode!.title!,
+                          const SizedBox(height: 2),
+                          LocalizedText(
+                            widget.animeTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
                           ),
+                          if (!isBatch && widget.episode?.title != null)
+                            LocalizedText(
+                              widget.episode!.title!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                const Divider(height: 1),
+                if (_loading) ...[
+                  const SizedBox(height: 12),
+                  const LinearProgressIndicator(),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: colorScheme.error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: LocalizedText(
+                            _error!,
+                            style: TextStyle(
+                              color: colorScheme.onErrorContainer,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
                 ],
-              ),
-              const SizedBox(height: 18),
-              const Divider(height: 1),
-              if (_loading) ...[
-                const SizedBox(height: 12),
-                const LinearProgressIndicator(),
-              ],
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(8),
+                const SizedBox(height: 18),
+                if (widget.availableServers.isNotEmpty) ...[
+                  LocalizedText(
+                    'Server',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.primary,
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: colorScheme.error,
-                        size: 20,
+                  const SizedBox(height: 10),
+                  PopupMenuButton<ServerData>(
+                    onSelected: _selectServer,
+                    itemBuilder:
+                        (context) =>
+                            widget.availableServers
+                                .map(
+                                  (server) => PopupMenuItem(
+                                    value: server,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: LocalizedText(
+                                            server.name ??
+                                                server.id?.toUpperCase() ??
+                                                'Server',
+                                          ),
+                                        ),
+                                        Badge(
+                                          label: LocalizedText(
+                                            server.isDub ? 'DUB' : 'SUB',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.dns_rounded),
+                        border: OutlineInputBorder(),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _error!,
-                          style: TextStyle(
-                            color: colorScheme.onErrorContainer,
-                            fontSize: 13,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: LocalizedText(
+                              _selectedServer?.name ??
+                                  _selectedServer?.id?.toUpperCase() ??
+                                  'Automatic',
+                            ),
                           ),
-                        ),
+                          Badge(
+                            label: LocalizedText(
+                              _selectedServer?.isDub == true ? 'DUB' : 'SUB',
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_drop_down_rounded),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-              const SizedBox(height: 18),
-              if (widget.availableServers.isNotEmpty) ...[
-                Text(
-                  'Server',
+                  const SizedBox(height: 18),
+                ],
+                LocalizedText(
+                  'Language / Audio',
                   style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 10),
-                PopupMenuButton<ServerData>(
-                  onSelected: _selectServer,
-                  itemBuilder:
-                      (context) =>
-                          widget.availableServers
-                              .map(
-                                (server) => PopupMenuItem(
-                                  value: server,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (_hasDub)
+                      _LanguageChip(
+                        label: dubLabel,
+                        icon: Iconsax.volume_high,
+                        isSelected: _selectedLanguage == 'dub',
+                        onTap: () => _selectLanguage('dub'),
+                      ),
+                    _LanguageChip(
+                      label: subLabel,
+                      icon: Iconsax.translate,
+                      isSelected: _selectedLanguage == 'sub',
+                      onTap: () => _selectLanguage('sub'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.subtitles_rounded),
+                  title: const LocalizedText('Include subtitles'),
+                  subtitle: LocalizedText(
+                    _subtitles.isEmpty
+                        ? 'No subtitle tracks reported by this server'
+                        : '${_subtitles.length} track${_subtitles.length == 1 ? '' : 's'} available',
+                  ),
+                  value: _downloadSubtitles && _subtitles.isNotEmpty,
+                  onChanged:
+                      _subtitles.isEmpty
+                          ? null
+                          : (value) =>
+                              setState(() => _downloadSubtitles = value),
+                ),
+                const SizedBox(height: 22),
+                LocalizedText(
+                  'Quality',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Builder(
+                  builder: (context) {
+                    final langSources =
+                        _sources
+                            .where(
+                              (s) =>
+                                  _selectedLanguage == 'dub'
+                                      ? _isSourceDub(s)
+                                      : !_isSourceDub(s),
+                            )
+                            .toList();
+                    final availableStreams =
+                        langSources.isNotEmpty ? langSources : _sources;
+                    final hasSpecificStreams =
+                        !isBatch && availableStreams.length > 1;
+
+                    if (hasSpecificStreams) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LocalizedText(
+                            'Available Streams',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: availableStreams.length,
+                            separatorBuilder:
+                                (_, __) => const SizedBox(height: 6),
+                            itemBuilder: (context, index) {
+                              final src = availableStreams[index];
+                              final isSelected = _selectedSource == src;
+                              final qText = src.quality?.trim();
+                              final displayName =
+                                  (qText != null && qText.isNotEmpty)
+                                      ? qText
+                                      : 'Stream ${index + 1}';
+                              return InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    _selectedSource = src;
+                                    final lower = displayName.toLowerCase();
+                                    if (lower.contains('1080')) {
+                                      _selectedQuality = '1080p';
+                                    } else if (lower.contains('720')) {
+                                      _selectedQuality = '720p';
+                                    } else if (lower.contains('480')) {
+                                      _selectedQuality = '480p';
+                                    } else if (lower.contains('360')) {
+                                      _selectedQuality = '360p';
+                                    }
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        isSelected
+                                            ? colorScheme.primary.withValues(
+                                              alpha: 0.12,
+                                            )
+                                            : colorScheme
+                                                .surfaceContainerHighest
+                                                .withValues(alpha: 0.4),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color:
+                                          isSelected
+                                              ? colorScheme.primary
+                                              : colorScheme.outlineVariant
+                                                  .withValues(alpha: 0.4),
+                                      width: isSelected ? 1.5 : 1,
+                                    ),
+                                  ),
                                   child: Row(
                                     children: [
+                                      Icon(
+                                        isSelected
+                                            ? Icons.radio_button_checked
+                                            : Icons.radio_button_off,
+                                        color:
+                                            isSelected
+                                                ? colorScheme.primary
+                                                : colorScheme.onSurfaceVariant,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 12),
                                       Expanded(
-                                        child: Text(
-                                          server.name ??
-                                              server.id?.toUpperCase() ??
-                                              'Server',
+                                        child: LocalizedText(
+                                          displayName,
+                                          style: TextStyle(
+                                            fontWeight:
+                                                isSelected
+                                                    ? FontWeight.bold
+                                                    : FontWeight.w500,
+                                            color:
+                                                isSelected
+                                                    ? colorScheme.primary
+                                                    : colorScheme.onSurface,
+                                            fontSize: 14,
+                                          ),
                                         ),
                                       ),
-                                      Badge(
-                                        label: Text(
-                                          server.isDub ? 'DUB' : 'SUB',
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              colorScheme.surfaceContainerHigh,
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: LocalizedText(
+                                          src.isM3U8 ||
+                                                  (src.url?.contains('.m3u8') ??
+                                                      false)
+                                              ? 'HLS'
+                                              : 'MP4',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              )
-                              .toList(),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.dns_rounded),
-                      border: OutlineInputBorder(),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _selectedServer?.name ??
-                                _selectedServer?.id?.toUpperCase() ??
-                                'Automatic',
+                              );
+                            },
                           ),
-                        ),
-                        Badge(
-                          label: Text(
-                            _selectedServer?.isDub == true ? 'DUB' : 'SUB',
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_drop_down_rounded),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-              ],
-              Text(
-                'Language / Audio',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (_hasDub)
-                    _LanguageChip(
-                      label: dubLabel,
-                      icon: Iconsax.volume_high,
-                      isSelected: _selectedLanguage == 'dub',
-                      onTap: () => _selectLanguage('dub'),
-                    ),
-                  _LanguageChip(
-                    label: subLabel,
-                    icon: Iconsax.translate,
-                    isSelected: _selectedLanguage == 'sub',
-                    onTap: () => _selectLanguage('sub'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                secondary: const Icon(Icons.subtitles_rounded),
-                title: const Text('Include subtitles'),
-                subtitle: Text(
-                  _subtitles.isEmpty
-                      ? 'No subtitle tracks reported by this server'
-                      : '${_subtitles.length} track${_subtitles.length == 1 ? '' : 's'} available',
-                ),
-                value: _downloadSubtitles && _subtitles.isNotEmpty,
-                onChanged:
-                    _subtitles.isEmpty
-                        ? null
-                        : (value) => setState(() => _downloadSubtitles = value),
-              ),
-              const SizedBox(height: 22),
-              Text(
-                'Quality',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Builder(
-                builder: (context) {
-                  final langSources = _sources.where((s) => _selectedLanguage == 'dub' ? _isSourceDub(s) : !_isSourceDub(s)).toList();
-                  final availableStreams = langSources.isNotEmpty ? langSources : _sources;
-                  final hasSpecificStreams = !isBatch && availableStreams.length > 1;
+                        ],
+                      );
+                    }
 
-                  if (hasSpecificStreams) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    return GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 2.2,
                       children: [
-                        Text(
-                          'Available Streams',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.primary,
-                          ),
+                        _QualityCard(
+                          quality: '1080p',
+                          title: '1080p (FHD)',
+                          sizeDescription:
+                              isBatch
+                                  ? '${_formatSize(_getQualitySize('1080p'))} • Total ${_formatSize(_getQualitySize('1080p') * widget.episodeCount)}'
+                                  : _formatSize(_getQualitySize('1080p')),
+                          isSelected: _selectedQuality == '1080p',
+                          onTap: () => _selectQuality('1080p'),
                         ),
-                        const SizedBox(height: 8),
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: availableStreams.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 6),
-                          itemBuilder: (context, index) {
-                            final src = availableStreams[index];
-                            final isSelected = _selectedSource == src;
-                            final qText = src.quality?.trim();
-                            final displayName = (qText != null && qText.isNotEmpty) ? qText : 'Stream ${index + 1}';
-                            return InkWell(
-                              onTap: () {
-                                setState(() {
-                                  _selectedSource = src;
-                                  final lower = displayName.toLowerCase();
-                                  if (lower.contains('1080')) {
-                                    _selectedQuality = '1080p';
-                                  } else if (lower.contains('720')) {
-                                    _selectedQuality = '720p';
-                                  } else if (lower.contains('480')) {
-                                    _selectedQuality = '480p';
-                                  } else if (lower.contains('360')) {
-                                    _selectedQuality = '360p';
-                                  }
-                                });
-                              },
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? colorScheme.primary.withValues(alpha: 0.12)
-                                      : colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isSelected ? colorScheme.primary : colorScheme.outlineVariant.withValues(alpha: 0.4),
-                                    width: isSelected ? 1.5 : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                                      color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        displayName,
-                                        style: TextStyle(
-                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                          color: isSelected ? colorScheme.primary : colorScheme.onSurface,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: colorScheme.surfaceContainerHigh,
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        src.isM3U8 || (src.url?.contains('.m3u8') ?? false) ? 'HLS' : 'MP4',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                        _QualityCard(
+                          quality: '720p',
+                          title: '720p (HD)',
+                          sizeDescription:
+                              isBatch
+                                  ? '${_formatSize(_getQualitySize('720p'))} • Total ${_formatSize(_getQualitySize('720p') * widget.episodeCount)}'
+                                  : _formatSize(_getQualitySize('720p')),
+                          isSelected: _selectedQuality == '720p',
+                          onTap: () => _selectQuality('720p'),
+                        ),
+                        _QualityCard(
+                          quality: '480p',
+                          title: '480p (SD)',
+                          sizeDescription:
+                              isBatch
+                                  ? '${_formatSize(_getQualitySize('480p'))} • Total ${_formatSize(_getQualitySize('480p') * widget.episodeCount)}'
+                                  : _formatSize(_getQualitySize('480p')),
+                          isSelected: _selectedQuality == '480p',
+                          onTap: () => _selectQuality('480p'),
+                        ),
+                        _QualityCard(
+                          quality: '360p',
+                          title: '360p (Data Saver)',
+                          sizeDescription:
+                              isBatch
+                                  ? '${_formatSize(_getQualitySize('360p'))} • Total ${_formatSize(_getQualitySize('360p') * widget.episodeCount)}'
+                                  : _formatSize(_getQualitySize('360p')),
+                          isSelected: _selectedQuality == '360p',
+                          onTap: () => _selectQuality('360p'),
                         ),
                       ],
                     );
-                  }
-
-                  return GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: 2.2,
-                    children: [
-                      _QualityCard(
-                        quality: '1080p',
-                        title: '1080p (FHD)',
-                        sizeDescription: isBatch
-                            ? '${_formatSize(_getQualitySize('1080p'))} • Total ${_formatSize(_getQualitySize('1080p') * widget.episodeCount)}'
-                            : _formatSize(_getQualitySize('1080p')),
-                        isSelected: _selectedQuality == '1080p',
-                        onTap: () => _selectQuality('1080p'),
-                      ),
-                      _QualityCard(
-                        quality: '720p',
-                        title: '720p (HD)',
-                        sizeDescription: isBatch
-                            ? '${_formatSize(_getQualitySize('720p'))} • Total ${_formatSize(_getQualitySize('720p') * widget.episodeCount)}'
-                            : _formatSize(_getQualitySize('720p')),
-                        isSelected: _selectedQuality == '720p',
-                        onTap: () => _selectQuality('720p'),
-                      ),
-                      _QualityCard(
-                        quality: '480p',
-                        title: '480p (SD)',
-                        sizeDescription: isBatch
-                            ? '${_formatSize(_getQualitySize('480p'))} • Total ${_formatSize(_getQualitySize('480p') * widget.episodeCount)}'
-                            : _formatSize(_getQualitySize('480p')),
-                        isSelected: _selectedQuality == '480p',
-                        onTap: () => _selectQuality('480p'),
-                      ),
-                      _QualityCard(
-                        quality: '360p',
-                        title: '360p (Data Saver)',
-                        sizeDescription: isBatch
-                            ? '${_formatSize(_getQualitySize('360p'))} • Total ${_formatSize(_getQualitySize('360p') * widget.episodeCount)}'
-                            : _formatSize(_getQualitySize('360p')),
-                        isSelected: _selectedQuality == '360p',
-                        onTap: () => _selectQuality('360p'),
-                      ),
-                    ],
-                  );
-                },
-              ),              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  },
                 ),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.6,
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
                   ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 18,
-                      color: colorScheme.onSurfaceVariant,
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.6,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        isBatch
-                            ? 'Estimated download size: ${_formatSize(totalSizeMB)} for ${widget.episodeCount} episodes'
-                            : 'Estimated file size: ${_formatSize(basePerEpSize)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: () => setState(() => _rememberChoice = !_rememberChoice),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Row(
                     children: [
-                      Checkbox(
-                        value: _rememberChoice,
-                        onChanged:
-                            (val) =>
-                                setState(() => _rememberChoice = val ?? false),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: colorScheme.onSurfaceVariant,
                       ),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Remember choice (Do not ask again)',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Text(
-                              'Future downloads will use this language & quality automatically.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
+                        child: LocalizedText(
+                          isBatch
+                              ? 'Estimated download size: ${_formatSize(totalSizeMB)} for ${widget.episodeCount} episodes'
+                              : 'Estimated file size: ${_formatSize(basePerEpSize)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton.icon(
-                  onPressed: _loading ? null : _startDownload,
-                  icon:
-                      _loading
-                          ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                          : const Icon(Icons.download_rounded),
-                  label: Text(
-                    isBatch
-                        ? 'Download ${widget.episodeCount} Episodes (${_formatSize(totalSizeMB)})'
-                        : 'Download Episode (${_formatSize(basePerEpSize)})',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                const SizedBox(height: 16),
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap:
+                      () => setState(() => _rememberChoice = !_rememberChoice),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          value: _rememberChoice,
+                          onChanged:
+                              (val) => setState(
+                                () => _rememberChoice = val ?? false,
+                              ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LocalizedText(
+                                'Remember choice (Do not ask again)',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              LocalizedText(
+                                'Future downloads will use this language & quality automatically.',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: FilledButton.icon(
+                    onPressed: _loading ? null : _startDownload,
+                    icon:
+                        _loading
+                            ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                            : const Icon(Icons.download_rounded),
+                    label: LocalizedText(
+                      isBatch
+                          ? 'Download ${widget.episodeCount} Episodes (${_formatSize(totalSizeMB)})'
+                          : 'Download Episode (${_formatSize(basePerEpSize)})',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 
@@ -1002,7 +1095,7 @@ class _LanguageChip extends StatelessWidget {
                         : colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 label,
                 style: TextStyle(
                   color:
@@ -1077,7 +1170,7 @@ class _QualityCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     title,
                     style: TextStyle(
                       fontWeight:
@@ -1090,7 +1183,7 @@ class _QualityCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     sizeDescription,
                     style: TextStyle(
                       fontSize: 11,
@@ -1114,7 +1207,7 @@ class _QualityCard extends StatelessWidget {
                         : colorScheme.outlineVariant.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Text(
+              child: LocalizedText(
                 quality,
                 style: TextStyle(
                   color:

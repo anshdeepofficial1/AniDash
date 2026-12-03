@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NeonCard extends StatelessWidget {
   final UniversalMedia? anime;
@@ -28,27 +29,29 @@ class NeonCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isMobile
-              ? neonColor
-              : isHovered
-              ? neonColor
-              : neonColor.withValues(alpha: 0.5),
+          color:
+              isMobile
+                  ? neonColor
+                  : isHovered
+                  ? neonColor
+                  : neonColor.withValues(alpha: 0.5),
           width: isMobile ? 1 : 2,
         ),
-        boxShadow: isHovered
-            ? [
-                BoxShadow(
-                  color: neonColor.withValues(alpha: 0.8),
-                  blurRadius: 16,
-                  spreadRadius: 2,
-                ),
-                BoxShadow(
-                  color: neonColor.withValues(alpha: 0.4),
-                  blurRadius: 32,
-                  spreadRadius: 8,
-                ),
-              ]
-            : [],
+        boxShadow:
+            isHovered
+                ? [
+                  BoxShadow(
+                    color: neonColor.withValues(alpha: 0.8),
+                    blurRadius: 16,
+                    spreadRadius: 2,
+                  ),
+                  BoxShadow(
+                    color: neonColor.withValues(alpha: 0.4),
+                    blurRadius: 32,
+                    spreadRadius: 8,
+                  ),
+                ]
+                : [],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
@@ -86,7 +89,7 @@ class NeonCard extends StatelessWidget {
                     children: [
                       Icon(Iconsax.star1, size: 10, color: neonColor),
                       const SizedBox(width: 4),
-                      Text(
+                      LocalizedText(
                         '${anime!.averageScore}',
                         style: TextStyle(
                           color: neonColor,
@@ -122,16 +125,17 @@ class NeonCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     anime?.title.english ?? anime?.title.romaji ?? 'Unknown',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      shadows: isHovered
-                          ? [Shadow(color: neonColor, blurRadius: 12)]
-                          : [],
+                      shadows:
+                          isHovered
+                              ? [Shadow(color: neonColor, blurRadius: 12)]
+                              : [],
                     ),
                   ),
                   if (isHovered) ...[

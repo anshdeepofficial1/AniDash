@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NeonSpotlight extends StatelessWidget {
   final UniversalMedia? anime;
@@ -34,11 +35,12 @@ class NeonSpotlight extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isMobile
-                ? neonColor
-                : isHovered
-                ? neonColor
-                : neonColor.withValues(alpha: 0.5),
+            color:
+                isMobile
+                    ? neonColor
+                    : isHovered
+                    ? neonColor
+                    : neonColor.withValues(alpha: 0.5),
             width: isMobile ? 1 : 2,
           ),
           boxShadow: [
@@ -84,7 +86,7 @@ class NeonSpotlight extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         anime!.title.english ??
                             anime!.title.romaji ??
                             'Unknown Title',
@@ -120,7 +122,7 @@ class NeonSpotlight extends StatelessWidget {
                           children: [
                             Icon(Iconsax.star1, size: 14, color: neonColor),
                             const SizedBox(width: 4),
-                            Text(
+                            LocalizedText(
                               '${anime!.averageScore}',
                               style: TextStyle(
                                 color: neonColor,

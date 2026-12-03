@@ -10,6 +10,7 @@ import 'package:ani_dash/features/watch/view_model/episode_stream_provider.dart'
 import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
 import 'package:ani_dash/helpers/ui.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class BottomControls extends ConsumerStatefulWidget {
   final VoidCallback onInteraction;
@@ -124,11 +125,12 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _ToolbarIcon(
-                              icon: (MediaQuery.of(context).orientation ==
-                                          Orientation.landscape ||
-                                      UIHelper.isFullscreen)
-                                  ? Icons.fullscreen_exit_rounded
-                                  : Icons.fullscreen_rounded,
+                              icon:
+                                  (MediaQuery.of(context).orientation ==
+                                              Orientation.landscape ||
+                                          UIHelper.isFullscreen)
+                                      ? Icons.fullscreen_exit_rounded
+                                      : Icons.fullscreen_rounded,
                               onTap: widget.onFullScreenPressed,
                             ),
                             _ToolbarIcon(
@@ -259,7 +261,7 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
                       constraints.maxWidth - 50.0,
                     ),
                     top: -20,
-                    child: Text(
+                    child: LocalizedText(
                       formatDuration(Duration(milliseconds: value.round())),
                       style: const TextStyle(
                         color: Colors.white,
@@ -285,7 +287,15 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
     if (total < 30000) return [];
 
     final highlightSegments =
-        <({double start, double end, String label, Color color, Color textColor})>[];
+        <
+          ({
+            double start,
+            double end,
+            String label,
+            Color color,
+            Color textColor,
+          })
+        >[];
 
     for (final skip in skips) {
       if (skip.interval == null) continue;
@@ -320,11 +330,12 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
       // Outro must start in the latter portion of episode
       if (isEd && clampedStart < 360000) continue;
 
-      final Color segColor = isRecap
-          ? Color.lerp(scheme.primary, Colors.lightBlueAccent, 0.35)!
-          : (isOp
-              ? Color.lerp(scheme.primary, Colors.white, 0.30)!
-              : Color.lerp(scheme.primary, Colors.white, 0.45)!);
+      final Color segColor =
+          isRecap
+              ? Color.lerp(scheme.primary, Colors.lightBlueAccent, 0.35)!
+              : (isOp
+                  ? Color.lerp(scheme.primary, Colors.white, 0.30)!
+                  : Color.lerp(scheme.primary, Colors.white, 0.45)!);
 
       final Color textColor =
           ThemeData.estimateBrightnessForColor(segColor) == Brightness.dark
@@ -360,7 +371,7 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
           child:
               width >= 34
                   ? Center(
-                    child: Text(
+                    child: LocalizedText(
                       seg.label,
                       style: TextStyle(
                         color: seg.textColor,
@@ -433,7 +444,7 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Text.rich(
+        child: LocalizedText.rich(
           TextSpan(
             children: [
               TextSpan(

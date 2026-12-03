@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class MinimalSpotlight extends StatelessWidget {
   final UniversalMedia? anime;
@@ -48,7 +49,7 @@ class MinimalSpotlight extends StatelessWidget {
             bottom: 16,
             left: 16,
             right: 16,
-            child: Text(
+            child: LocalizedText(
               anime!.title.english ??
                   anime!.title.romaji ??
                   anime!.title.native ??

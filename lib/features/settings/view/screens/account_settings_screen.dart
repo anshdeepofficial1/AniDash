@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/shared/auth/widgets/auth_button.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -20,7 +21,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: Text(
+        title: LocalizedText(
           'Account Settings',
           style: Theme.of(
             context,
@@ -35,7 +36,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LocalizedText(
               "Manage your sync services",
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(

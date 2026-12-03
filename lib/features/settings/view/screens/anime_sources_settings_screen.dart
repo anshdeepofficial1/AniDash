@@ -8,6 +8,7 @@ import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/extensions/view/extension_catalog_screen.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
 import 'package:ani_dash/shared/providers/anime_source_health_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AnimeSourcesSettingsScreen extends ConsumerWidget {
   const AnimeSourcesSettingsScreen({super.key});
@@ -28,7 +29,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Anime Sources'),
+        title: const LocalizedText('Anime Sources'),
         forceMaterialTransparency: true,
       ),
       body: Padding(
@@ -36,7 +37,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LocalizedText(
               'Available Sources',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
@@ -44,7 +45,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               'Select a source to fetch anime from. The status indicates if the source is currently working.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -56,7 +57,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Text(
+                          child: LocalizedText(
                             'OFFICIAL BUILT-IN SOURCES',
                             style: TextStyle(
                               fontSize: 12,
@@ -112,7 +113,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            LocalizedText(
                               'EXTENSIONS AS PROVIDERS',
                               style: TextStyle(
                                 fontSize: 12,
@@ -124,7 +125,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
                             TextButton.icon(
                               onPressed: () => context.push('/extensions'),
                               icon: const Icon(Icons.add, size: 16),
-                              label: const Text('Manage Extensions'),
+                              label: const LocalizedText('Manage Extensions'),
                             ),
                           ],
                         ),
@@ -146,14 +147,14 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
                                     color: Colors.grey,
                                   ),
                                   const SizedBox(height: 8),
-                                  const Text(
+                                  const LocalizedText(
                                     'No Anime Extensions Installed',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
+                                  LocalizedText(
                                     'Install Anikoto, Aniyomi, or custom repositories to stream directly through extensions.',
                                     textAlign: TextAlign.center,
                                     style:
@@ -163,7 +164,7 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
                                   FilledButton.tonal(
                                     onPressed:
                                         () => context.push('/extensions'),
-                                    child: const Text(
+                                    child: const LocalizedText(
                                       'Explore Extension Repositories',
                                     ),
                                   ),
@@ -250,12 +251,12 @@ class AnimeSourcesSettingsScreen extends ConsumerWidget {
                             color: Colors.red,
                           ),
                           const SizedBox(height: 16),
-                          const Text('Failed to load provider status'),
+                          const LocalizedText('Failed to load provider status'),
                           const SizedBox(height: 8),
                           TextButton(
                             onPressed:
                                 () => ref.refresh(animeSourceHealthProvider),
-                            child: const Text('Retry'),
+                            child: const LocalizedText('Retry'),
                           ),
                         ],
                       ),

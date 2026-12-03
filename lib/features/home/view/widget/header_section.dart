@@ -12,6 +12,7 @@ import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/core/utils/greeting_methods.dart';
 import 'package:ani_dash/core/services/notification_inbox_service.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class HeaderSection extends ConsumerWidget {
   final bool isDesktop;
@@ -66,7 +67,7 @@ class HeaderSection extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LocalizedText(
                         getGreeting(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -80,7 +81,7 @@ class HeaderSection extends ConsumerWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(
+                          child: LocalizedText(
                             user?.name ?? "Guest",
                             maxLines: 1,
                             style: colorScheme.textTheme.titleLarge?.copyWith(
@@ -177,13 +178,13 @@ class _DiscoverTextContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LocalizedText(
           'Discover Anime',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
-        Text(
+        LocalizedText(
           'Find your next favorite series',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -228,13 +229,13 @@ class UserProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   user != null ? getGreeting() : 'Welcome!',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
-                Text(
+                LocalizedText(
                   user?.name ?? 'Guest',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -340,7 +341,7 @@ class _NotificationInboxButton extends ConsumerWidget {
     final count = ref.watch(unreadNotificationCountProvider);
     return Badge(
       isLabelVisible: count > 0,
-      label: Text(count > 99 ? '99+' : '$count'),
+      label: LocalizedText(count > 99 ? '99+' : '$count'),
       child: _ActionButton(
         icon: Icons.notifications_none_rounded,
         onTap: () async {

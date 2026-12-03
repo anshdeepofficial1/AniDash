@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SpeedIndicatorOverlay extends StatefulWidget {
   final double currentSpeed;
@@ -48,8 +49,8 @@ class _SpeedIndicatorOverlayState extends State<SpeedIndicatorOverlay> {
     final closest = speeds.reduce(
       (a, b) =>
           (widget.currentSpeed - a).abs() < (widget.currentSpeed - b).abs()
-          ? a
-          : b,
+              ? a
+              : b,
     );
 
     return Positioned.fill(
@@ -76,7 +77,7 @@ class _SpeedIndicatorOverlayState extends State<SpeedIndicatorOverlay> {
                       color: Colors.white.withValues(alpha: 0.1),
                     ),
                   ),
-                  child: Text(
+                  child: LocalizedText(
                     '${widget.currentSpeed.toStringAsFixed(2)}x',
                     style: const TextStyle(
                       color: Colors.white,
@@ -106,44 +107,49 @@ class _SpeedIndicatorOverlayState extends State<SpeedIndicatorOverlay> {
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: speeds.map((speed) {
-                      final isSelected = speed == closest;
-                      return AnimatedScale(
-                        scale: isSelected ? 1.2 : 1.0,
-                        duration: const Duration(milliseconds: 100),
-                        child: AnimatedOpacity(
-                          opacity: isSelected ? 1.0 : 0.4,
-                          duration: const Duration(milliseconds: 100),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${speed}x',
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              if (isSelected)
-                                Container(
-                                  width: 4,
-                                  height: 4,
-                                  margin: const EdgeInsets.only(top: 2),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                    shape: BoxShape.circle,
+                    children:
+                        speeds.map((speed) {
+                          final isSelected = speed == closest;
+                          return AnimatedScale(
+                            scale: isSelected ? 1.2 : 1.0,
+                            duration: const Duration(milliseconds: 100),
+                            child: AnimatedOpacity(
+                              opacity: isSelected ? 1.0 : 0.4,
+                              duration: const Duration(milliseconds: 100),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  LocalizedText(
+                                    '${speed}x',
+                                    style: TextStyle(
+                                      color:
+                                          isSelected
+                                              ? Theme.of(
+                                                context,
+                                              ).colorScheme.primary
+                                              : Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                                  if (isSelected)
+                                    Container(
+                                      width: 4,
+                                      height: 4,
+                                      margin: const EdgeInsets.only(top: 2),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
                   ),
                 ),
               ),

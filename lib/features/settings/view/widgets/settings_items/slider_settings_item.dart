@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'base_settings_item.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SliderSettingsItem extends BaseSettingsItem {
   final double value;
@@ -95,7 +96,7 @@ class SliderSettingsItem extends BaseSettingsItem {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: Text(
+              child: LocalizedText(
                 '${(value).toStringAsFixed(divisions != null ? 0 : 1)}${suffix ?? ''}',
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,

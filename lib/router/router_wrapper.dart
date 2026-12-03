@@ -30,6 +30,7 @@ import 'package:ani_dash/router/desktop/mac_desktop_sidebar.dart';
 import 'package:ani_dash/router/desktop/mac_desktop_top_bar.dart';
 import 'package:ani_dash/router/desktop/desktop_adaptive_scaffold.dart';
 import 'package:ani_dash/features/settings/view/widgets/release_social_showcase_dialog.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NavItem {
   final int branchIndex;
@@ -709,11 +710,21 @@ class _SideNav extends StatelessWidget {
     return Container(
       width: 75,
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(28),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(35),
         border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+          color:
+              theme.brightness == Brightness.dark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         children: List.generate(items.length, (index) {
@@ -790,12 +801,15 @@ class _BottomNav extends StatelessWidget {
     final content = Container(
       padding: EdgeInsets.all(compact ? 4 : 6),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer.withValues(
-          alpha: blur ? (isDark ? 0.88 : 0.92) : 1,
+        color: colorScheme.surface.withValues(
+          alpha: blur ? (isDark ? 0.35 : 0.55) : 1,
         ),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(100),
         border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.65),
+          color:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08),
         ),
       ),
       child: Row(
@@ -818,14 +832,17 @@ class _BottomNav extends StatelessWidget {
                       shell.goBranch(item.branchIndex);
                     }
                   },
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(100),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     padding: EdgeInsets.symmetric(vertical: compact ? 7 : 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? colorScheme.secondaryContainer : null,
-                      borderRadius: BorderRadius.circular(18),
+                      color:
+                          isSelected
+                              ? colorScheme.primary.withValues(alpha: 0.2)
+                              : null,
+                      borderRadius: BorderRadius.circular(100),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
@@ -833,8 +850,8 @@ class _BottomNav extends StatelessWidget {
                       size: compact ? 21 : 24,
                       color:
                           isSelected
-                              ? colorScheme.onSecondaryContainer
-                              : colorScheme.onSurfaceVariant,
+                              ? colorScheme.primary
+                              : colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -852,11 +869,11 @@ class _BottomNav extends StatelessWidget {
         horizontal: width * (compact ? 0.16 : 0.08),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(100),
         child:
             blur
                 ? BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                   child: content,
                 )
                 : content,
@@ -873,12 +890,14 @@ void showExitConfirmationDialog(
     context: context,
     builder:
         (context) => AlertDialog(
-          title: const Text('Confirm Exit'),
-          content: const Text('Are you sure you want to exit the app?'),
+          title: const LocalizedText('Confirm Exit'),
+          content: const LocalizedText(
+            'Are you sure you want to exit the app?',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const LocalizedText('Cancel'),
             ),
             TextButton(
               onPressed: () {
@@ -889,7 +908,7 @@ void showExitConfirmationDialog(
                   context.pop();
                 }
               },
-              child: const Text('Exit'),
+              child: const LocalizedText('Exit'),
             ),
           ],
         ),

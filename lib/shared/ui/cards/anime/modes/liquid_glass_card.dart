@@ -4,6 +4,7 @@ import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/glass/shonenx_glass_shard.dart';
 import 'package:ani_dash/shared/ui/glass/shonenx_glass_gradient.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class LiquidGlassCard extends StatelessWidget {
   final UniversalMedia? anime;
@@ -24,9 +25,10 @@ class LiquidGlassCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final imageUrl = anime?.highResCoverImage.isNotEmpty == true
-        ? anime!.highResCoverImage
-        : (anime?.coverImage.large ?? anime?.coverImage.medium ?? '');
+    final imageUrl =
+        anime?.highResCoverImage.isNotEmpty == true
+            ? anime!.highResCoverImage
+            : (anime?.coverImage.large ?? anime?.coverImage.medium ?? '');
     final title = anime?.title.english ?? anime?.title.romaji ?? 'Unknown';
 
     return LayoutBuilder(
@@ -85,7 +87,7 @@ class LiquidGlassCard extends StatelessWidget {
                             size: 14,
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          LocalizedText(
                             '${anime!.averageScore}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: Colors.white,
@@ -118,7 +120,7 @@ class LiquidGlassCard extends StatelessWidget {
                               isHovered: isHovered,
                               imageUrl: imageUrl,
                               borderRadius: 10,
-                              child: Text(
+                              child: LocalizedText(
                                 anime!.format!.toUpperCase(),
                                 style: const TextStyle(
                                   fontSize: 9,
@@ -136,7 +138,9 @@ class LiquidGlassCard extends StatelessWidget {
                                 compact: true,
                                 uppercase: true,
                               );
-                              if (epText == null) return const SizedBox.shrink();
+                              if (epText == null) {
+                                return const SizedBox.shrink();
+                              }
                               return AniDashGlassShard.network(
                                 width: w,
                                 height: h,
@@ -146,7 +150,7 @@ class LiquidGlassCard extends StatelessWidget {
                                 isHovered: isHovered,
                                 imageUrl: imageUrl,
                                 borderRadius: 10,
-                                child: Text(
+                                child: LocalizedText(
                                   epText,
                                   style: const TextStyle(
                                     fontSize: 9,
@@ -172,7 +176,7 @@ class LiquidGlassCard extends StatelessWidget {
                           horizontal: 16,
                           vertical: 12,
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -43,6 +43,8 @@ dependencies:
 
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   flutter_highlight: ^0.7.0
   flutter_local_notifications: any
@@ -128,6 +130,7 @@ flutter:
     - assets/icons/anidash_logo_dark.png
     - assets/icons/anidash_logo_light.png
     - assets/images/anidash_go_desktop.png
+    - assets/i18n/ui_catalog.json
     - assets/sounds/
 flutter_launcher_icons:
   android: true

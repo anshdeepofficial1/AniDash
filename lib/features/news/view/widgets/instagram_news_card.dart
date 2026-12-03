@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ani_dash/core/constants/anidash_social.dart';
+import 'package:ani_dash/shared/ui/instagram_logo.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class InstagramNewsCard extends StatelessWidget {
   const InstagramNewsCard({
@@ -19,7 +21,7 @@ class InstagramNewsCard extends StatelessWidget {
         !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open Instagram.')),
+          const SnackBar(content: LocalizedText('Could not open Instagram.')),
         );
       }
     }
@@ -44,65 +46,84 @@ class InstagramNewsCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openInstagram(context),
-        child: Padding(
-          padding: EdgeInsets.all(compact ? 14 : 18),
-          child: Row(
-            children: [
-              Container(
-                width: compact ? 44 : 52,
-                height: compact ? 44 : 52,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.primary.withValues(alpha: 0.25),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 430;
+            return Padding(
+              padding: EdgeInsets.all(compact ? 14 : 18),
+              child: Row(
+                children: [
+                  Container(
+                    width: compact ? 44 : 52,
+                    height: compact ? 44 : 52,
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.primary.withValues(alpha: 0.25),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Icon(Icons.camera_alt_rounded, color: colors.onPrimary),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'AniDash on Instagram',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: InstagramLogo(size: compact ? 28 : 36),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        LocalizedText(
+                          'AniDash on Instagram',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        LocalizedText(
+                          'Follow for instant anime news and AniDash feature updates.',
+                          maxLines: compact ? 2 : 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!isNarrow)
+                    IconButton(
+                      onPressed: _share,
+                      tooltip: 'Share Instagram profile',
+                      icon: const Icon(Icons.share_outlined),
+                    ),
+                  if (isNarrow)
+                    FilledButton(
+                      onPressed: () => _openInstagram(context),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Follow for instant anime news and AniDash feature updates.',
-                      maxLines: compact ? 2 : 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        height: 1.35,
+                      child: const LocalizedText('Follow'),
+                    )
+                  else
+                    FilledButton(
+                      onPressed: () => _openInstagram(context),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
+                      child: const LocalizedText('Follow'),
                     ),
-                  ],
-                ),
+                ],
               ),
-              IconButton(
-                onPressed: _share,
-                tooltip: 'Share Instagram profile',
-                icon: const Icon(Icons.share_outlined),
-              ),
-              FilledButton(
-                onPressed: () => _openInstagram(context),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                ),
-                child: const Text('Follow'),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

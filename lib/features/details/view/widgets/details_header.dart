@@ -25,6 +25,7 @@ import 'package:ani_dash/features/manga/view/manga_details_screen.dart';
 import 'package:collection/collection.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DetailsHeader extends ConsumerStatefulWidget {
   final UniversalMedia anime;
@@ -64,7 +65,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
     if (source == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Install or select a manga source first.'),
+          content: LocalizedText('Install or select a manga source first.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -126,7 +127,9 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Bad state: ', '')),
+            content: LocalizedText(
+              error.toString().replaceFirst('Bad state: ', ''),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -223,7 +226,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                   ),
                   onPressed: () => Navigator.pop(ctx),
                 ),
-                title: Text(
+                title: LocalizedText(
                   title,
                   style: const TextStyle(color: Colors.white, fontSize: 16),
                   maxLines: 1,
@@ -273,7 +276,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                                       size: 64,
                                     ),
                                     const SizedBox(height: 12),
-                                    const Text(
+                                    const LocalizedText(
                                       'Poster could not be loaded',
                                       style: TextStyle(color: Colors.white70),
                                     ),
@@ -307,7 +310,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                                               : const Icon(
                                                 Icons.refresh_rounded,
                                               ),
-                                      label: const Text('Retry'),
+                                      label: const LocalizedText('Retry'),
                                     ),
                                   ],
                                 ),
@@ -370,7 +373,9 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('Poster saved to Pictures/AniDash/$fileName'),
+                  child: LocalizedText(
+                    'Poster saved to Pictures/AniDash/$fileName',
+                  ),
                 ),
               ],
             ),
@@ -383,7 +388,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save poster: $e'),
+            content: LocalizedText('Failed to save poster: $e'),
             backgroundColor: Colors.red.shade800,
           ),
         );
@@ -540,7 +545,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                                         ),
                                       ],
                                     ),
-                                    child: const Text(
+                                    child: const LocalizedText(
                                       '18+',
                                       style: TextStyle(
                                         color: Colors.white,
@@ -562,7 +567,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text(
+                          LocalizedText(
                             widget.anime.title.english ??
                                 widget.anime.title.romaji ??
                                 '',
@@ -576,7 +581,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                           if (widget.anime.title.native != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
-                              child: Text(
+                              child: LocalizedText(
                                 widget.anime.title.native!,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
@@ -594,7 +599,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                                   size: 16,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
+                                LocalizedText(
                                   (widget.anime.averageScore! / 10)
                                       .toStringAsFixed(1),
                                   style: theme.textTheme.labelLarge?.copyWith(
@@ -605,7 +610,7 @@ class _DetailsHeaderState extends ConsumerState<DetailsHeader> {
                                 const SizedBox(width: 12),
                               ],
                               Expanded(
-                                child: Text(
+                                child: LocalizedText(
                                   [
                                     widget.anime.seasonYear?.toString(),
                                     widget.anime.format,
@@ -763,7 +768,7 @@ class GenreTag extends ConsumerWidget {
           width: 0.8,
         ),
       ),
-      child: Text(
+      child: LocalizedText(
         text,
         style: theme.textTheme.labelSmall?.copyWith(
           color: textColor,
@@ -835,13 +840,15 @@ class TrackerStatusWidget extends ConsumerWidget {
             ? TrackerType.anilist
             : TrackerType.mal;
 
-    var entry = trackerState.entries[trackerType] ??
+    var entry =
+        trackerState.entries[trackerType] ??
         trackerState.entries.values.firstOrNull;
 
     if (entry == null) {
       for (final list in watchlistState.lists.values) {
-        final found =
-            list.firstWhereOrNull((item) => item.media.id == anime.id);
+        final found = list.firstWhereOrNull(
+          (item) => item.media.id == anime.id,
+        );
         if (found != null) {
           entry = found;
           break;
@@ -849,8 +856,9 @@ class TrackerStatusWidget extends ConsumerWidget {
       }
     }
 
-    final localProgress =
-        ref.watch(watchProgressRepositoryProvider).getProgress(anime.id);
+    final localProgress = ref
+        .watch(watchProgressRepositoryProvider)
+        .getProgress(anime.id);
     final localStatus = localProgress?.status;
 
     Widget content;
@@ -881,7 +889,7 @@ class TrackerStatusWidget extends ConsumerWidget {
         children: [
           Icon(Iconsax.bookmark_25, size: 14, color: theme.colorScheme.primary),
           const SizedBox(width: 4),
-          Text(
+          LocalizedText(
             '$statusText$displayProgress',
             style: theme.textTheme.labelMedium?.copyWith(
               color: Colors.white,
@@ -901,7 +909,7 @@ class TrackerStatusWidget extends ConsumerWidget {
         children: [
           Icon(Iconsax.bookmark_25, size: 14, color: theme.colorScheme.primary),
           const SizedBox(width: 4),
-          Text(
+          LocalizedText(
             '$statusText$displayProgress',
             style: theme.textTheme.labelMedium?.copyWith(
               color: Colors.white,
@@ -916,7 +924,7 @@ class TrackerStatusWidget extends ConsumerWidget {
         children: [
           const Icon(Iconsax.add, size: 16, color: Colors.white),
           const SizedBox(width: 2),
-          Text(
+          LocalizedText(
             'Track',
             style: theme.textTheme.labelMedium?.copyWith(
               color: Colors.white,
@@ -975,7 +983,7 @@ class WatchButton extends StatelessWidget {
       right: 16,
       child: FloatingActionButton.extended(
         onPressed: onPressed,
-        label: Text(
+        label: LocalizedText(
           'Watch Now',
           style: Theme.of(
             context,
@@ -1030,7 +1038,7 @@ class _IncognitoToggleBadge extends ConsumerWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     nowActive
                         ? '🕶️ Incognito Mode ON: No watch history or progress will be saved.'
                         : 'Incognito Mode OFF: Watch progress will be saved.',
@@ -1081,7 +1089,7 @@ class _IncognitoToggleBadge extends ConsumerWidget {
               size: 14,
             ),
             const SizedBox(width: 5),
-            Text(
+            LocalizedText(
               isIncognito ? 'INCOGNITO: ON' : 'Incognito: OFF',
               style: TextStyle(
                 color: isIncognito ? Colors.white : Colors.white70,

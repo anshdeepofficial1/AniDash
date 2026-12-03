@@ -5,6 +5,7 @@ import 'package:ani_dash/core/models/anime/episode_model.dart';
 import 'package:ani_dash/data/hive/models/anime_watch_progress_model.dart';
 import 'package:ani_dash/features/downloads/model/download_item.dart';
 import 'package:ani_dash/features/downloads/model/download_status.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeBannerItem extends StatelessWidget {
   final EpisodeDataModel episode;
@@ -184,9 +185,7 @@ class EpisodeBannerItem extends StatelessWidget {
                                 ? Icons.check_rounded
                                 : Icons.play_arrow_rounded,
                             color:
-                                isWatched
-                                    ? Colors.greenAccent
-                                    : Colors.white,
+                                isWatched ? Colors.greenAccent : Colors.white,
                             size: isWatched ? 22 : 24,
                           ),
                         ),
@@ -200,7 +199,7 @@ class EpisodeBannerItem extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Text(
+                                  LocalizedText(
                                     'EPISODE $episodeNumber',
                                     style: TextStyle(
                                       color:
@@ -220,7 +219,9 @@ class EpisodeBannerItem extends StatelessWidget {
                                         vertical: 1.5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.green.withValues(alpha: 0.2),
+                                        color: Colors.green.withValues(
+                                          alpha: 0.2,
+                                        ),
                                         borderRadius: BorderRadius.circular(4),
                                         border: Border.all(
                                           color: Colors.greenAccent.withValues(
@@ -238,7 +239,7 @@ class EpisodeBannerItem extends StatelessWidget {
                                             size: 11,
                                           ),
                                           SizedBox(width: 3),
-                                          Text(
+                                          LocalizedText(
                                             'WATCHED',
                                             style: TextStyle(
                                               color: Colors.greenAccent,
@@ -262,7 +263,7 @@ class EpisodeBannerItem extends StatelessWidget {
                                         color: theme.colorScheme.primary,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: Text(
+                                      child: LocalizedText(
                                         'MIXED',
                                         style: TextStyle(
                                           color: theme.colorScheme.onPrimary,
@@ -279,10 +280,11 @@ class EpisodeBannerItem extends StatelessWidget {
                                         vertical: 1.5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary.withValues(alpha: 0.35),
+                                        color: theme.colorScheme.primary
+                                            .withValues(alpha: 0.35),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: Text(
+                                      child: LocalizedText(
                                         'FILLER',
                                         style: TextStyle(
                                           color: theme.colorScheme.onPrimary,
@@ -295,15 +297,13 @@ class EpisodeBannerItem extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              LocalizedText(
                                 episode.title ?? 'Episode $episodeNumber',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color:
-                                      isWatched
-                                          ? Colors.white60
-                                          : Colors.white,
+                                      isWatched ? Colors.white60 : Colors.white,
                                   fontSize: 14,
                                   fontWeight:
                                       isWatched
@@ -431,7 +431,7 @@ class EpisodeBannerItem extends StatelessWidget {
       children: [
         Icon(icon, size: 10, color: color),
         const SizedBox(width: 3),
-        Text(
+        LocalizedText(
           text,
           style: TextStyle(
             fontSize: 10,

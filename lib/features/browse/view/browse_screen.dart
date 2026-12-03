@@ -22,6 +22,8 @@ import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
 import 'package:ani_dash/shared/ui/adaptive_media_skeleton.dart';
 import 'package:ani_dash/shared/ui/voice_text_button.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class BrowseScreen extends ConsumerStatefulWidget {
   final String? keyword;
@@ -708,7 +710,7 @@ class _SearchSuggestions extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: onClear,
-              child: const Text('Clear history'),
+              child: const LocalizedText('Clear history'),
             ),
           ),
         ...items.map(
@@ -719,7 +721,11 @@ class _SearchSuggestions extends StatelessWidget {
               history.contains(item) ? Icons.history : Icons.search,
               size: 20,
             ),
-            title: Text(item, maxLines: 1, overflow: TextOverflow.ellipsis),
+            title: LocalizedText(
+              item,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             trailing: const Icon(Icons.north_west_rounded, size: 16),
             onTap: () => onSelected(item),
           ),
@@ -778,7 +784,7 @@ class _Header extends StatelessWidget {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: Text(
+                                      child: LocalizedText(
                                         'Discover Anime',
                                         style: Theme.of(
                                           context,
@@ -791,7 +797,7 @@ class _Header extends StatelessWidget {
                                   ],
                                 ),
                                 const SizedBox(height: 8),
-                                Text(
+                                LocalizedText(
                                   'Find your next favorite series',
                                   style: Theme.of(
                                     context,
@@ -867,7 +873,9 @@ class _SearchBar extends StatelessWidget {
           onSubmitted: (_) => onSearch(),
           onChanged: onSearchChanged,
           decoration: InputDecoration(
-            hintText: 'Search anime titles',
+            hintText: AppLocalizationController.instance.translate(
+              'Search anime titles',
+            ),
             hintStyle: TextStyle(
               color: Theme.of(
                 context,
@@ -964,7 +972,7 @@ class _ResultsGrid extends ConsumerWidget {
                 builder: (context, child) {
                   return Opacity(
                     opacity: animation.value,
-                    child: Text(
+                    child: LocalizedText(
                       '${results.length} Results',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -995,13 +1003,13 @@ class _ResultsGrid extends ConsumerWidget {
                         color: Theme.of(context).colorScheme.primary,
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      LocalizedText(
                         'Showing results for: ',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      Text(
+                      LocalizedText(
                         fuzzySuggestion!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -1087,14 +1095,14 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
+            LocalizedText(
               'No Anime Found',
               style: Theme.of(
                 context,
               ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               'Try another title or adjust your filters',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(
@@ -1156,7 +1164,7 @@ class _LoadingIndicator extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             'Loading more...',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(
@@ -1200,12 +1208,12 @@ class _ExploreView extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off_rounded, size: 48),
             const SizedBox(height: 12),
-            const Text('Could not load anime right now'),
+            const LocalizedText('Could not load anime right now'),
             const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: const LocalizedText('Retry'),
             ),
           ],
         ),
@@ -1248,7 +1256,7 @@ class _HorizontalSection extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              LocalizedText(
                 title,
                 style: Theme.of(
                   context,

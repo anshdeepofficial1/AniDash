@@ -3,6 +3,7 @@ import 'package:ani_dash/features/ai/domain/assistant_registry.dart';
 import 'package:ani_dash/features/ai/view/widgets/assistant_avatar.dart';
 import 'package:ani_dash/features/ai/view/widgets/anidash_ai_emblem.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AiSettingsScreen extends StatefulWidget {
   const AiSettingsScreen({super.key});
@@ -24,7 +25,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     builder: (context) {
       final controller = TextEditingController(text: initial);
       return AlertDialog(
-        title: Text(title),
+        title: LocalizedText(title),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -35,11 +36,11 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Save'),
+            child: const LocalizedText('Save'),
           ),
         ],
       );
@@ -50,15 +51,17 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
   Widget build(BuildContext context) {
     final profiles = _registry.load();
     return Scaffold(
-      appBar: AppBar(title: const Text('AnyCore')),
+      appBar: AppBar(title: const LocalizedText('AnyCore')),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
           Card(
             child: SwitchListTile(
               secondary: const Icon(Icons.auto_awesome_rounded),
-              title: const Text('AnyCore assistant'),
-              subtitle: const Text('Show AI shortcuts throughout AniDash'),
+              title: const LocalizedText('AnyCore assistant'),
+              subtitle: const LocalizedText(
+                'Show AI shortcuts throughout AniDash',
+              ),
               value: _enabled,
               onChanged: (value) async {
                 await sharedPrefs.setBool(anyCoreEnabledKey, value);
@@ -74,8 +77,10 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                 size: 38,
                 animate: _animateLogo,
               ),
-              title: const Text('Logo animation'),
-              subtitle: const Text('Keep the AnyCore logo gently rotating'),
+              title: const LocalizedText('Logo animation'),
+              subtitle: const LocalizedText(
+                'Keep the AnyCore logo gently rotating',
+              ),
               value: _animateLogo,
               onChanged: (value) async {
                 await sharedPrefs.setBool(anyCoreLogoAnimationKey, value);
@@ -87,8 +92,8 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
           Card(
             child: ListTile(
               leading: const Icon(Icons.tune_rounded),
-              title: const Text('Global Instructions'),
-              subtitle: Text(
+              title: const LocalizedText('Global Instructions'),
+              subtitle: LocalizedText(
                 _registry.globalInstructions.isEmpty
                     ? 'Not set'
                     : _registry.globalInstructions,
@@ -109,7 +114,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 18, 4, 8),
-            child: Text(
+            child: LocalizedText(
               'AI Team',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
@@ -124,8 +129,10 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                       size: 48,
                       showStatus: true,
                     ),
-                    title: Text(profile.displayName),
-                    subtitle: Text(AssistantVisual.forId(profile.id).role),
+                    title: LocalizedText(profile.displayName),
+                    subtitle: LocalizedText(
+                      AssistantVisual.forId(profile.id).role,
+                    ),
                     trailing: TextButton(
                       onPressed: () async {
                         final value = await _editText(
@@ -138,14 +145,14 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                           setState(() {});
                         }
                       },
-                      child: const Text('Rename'),
+                      child: const LocalizedText('Rename'),
                     ),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.notes_rounded),
-                    title: const Text('Custom Instructions'),
-                    subtitle: Text(
+                    title: const LocalizedText('Custom Instructions'),
+                    subtitle: LocalizedText(
                       profile.customInstructions.isEmpty
                           ? 'Not set'
                           : profile.customInstructions,
@@ -174,16 +181,16 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  LocalizedText(
                     'Personalization Sources',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8),
-                  Text(
+                  LocalizedText(
                     'AniDash History • Ratings • Activity • MyAnimeList • AniList',
                   ),
                   SizedBox(height: 6),
-                  Text(
+                  LocalizedText(
                     'Only relevant summaries are shared. Login tokens, passwords and API keys are never sent.',
                     style: TextStyle(fontSize: 12),
                   ),

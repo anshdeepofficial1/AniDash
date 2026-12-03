@@ -9,14 +9,13 @@ import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/features/manga/view/manga_details_screen.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/shared/providers/settings/source_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class ExtensionCatalogScreen extends ConsumerStatefulWidget {
   final Source source;
 
-  const ExtensionCatalogScreen({
-    super.key,
-    required this.source,
-  });
+  const ExtensionCatalogScreen({super.key, required this.source});
 
   @override
   ConsumerState<ExtensionCatalogScreen> createState() =>
@@ -98,8 +97,10 @@ class _ExtensionCatalogScreenState
         setState(() {
           _popularList = finalPopular;
           _latestList = finalLatest;
-          _hasMorePopular = popularPages?.hasNextPage ?? (finalPopular.length >= 10);
-          _hasMoreLatest = latestPages?.hasNextPage ?? (finalLatest.length >= 10);
+          _hasMorePopular =
+              popularPages?.hasNextPage ?? (finalPopular.length >= 10);
+          _hasMoreLatest =
+              latestPages?.hasNextPage ?? (finalLatest.length >= 10);
           _isLoading = false;
           if (_popularList.isEmpty && _latestList.isEmpty) {
             _error =
@@ -219,10 +220,9 @@ class _ExtensionCatalogScreenState
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => MangaDetailsScreen(
-            manga: item,
-            mangaSource: widget.source,
-          ),
+          builder:
+              (_) =>
+                  MangaDetailsScreen(manga: item, mangaSource: widget.source),
         ),
       );
     } else {
@@ -237,10 +237,7 @@ class _ExtensionCatalogScreenState
           romaji: item.title,
           native: item.title,
         ),
-        coverImage: UniversalCoverImage(
-          large: item.cover,
-          medium: item.cover,
-        ),
+        coverImage: UniversalCoverImage(large: item.cover, medium: item.cover),
         description: item.description,
         format: 'TV',
       );
@@ -258,7 +255,9 @@ class _ExtensionCatalogScreenState
     if (isAlreadyActive) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${widget.source.name ?? "Extension"} is already active provider.'),
+          content: LocalizedText(
+            '${widget.source.name ?? "Extension"} is already active provider.',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -270,7 +269,9 @@ class _ExtensionCatalogScreenState
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Set ${widget.source.name ?? "Extension"} as active anime provider!'),
+        content: LocalizedText(
+          'Set ${widget.source.name ?? "Extension"} as active anime provider!',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -287,9 +288,10 @@ class _ExtensionCatalogScreenState
         activeSource?.name == widget.source.name;
 
     final isSearchActive = _searchController.text.trim().isNotEmpty;
-    final currentList = isSearchActive
-        ? _searchList
-        : (_selectedTabIndex == 0 ? _popularList : _latestList);
+    final currentList =
+        isSearchActive
+            ? _searchList
+            : (_selectedTabIndex == 0 ? _popularList : _latestList);
 
     return Scaffold(
       appBar: AppBar(
@@ -301,18 +303,18 @@ class _ExtensionCatalogScreenState
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: widget.source.iconUrl?.isNotEmpty == true
-                  ? CachedNetworkImage(
-                      imageUrl: widget.source.iconUrl!,
-                      width: 28,
-                      height: 28,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) => const Icon(
-                        Icons.extension,
-                        size: 20,
-                      ),
-                    )
-                  : const Icon(Icons.extension, size: 20),
+              child:
+                  widget.source.iconUrl?.isNotEmpty == true
+                      ? CachedNetworkImage(
+                        imageUrl: widget.source.iconUrl!,
+                        width: 28,
+                        height: 28,
+                        fit: BoxFit.cover,
+                        errorWidget:
+                            (_, __, ___) =>
+                                const Icon(Icons.extension, size: 20),
+                      )
+                      : const Icon(Icons.extension, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -320,7 +322,7 @@ class _ExtensionCatalogScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  LocalizedText(
                     widget.source.name ?? 'Extension Catalog',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -329,7 +331,7 @@ class _ExtensionCatalogScreenState
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(
+                  LocalizedText(
                     'v${widget.source.version ?? "1.0"} • ${widget.source.lang ?? "en"}',
                     style: TextStyle(
                       fontSize: 11,
@@ -343,9 +345,10 @@ class _ExtensionCatalogScreenState
         ),
         actions: [
           IconButton(
-            tooltip: isActiveProvider
-                ? 'Active Content Provider'
-                : 'Set as Active Provider',
+            tooltip:
+                isActiveProvider
+                    ? 'Active Content Provider'
+                    : 'Set as Active Provider',
             icon: Icon(
               isActiveProvider ? Icons.check_circle : Icons.radio_button_off,
               color: isActiveProvider ? colorScheme.primary : null,
@@ -355,10 +358,11 @@ class _ExtensionCatalogScreenState
           IconButton(
             tooltip: 'Extension Settings',
             icon: const Icon(Iconsax.setting_2),
-            onPressed: () => context.push(
-              '/settings/extensions/extension-preference',
-              extra: widget.source,
-            ),
+            onPressed:
+                () => context.push(
+                  '/settings/extensions/extension-preference',
+                  extra: widget.source,
+                ),
           ),
         ],
         forceMaterialTransparency: true,
@@ -380,24 +384,32 @@ class _ExtensionCatalogScreenState
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 decoration: InputDecoration(
-                  hintText: 'Search ${widget.source.name ?? "Extension"}...',
+                  hintText: AppLocalizationController.instance.translate(
+                    'Search ${widget.source.name ?? "Extension"}...',
+                  ),
                   prefixIcon: const Icon(Iconsax.search_normal),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            _searchController.clear();
-                            _executeSearch('');
-                          },
-                        )
-                      : null,
+                  suffixIcon:
+                      _searchController.text.isNotEmpty
+                          ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchController.clear();
+                              _executeSearch('');
+                            },
+                          )
+                          : null,
                   filled: true,
-                  fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  fillColor: colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ),
@@ -405,11 +417,14 @@ class _ExtensionCatalogScreenState
             // Tab Filter (Popular vs Latest) when not searching
             if (!isSearchActive)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 child: Row(
                   children: [
                     FilterChip(
-                      label: const Text('Popular'),
+                      label: const LocalizedText('Popular'),
                       selected: _selectedTabIndex == 0,
                       onSelected: (val) {
                         if (val) setState(() => _selectedTabIndex = 0);
@@ -418,7 +433,7 @@ class _ExtensionCatalogScreenState
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: const Text('Latest Updates'),
+                      label: const LocalizedText('Latest Updates'),
                       selected: _selectedTabIndex == 1,
                       onSelected: (val) {
                         if (val) setState(() => _selectedTabIndex = 1);
@@ -426,7 +441,7 @@ class _ExtensionCatalogScreenState
                       avatar: const Icon(Iconsax.clock, size: 16),
                     ),
                     const Spacer(),
-                    Text(
+                    LocalizedText(
                       '${currentList.length} items',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -438,120 +453,136 @@ class _ExtensionCatalogScreenState
 
             // Body Content
             Expanded(
-              child: _isLoading || _isSearching
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null && currentList.isEmpty
+              child:
+                  _isLoading || _isSearching
+                      ? const Center(child: CircularProgressIndicator())
+                      : _error != null && currentList.isEmpty
                       ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.error_outline, size: 48, color: colorScheme.error),
-                                const SizedBox(height: 12),
-                                Text(
-                                  _error!,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: colorScheme.onSurface),
-                                ),
-                                const SizedBox(height: 16),
-                                FilledButton.tonalIcon(
-                                  onPressed: _loadContent,
-                                  icon: const Icon(Icons.refresh),
-                                  label: const Text('Retry'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : currentList.isEmpty
-                          ? Center(
-                              child: Text(
-                                isSearchActive
-                                    ? 'No results found for "${_searchController.text.trim()}"'
-                                    : 'No items available in this category.',
-                                style: TextStyle(color: colorScheme.onSurfaceVariant),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 48,
+                                color: colorScheme.error,
                               ),
-                            )
-                          : NotificationListener<ScrollNotification>(
-                              onNotification: (scrollInfo) {
-                                if (scrollInfo.metrics.pixels >=
-                                        scrollInfo.metrics.maxScrollExtent - 200 &&
-                                    !_isLoadingMore) {
-                                  _loadMore();
-                                }
-                                return false;
-                              },
-                              child: GridView.builder(
-                                padding: const EdgeInsets.all(16),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  childAspectRatio: 0.62,
-                                  crossAxisSpacing: 12,
-                                  mainAxisSpacing: 12,
+                              const SizedBox(height: 12),
+                              LocalizedText(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: colorScheme.onSurface),
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton.tonalIcon(
+                                onPressed: _loadContent,
+                                icon: const Icon(Icons.refresh),
+                                label: const LocalizedText('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                      : currentList.isEmpty
+                      ? Center(
+                        child: LocalizedText(
+                          isSearchActive
+                              ? 'No results found for "${_searchController.text.trim()}"'
+                              : 'No items available in this category.',
+                          style: TextStyle(color: colorScheme.onSurfaceVariant),
+                        ),
+                      )
+                      : NotificationListener<ScrollNotification>(
+                        onNotification: (scrollInfo) {
+                          if (scrollInfo.metrics.pixels >=
+                                  scrollInfo.metrics.maxScrollExtent - 200 &&
+                              !_isLoadingMore) {
+                            _loadMore();
+                          }
+                          return false;
+                        },
+                        child: GridView.builder(
+                          padding: const EdgeInsets.all(16),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                childAspectRatio: 0.62,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                              ),
+                          itemCount:
+                              currentList.length + (_isLoadingMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index >= currentList.length) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                 ),
-                                itemCount: currentList.length + (_isLoadingMore ? 1 : 0),
-                                itemBuilder: (context, index) {
-                                  if (index >= currentList.length) {
-                                    return const Center(
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    );
-                                  }
+                              );
+                            }
 
-                                  final item = currentList[index];
-                                  final title = item.title ?? 'Unknown';
-                                  final coverUrl = item.cover ?? '';
+                            final item = currentList[index];
+                            final title = item.title ?? 'Unknown';
+                            final coverUrl = item.cover ?? '';
 
-                                  return InkWell(
-                                    onTap: () => _openDetails(item),
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(12),
-                                            child: Container(
-                                              color: colorScheme.surfaceContainerHighest,
-                                              width: double.infinity,
-                                              child: coverUrl.isNotEmpty
-                                                  ? CachedNetworkImage(
-                                                      imageUrl: coverUrl,
-                                                      fit: BoxFit.cover,
-                                                      errorWidget: (_, __, ___) =>
-                                                          const Center(
+                            return InkWell(
+                              onTap: () => _openDetails(item),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Container(
+                                        color:
+                                            colorScheme.surfaceContainerHighest,
+                                        width: double.infinity,
+                                        child:
+                                            coverUrl.isNotEmpty
+                                                ? CachedNetworkImage(
+                                                  imageUrl: coverUrl,
+                                                  fit: BoxFit.cover,
+                                                  errorWidget:
+                                                      (
+                                                        _,
+                                                        __,
+                                                        ___,
+                                                      ) => const Center(
                                                         child: Icon(
-                                                          Icons.movie_creation_outlined,
+                                                          Icons
+                                                              .movie_creation_outlined,
                                                           size: 32,
                                                         ),
                                                       ),
-                                                    )
-                                                  : const Center(
-                                                      child: Icon(
-                                                        Icons.movie_creation_outlined,
-                                                        size: 32,
-                                                      ),
-                                                    ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          title,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.2,
-                                          ),
-                                        ),
-                                      ],
+                                                )
+                                                : const Center(
+                                                  child: Icon(
+                                                    Icons
+                                                        .movie_creation_outlined,
+                                                    size: 32,
+                                                  ),
+                                                ),
+                                      ),
                                     ),
-                                  );
-                                },
+                                  ),
+                                  const SizedBox(height: 6),
+                                  LocalizedText(
+                                    title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                            );
+                          },
+                        ),
+                      ),
             ),
           ],
         ),

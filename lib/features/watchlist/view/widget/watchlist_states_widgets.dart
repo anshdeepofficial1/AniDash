@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class WatchlistErrorView extends StatelessWidget {
   final String message;
@@ -21,14 +22,14 @@ class WatchlistErrorView extends StatelessWidget {
           children: [
             Icon(Iconsax.warning_2, size: 64, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text(
+            LocalizedText(
               'Failed to load list',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            LocalizedText(
               message,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -39,7 +40,7 @@ class WatchlistErrorView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Iconsax.refresh),
-              label: const Text('Retry'),
+              label: const LocalizedText('Retry'),
             ),
           ],
         ),
@@ -76,14 +77,14 @@ class WatchlistEmptyState extends StatelessWidget {
             child: Icon(icon, size: 48, color: theme.colorScheme.primary),
           ),
           const SizedBox(height: 24),
-          Text(
+          LocalizedText(
             title,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             message,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -121,7 +122,7 @@ class WatchlistLoadingIndicator extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             'Loading more...',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(

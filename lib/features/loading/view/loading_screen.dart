@@ -7,6 +7,7 @@ import 'package:ani_dash/core/utils/app_logger.dart';
 import 'package:ani_dash/features/loading/view_model/initialization_notifier.dart';
 import 'package:ani_dash/core/services/update_scheduler.dart';
 import 'package:ani_dash/shared/providers/settings/update_settings_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 const List<String> _kAnimeQuotes = [
   '"Believe in yourself!" - Gurren Lagann',
@@ -208,7 +209,7 @@ class _QuoteRotatorState extends State<_QuoteRotator> {
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 500),
-      child: Text(
+      child: LocalizedText(
         _kAnimeQuotes[_index],
         key: ValueKey<int>(_index),
         style: TextStyle(
@@ -281,7 +282,7 @@ class _AnimatedProgressBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
+          LocalizedText(
             _getStatusText(status),
             style: TextStyle(
               color:
@@ -293,7 +294,7 @@ class _AnimatedProgressBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             '${(progress * 100).toInt()}%',
             style: TextStyle(
               color: colorScheme.onSurface.withValues(alpha: 0.5),
@@ -330,7 +331,7 @@ class _AppTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
+        LocalizedText(
           'AniDash',
           style: TextStyle(
             color: colorScheme.onSurface,
@@ -341,7 +342,7 @@ class _AppTitle extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+        LocalizedText(
           'Premium Anime Experience',
           style: TextStyle(
             color: colorScheme.onSurface.withValues(alpha: 0.7),
@@ -454,7 +455,7 @@ class _ErrorOverlay extends StatelessWidget {
             children: [
               Icon(Icons.error_outline, size: 48, color: colorScheme.error),
               const SizedBox(height: 16),
-              Text(
+              LocalizedText(
                 'Initialization Error',
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: colorScheme.error,
@@ -462,7 +463,7 @@ class _ErrorOverlay extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
+              LocalizedText(
                 errorMessage,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.8),
@@ -475,10 +476,13 @@ class _ErrorOverlay extends StatelessWidget {
                 children: [
                   OutlinedButton(
                     onPressed: () => SystemNavigator.pop(),
-                    child: const Text('Exit'),
+                    child: const LocalizedText('Exit'),
                   ),
                   const SizedBox(width: 16),
-                  FilledButton(onPressed: onRetry, child: const Text('Retry')),
+                  FilledButton(
+                    onPressed: onRetry,
+                    child: const LocalizedText('Retry'),
+                  ),
                 ],
               ),
             ],

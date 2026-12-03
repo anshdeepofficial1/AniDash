@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class VolumeBrightnessOverlay extends StatefulWidget {
   final bool isVolume;
@@ -122,7 +123,7 @@ class _VolumeBrightnessOverlayState extends State<VolumeBrightnessOverlay> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
+              LocalizedText(
                 '$percent%',
                 style: TextStyle(
                   color: Colors.white,

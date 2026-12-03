@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:ani_dash/core/constants/anidash_go.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AniDashGoShowcaseDialog extends StatelessWidget {
   const AniDashGoShowcaseDialog({super.key});
@@ -38,13 +39,13 @@ class AniDashGoShowcaseDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      LocalizedText(
                         'AniDash Go on the web',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      const LocalizedText(
                         'Use AniDash from a desktop, laptop, tablet, or any modern browser without installing the Android app.',
                       ),
                       const SizedBox(height: 20),
@@ -84,7 +85,7 @@ class AniDashGoShowcaseDialog extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: _openWebsite,
                           icon: const Icon(Icons.open_in_new_rounded),
-                          label: const Text('Go to the Website'),
+                          label: const LocalizedText('Go to the Website'),
                         ),
                       ),
                     ],
@@ -130,13 +131,13 @@ class AniDashGoShowcaseDialog extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             'Introducing AniDash Go',
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          Text(
+                          LocalizedText(
                             'AniDash, now available in your browser',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colors.onSurfaceVariant,
@@ -191,7 +192,7 @@ class AniDashGoShowcaseDialog extends StatelessWidget {
                             ],
                             const SizedBox(width: 6),
                             const Expanded(
-                              child: Text(
+                              child: LocalizedText(
                                 'anidashgo.vercel.app',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -223,7 +224,7 @@ class AniDashGoShowcaseDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                LocalizedText(
                   'Open the website on a PC and connect the same tracker account to keep supported watch progress and lists aligned.',
                   style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                 ),
@@ -235,16 +236,16 @@ class AniDashGoShowcaseDialog extends StatelessWidget {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Not now'),
+                      child: const LocalizedText('Not now'),
                     ),
                     OutlinedButton(
                       onPressed: () => _showMoreInfo(context),
-                      child: const Text('More Info'),
+                      child: const LocalizedText('More Info'),
                     ),
                     FilledButton.icon(
                       onPressed: _openWebsite,
                       icon: const Icon(Icons.open_in_new_rounded),
-                      label: const Text('Go to the Website'),
+                      label: const LocalizedText('Go to the Website'),
                     ),
                   ],
                 ),
@@ -280,9 +281,12 @@ class _FeatureDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              LocalizedText(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 3),
-              Text(body),
+              LocalizedText(body),
             ],
           ),
         ),

@@ -8,6 +8,7 @@ import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
 import 'package:ani_dash/features/watch/view_model/player/player_ui_controller.dart';
 import 'package:ani_dash/features/watch/view_model/episode_stream_provider.dart';
 import 'package:ani_dash/shared/providers/settings/player_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class FloatingSkipButtonOverlay extends ConsumerStatefulWidget {
   const FloatingSkipButtonOverlay({super.key});
@@ -252,7 +253,7 @@ class _FloatingSkipButtonOverlayState
                             color: accentColor,
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          LocalizedText(
                             label,
                             style: const TextStyle(
                               color: Colors.white,

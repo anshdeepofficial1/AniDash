@@ -27,6 +27,7 @@ import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
 import 'package:ani_dash/router/desktop/windows_caption_buttons.dart';
 import 'package:ani_dash/helpers/ui.dart';
 import 'package:ani_dash/shared/providers/settings/player_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class LocalPlayerScreen extends ConsumerStatefulWidget {
   final DownloadItem item;
@@ -123,24 +124,34 @@ class _LocalPlayerScreenState extends ConsumerState<LocalPlayerScreen>
           final fname = p.basename(f.path);
           final ext = p.extension(f.path).toLowerCase();
           return fname.startsWith(baseName) &&
-              (ext == '.vtt' || ext == '.srt' || ext == '.ass' || ext == '.ssa');
+              (ext == '.vtt' ||
+                  ext == '.srt' ||
+                  ext == '.ass' ||
+                  ext == '.ssa');
         });
         for (final sidecar in sidecars) {
           final uriStr = sidecar.uri.toString();
-          if (!localSubtitles.any((s) => s.url == uriStr || s.url == sidecar.path)) {
+          if (!localSubtitles.any(
+            (s) => s.url == uriStr || s.url == sidecar.path,
+          )) {
             final fname = p.basenameWithoutExtension(sidecar.path);
             final parts = fname.split('.');
-            final langName = parts.length > 2 ? parts[parts.length - 2] : 'Subtitle';
-            localSubtitles.add(Subtitle(lang: langName, url: sidecar.uri.toString()));
+            final langName =
+                parts.length > 2 ? parts[parts.length - 2] : 'Subtitle';
+            localSubtitles.add(
+              Subtitle(lang: langName, url: sidecar.uri.toString()),
+            );
           }
         }
       }
     } catch (_) {}
 
-    ref.read(episodeDataProvider.notifier).setLocalPlaybackState(
-      episode: _currentItem.episodeNumber,
-      subtitles: localSubtitles,
-    );
+    ref
+        .read(episodeDataProvider.notifier)
+        .setLocalPlaybackState(
+          episode: _currentItem.episodeNumber,
+          subtitles: localSubtitles,
+        );
 
     // 2. Populate episodes for panel
     final title = _currentItem.animeTitle.trim().toLowerCase();
@@ -188,10 +199,14 @@ class _LocalPlayerScreenState extends ConsumerState<LocalPlayerScreen>
         Intro? intro;
         Intro? outro;
         if (map['intro'] is Map) {
-          intro = Intro.fromJson(Map<String, dynamic>.from(map['intro'] as Map));
+          intro = Intro.fromJson(
+            Map<String, dynamic>.from(map['intro'] as Map),
+          );
         }
         if (map['outro'] is Map) {
-          outro = Intro.fromJson(Map<String, dynamic>.from(map['outro'] as Map));
+          outro = Intro.fromJson(
+            Map<String, dynamic>.from(map['outro'] as Map),
+          );
         }
         if (intro != null || outro != null) {
           ref
@@ -260,7 +275,8 @@ class _LocalPlayerScreenState extends ConsumerState<LocalPlayerScreen>
         (s) =>
             s.interval != null &&
             (s.skipType == SkipType.ed ||
-                (s.skipType == SkipType.mixed && s.interval!.startTime > 300)) &&
+                (s.skipType == SkipType.mixed &&
+                    s.interval!.startTime > 300)) &&
             posSec >= s.interval!.startTime.toInt() &&
             posSec <= s.interval!.endTime.toInt(),
       );
@@ -532,13 +548,16 @@ class _LocalPlayerScreenState extends ConsumerState<LocalPlayerScreen>
                             if (context.mounted) Navigator.pop(context);
                           },
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Container(height: 16, width: 1, color: Colors.white24),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: LocalizedText(
                             '${_currentItem.animeTitle} - ${_currentItem.episodeTitle}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

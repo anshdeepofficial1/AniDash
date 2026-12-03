@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SponsorDialog extends StatelessWidget {
   const SponsorDialog({super.key});
@@ -35,7 +36,7 @@ class SponsorDialog extends StatelessWidget {
         ),
         child: const Icon(Iconsax.coffee, color: Color(0xFFFFDD00), size: 34),
       ),
-      title: const Text(
+      title: const LocalizedText(
         'Sponsor AniDash 💖☕',
         textAlign: TextAlign.center,
         style: TextStyle(fontWeight: FontWeight.bold),
@@ -45,7 +46,7 @@ class SponsorDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            LocalizedText(
               'AniDash is crafted with love as a 100% free, open-source, and ad-free anime platform. 🎬✨\n\n'
               'Maintaining scrapers, fast streams, and continuous updates requires significant ongoing server resources and dedication. As an independent solo developer, keeping AniDash alive and ad-free relies directly on community sponsorships.\n\n'
               'Sponsor this project so that it can always be continued without any interference. If community sponsorships cannot cover ongoing operational costs, ads may unfortunately have to be introduced to sustain the project.\n\n'
@@ -80,7 +81,7 @@ class SponsorDialog extends StatelessWidget {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text(
+                        content: LocalizedText(
                           'UPI ID copied! Open your UPI app (GPay/PhonePe/Paytm) to sponsor.',
                         ),
                       ),
@@ -100,13 +101,13 @@ class SponsorDialog extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            LocalizedText(
                               'UPI Direct (GPay, PhonePe, Paytm)',
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            Text(
+                            LocalizedText(
                               upiId,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.primary,
@@ -154,7 +155,7 @@ class SponsorDialog extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: LocalizedText(
                           'Buy Me a Coffee',
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -199,7 +200,7 @@ class SponsorDialog extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: LocalizedText(
                           'GitHub Sponsor',
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -223,7 +224,7 @@ class SponsorDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(
+          child: LocalizedText(
             'Sponsor Later',
             style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
@@ -251,7 +252,7 @@ class SponsorDialog extends StatelessWidget {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text(
+                  content: LocalizedText(
                     'UPI ID copied! Open your UPI app (GPay/PhonePe/Paytm) to sponsor.',
                   ),
                 ),
@@ -259,7 +260,7 @@ class SponsorDialog extends StatelessWidget {
             }
           },
           icon: const Icon(Icons.favorite_rounded, size: 18),
-          label: const Text(
+          label: const LocalizedText(
             'Sponsor Now',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),

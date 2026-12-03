@@ -5,11 +5,17 @@ import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_news.dart';
 import 'package:ani_dash/features/news/view/news_detail_screen.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NewsCompactCard extends ConsumerWidget {
   final UniversalNews news;
+  final bool comfortable;
 
-  const NewsCompactCard({super.key, required this.news});
+  const NewsCompactCard({
+    super.key,
+    required this.news,
+    this.comfortable = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,8 +25,15 @@ class NewsCompactCard extends ConsumerWidget {
     return Opacity(
       opacity: news.isRead ? 0.7 : 1.0,
       child: Card(
-        margin: const EdgeInsets.only(bottom: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        color: scheme.surfaceContainer.withValues(alpha: 0.78),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
@@ -32,14 +45,14 @@ class NewsCompactCard extends ConsumerWidget {
               ),
             );
           },
-          child: SizedBox(
-            height: 100,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: comfortable ? 132 : 104),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Image Section
                 SizedBox(
-                  width: 100,
-                  height: double.infinity,
+                  width: comfortable ? 150 : 108,
                   child:
                       news.imageUrl != null
                           ? CachedNetworkImage(
@@ -49,43 +62,104 @@ class NewsCompactCard extends ConsumerWidget {
                             errorWidget:
                                 (context, url, error) => Container(
                                   color: scheme.surfaceContainerHighest,
-                                  child: const Icon(Iconsax.image),
+                                  child: Icon(
+                                    Iconsax.image,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
                           )
                           : Container(
                             color: scheme.surfaceContainerHighest,
-                            child: const Icon(Iconsax.image),
+                            child: Icon(
+                              Iconsax.image,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                 ),
 
                 // Content Section
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(comfortable ? 16 : 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        if (news.category != null &&
+                            news.category!.trim().isNotEmpty) ...[
+                          LocalizedText(
+                            news.category!.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        LocalizedText(
                           news.title ?? 'No Title',
-                          maxLines: 2,
+                          maxLines: comfortable ? 3 : 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
                           ),
                         ),
+                        if (comfortable &&
+                            news.excerpt != null &&
+                            news.excerpt!.trim().isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          LocalizedText(
+                            news.excerpt!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                         if (news.displayDate != null ||
                             news.sourceName != null) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            [
-                              if (news.sourceName != null) news.sourceName!,
-                              if (news.displayDate != null) news.displayDate!,
-                            ].join(' | '),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                news.isRead
+                                    ? Icons.done_rounded
+                                    : Icons.fiber_manual_record_rounded,
+                                size: 12,
+                                color:
+                                    news.isRead
+                                        ? scheme.outline
+                                        : scheme.primary,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: LocalizedText(
+                                  [
+                                    if (news.sourceName != null)
+                                      news.sourceName!,
+                                    if (news.displayDate != null)
+                                      news.displayDate!,
+                                  ].join(' • '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 18,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ],
                           ),
                         ],
                       ],

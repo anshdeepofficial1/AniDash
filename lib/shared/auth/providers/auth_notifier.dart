@@ -246,10 +246,28 @@ class Auth extends _$Auth {
     final token = await _secureStorage.read(key: 'mal-token');
     if (token?.isNotEmpty != true) return;
 
+    // Restore the last known profile immediately. A temporary MAL outage must
+    // not make an existing account appear signed out or erase its credentials.
+    final cachedUserJson = sharedPrefs.getString('mal-user-cache');
+    if (cachedUserJson != null && cachedUserJson.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(cachedUserJson) as Map<String, dynamic>;
+        state = state.copyWith(
+          malAccessToken: token,
+          malUser: _buildMalUser(decoded),
+        );
+      } catch (_) {
+        state = state.copyWith(malAccessToken: token);
+      }
+    } else {
+      state = state.copyWith(malAccessToken: token);
+    }
+
     state = state.copyWith(malLoading: true);
     try {
       final profile = await _malAuthService.getUserProfile(token!);
       if (profile != null) {
+        await sharedPrefs.setString('mal-user-cache', jsonEncode(profile));
         state = state.copyWith(
           malAccessToken: token,
           malUser: _buildMalUser(profile),
@@ -262,16 +280,20 @@ class Auth extends _$Auth {
             state.malAccessToken!,
           );
           if (retryProfile != null) {
+            await sharedPrefs.setString(
+              'mal-user-cache',
+              jsonEncode(retryProfile),
+            );
             state = state.copyWith(malUser: _buildMalUser(retryProfile));
-          } else {
-            await logout(AuthPlatform.mal);
           }
-        } else {
-          await logout(AuthPlatform.mal);
         }
       }
-    } catch (_) {
-      await logout(AuthPlatform.mal);
+    } catch (error, stack) {
+      AppLogger.w(
+        '[MAL] Could not validate the saved session; keeping it for retry.',
+        error,
+        stack,
+      );
     } finally {
       state = state.copyWith(malLoading: false);
     }
@@ -286,33 +308,50 @@ class Auth extends _$Auth {
       final tokenData = await _malAuthService.getAccessToken(code);
       if (tokenData == null) return;
 
-      final accesToken = tokenData['access_token'];
+      final accessToken = tokenData['access_token']?.toString();
+      if (accessToken == null || accessToken.isEmpty) {
+        AppLogger.e('[MAL] Access token was empty in token response.');
+        return;
+      }
 
-      await _secureStorage.write(key: 'mal-token', value: accesToken);
-      await _secureStorage.write(
-        key: 'mal-refresh-token',
-        value: tokenData['refresh_token'],
+      await _secureStorage.write(key: 'mal-token', value: accessToken);
+      final refreshToken = tokenData['refresh_token']?.toString();
+      if (refreshToken?.isNotEmpty == true) {
+        await _secureStorage.write(
+          key: 'mal-refresh-token',
+          value: refreshToken,
+        );
+      }
+
+      // Keep the valid OAuth session even if the profile endpoint is briefly
+      // unavailable. The profile is enriched now or during the next startup.
+      state = state.copyWith(
+        malAccessToken: accessToken,
+        activePlatform: AuthPlatform.mal,
       );
 
-      final profile = await _malAuthService.getUserProfile(accesToken);
+      final profile = await _malAuthService.getUserProfile(accessToken);
       if (profile != null) {
+        await sharedPrefs.setString('mal-user-cache', jsonEncode(profile));
         await sharedPrefs.setBool('is_onboarded', true);
         // Login to Commentum
         try {
           await commentumClient.login(
             CommentumProvider.myanimelist,
-            accesToken,
+            accessToken,
           );
         } catch (e) {
           debugPrint('Failed to login to Commentum with MAL: $e');
         }
 
         state = state.copyWith(
-          malAccessToken: accesToken,
+          malAccessToken: accessToken,
           malUser: _buildMalUser(profile),
           activePlatform: AuthPlatform.mal,
         );
       }
+    } catch (error, stack) {
+      AppLogger.e('[MAL] Unexpected error during login flow', error, stack);
     } finally {
       state = state.copyWith(malLoading: false);
     }
@@ -351,6 +390,7 @@ class Auth extends _$Auth {
       case AuthPlatform.mal:
         await _secureStorage.delete(key: 'mal-token');
         await _secureStorage.delete(key: 'mal-refresh-token');
+        await sharedPrefs.remove('mal-user-cache');
         await commentumClient.logout(CommentumProvider.myanimelist);
         state = state.copyWith(malAccessToken: null, malUser: null);
         break;
@@ -379,7 +419,6 @@ class Auth extends _$Auth {
     try {
       final refreshToken = await _secureStorage.read(key: 'mal-refresh-token');
       if (refreshToken == null) {
-        await logout(AuthPlatform.mal);
         return false;
       }
 
@@ -396,11 +435,10 @@ class Auth extends _$Auth {
         );
         return true;
       } else {
-        await logout(AuthPlatform.mal);
         return false;
       }
     } catch (e) {
-      await logout(AuthPlatform.mal);
+      AppLogger.w('[MAL] Token refresh failed; retaining saved session: $e');
       return false;
     }
   }

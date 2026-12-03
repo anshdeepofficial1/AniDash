@@ -9,6 +9,7 @@ import 'package:ani_dash/features/downloads/view_model/downloads_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/download_settings_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DownloadSettingsScreen extends ConsumerWidget {
   const DownloadSettingsScreen({super.key});
@@ -25,7 +26,7 @@ class DownloadSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Download Settings'),
+        title: const LocalizedText('Download Settings'),
         forceMaterialTransparency: true,
       ),
       body: ListView(
@@ -58,20 +59,23 @@ class DownloadSettingsScreen extends ConsumerWidget {
                   onTap: () {
                     showDialog(
                       context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Download Storage Location'),
-                        content: const Text(
-                          'By default, downloads are saved in AniDash\'s private internal storage to protect them from accidental system cleaner deletion.\n\n'
-                          'Because this is private app data, phone File Managers cannot see the files directly.\n\n'
-                          'To save episodes to your phone\'s public \'Download\' or \'Movies\' folder where your File Manager can browse and share them, enable \'Custom Download Path\' above and choose your desired folder.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: const Text('Got it'),
+                      builder:
+                          (ctx) => AlertDialog(
+                            title: const LocalizedText(
+                              'Download Storage Location',
+                            ),
+                            content: const LocalizedText(
+                              'By default, downloads are saved in AniDash\'s private internal storage to protect them from accidental system cleaner deletion.\n\n'
+                              'Because this is private app data, phone File Managers cannot see the files directly.\n\n'
+                              'To save episodes to your phone\'s public \'Download\' or \'Movies\' folder where your File Manager can browse and share them, enable \'Custom Download Path\' above and choose your desired folder.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const LocalizedText('Got it'),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
                     );
                   },
                 ),
@@ -105,7 +109,7 @@ class DownloadSettingsScreen extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
+                              content: LocalizedText(
                                 'Download directory set to $selectedDirectory',
                               ),
                               behavior: SnackBarBehavior.floating,
@@ -121,15 +125,21 @@ class DownloadSettingsScreen extends ConsumerWidget {
                         try {
                           final extDirs = await getExternalStorageDirectories();
                           if (extDirs != null) {
-                            final match = RegExp(r'/storage/([A-Fa-f0-9]{4}-[A-Fa-f0-9]{4})')
-                                .firstMatch(selectedDirectory);
+                            final match = RegExp(
+                              r'/storage/([A-Fa-f0-9]{4}-[A-Fa-f0-9]{4})',
+                            ).firstMatch(selectedDirectory);
                             if (match != null) {
                               final sdId = match.group(1)!;
-                              final sdDir = extDirs.where((d) => d.path.contains(sdId)).firstOrNull;
+                              final sdDir =
+                                  extDirs
+                                      .where((d) => d.path.contains(sdId))
+                                      .firstOrNull;
                               if (sdDir != null) {
                                 final appSdTarget = '${sdDir.path}/AniDash';
                                 final targetDir = Directory(appSdTarget);
-                                if (!targetDir.existsSync()) targetDir.createSync(recursive: true);
+                                if (!targetDir.existsSync()) {
+                                  targetDir.createSync(recursive: true);
+                                }
                                 final test = File('$appSdTarget/.shonenx_test');
                                 test.writeAsStringSync('ok');
                                 test.deleteSync();
@@ -145,7 +155,7 @@ class DownloadSettingsScreen extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
+                              content: LocalizedText(
                                 'Set to writable SD Card folder: $sdCardPath',
                               ),
                               behavior: SnackBarBehavior.floating,
@@ -156,7 +166,7 @@ class DownloadSettingsScreen extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
+                              content: LocalizedText(
                                 'Selected directory is not writable. Please pick an accessible folder.',
                               ),
                               backgroundColor: Colors.red,
@@ -176,7 +186,12 @@ class DownloadSettingsScreen extends ConsumerWidget {
                 value: settings.folderStructure,
                 items:
                     ['Anime/Episode', 'Anime', 'Flat']
-                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e,
+                            child: LocalizedText(e),
+                          ),
+                        )
                         .toList(),
                 onChanged: (val) {
                   if (val != null) notifier.setFolderStructure(val);
@@ -186,16 +201,18 @@ class DownloadSettingsScreen extends ConsumerWidget {
                 icon: Icon(Iconsax.trash, color: colorScheme.primary),
                 accent: colorScheme.primary,
                 title: 'Clean Temporary Files',
-                description: 'Remove leftover segment caches and incomplete downloads',
+                description:
+                    'Remove leftover segment caches and incomplete downloads',
                 onTap: () async {
-                  final freed = await ref
-                      .read(downloadsProvider.notifier)
-                      .cleanTemporaryFiles();
+                  final freed =
+                      await ref
+                          .read(downloadsProvider.notifier)
+                          .cleanTemporaryFiles();
                   if (context.mounted) {
                     final freedMB = (freed / 1024 / 1024).toStringAsFixed(1);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
+                        content: LocalizedText(
                           freed > 0
                               ? 'Cleaned temporary files. Freed $freedMB MB'
                               : 'No temporary files found.',
@@ -298,21 +315,45 @@ class DownloadSettingsScreen extends ConsumerWidget {
                       'Used when this server is available for the episode',
                   value: settings.preferredServerId,
                   items: const [
-                    DropdownMenuItem(value: 'auto', child: Text('Automatic')),
-                    DropdownMenuItem(value: 'megaplay', child: Text('Momo')),
-                    DropdownMenuItem(value: 'zokoanime', child: Text('Zoko')),
-                    DropdownMenuItem(value: 'animegg', child: Text('Gigi')),
-                    DropdownMenuItem(value: 'anineko', child: Text('Neko')),
+                    DropdownMenuItem(
+                      value: 'auto',
+                      child: LocalizedText('Automatic'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'megaplay',
+                      child: LocalizedText('Momo'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'zokoanime',
+                      child: LocalizedText('Zoko'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'animegg',
+                      child: LocalizedText('Gigi'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'anineko',
+                      child: LocalizedText('Neko'),
+                    ),
                     DropdownMenuItem(
                       value: 'megacloud',
-                      child: Text('Megacloud'),
+                      child: LocalizedText('Megacloud'),
                     ),
-                    DropdownMenuItem(value: 'hd-1', child: Text('HD-1')),
-                    DropdownMenuItem(value: 'hd-2', child: Text('HD-2')),
-                    DropdownMenuItem(value: 'anikoto', child: Text('Anikoto')),
+                    DropdownMenuItem(
+                      value: 'hd-1',
+                      child: LocalizedText('HD-1'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'hd-2',
+                      child: LocalizedText('HD-2'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'anikoto',
+                      child: LocalizedText('Anikoto'),
+                    ),
                     DropdownMenuItem(
                       value: 'animepahe',
-                      child: Text('AnimePahe'),
+                      child: LocalizedText('AnimePahe'),
                     ),
                   ],
                   onChanged: (val) {
@@ -323,16 +364,17 @@ class DownloadSettingsScreen extends ConsumerWidget {
                   icon: Icon(Iconsax.translate),
                   accent: colorScheme.primary,
                   title: 'Default Audio Track',
-                  description: 'Preferred audio track for playback and downloads',
+                  description:
+                      'Preferred audio track for playback and downloads',
                   value: settings.preferredLanguage,
                   items: const [
                     DropdownMenuItem(
                       value: 'sub',
-                      child: Text('Subtitled / Original (SUB)'),
+                      child: LocalizedText('Subtitled / Original (SUB)'),
                     ),
                     DropdownMenuItem(
                       value: 'dub',
-                      child: Text('Dubbed (DUB)'),
+                      child: LocalizedText('Dubbed (DUB)'),
                     ),
                   ],
                   onChanged: (val) {
@@ -352,13 +394,19 @@ class DownloadSettingsScreen extends ConsumerWidget {
                   items: const [
                     DropdownMenuItem(
                       value: '1080p',
-                      child: Text('1080p (FHD)'),
+                      child: LocalizedText('1080p (FHD)'),
                     ),
-                    DropdownMenuItem(value: '720p', child: Text('720p (HD)')),
-                    DropdownMenuItem(value: '480p', child: Text('480p (SD)')),
+                    DropdownMenuItem(
+                      value: '720p',
+                      child: LocalizedText('720p (HD)'),
+                    ),
+                    DropdownMenuItem(
+                      value: '480p',
+                      child: LocalizedText('480p (SD)'),
+                    ),
                     DropdownMenuItem(
                       value: '360p',
-                      child: Text('360p (Data Saver)'),
+                      child: LocalizedText('360p (Data Saver)'),
                     ),
                   ],
                   onChanged: (val) {

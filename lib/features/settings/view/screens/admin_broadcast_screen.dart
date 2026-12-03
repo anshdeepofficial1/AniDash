@@ -5,6 +5,8 @@ import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class AdminBroadcastScreen extends ConsumerStatefulWidget {
   const AdminBroadcastScreen({super.key});
@@ -82,7 +84,7 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             error is DeveloperVerificationUnavailable
                 ? error.toString()
                 : blocked
@@ -125,7 +127,9 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Announcement sent to all users.')),
+        const SnackBar(
+          content: LocalizedText('Announcement sent to all users.'),
+        ),
       );
       _title.clear();
       _message.clear();
@@ -133,7 +137,9 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          content: LocalizedText(
+            error.toString().replaceFirst('Exception: ', ''),
+          ),
         ),
       );
     } finally {
@@ -145,20 +151,22 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     if (!_isDeveloper || _blocked) {
-      return const Scaffold(body: Center(child: Text('Access unavailable')));
+      return const Scaffold(
+        body: Center(child: LocalizedText('Access unavailable')),
+      );
     }
     if (_checkingAccess) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (!_unlocked) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Developer Verification')),
+        appBar: AppBar(title: const LocalizedText('Developer Verification')),
         body: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             const Icon(Iconsax.security_safe, size: 56),
             const SizedBox(height: 20),
-            const Text(
+            const LocalizedText(
               'Enter your one-time four-digit developer PIN.',
               textAlign: TextAlign.center,
             ),
@@ -170,22 +178,26 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
               maxLength: 4,
               textAlign: TextAlign.center,
               decoration: InputDecoration(
-                labelText: 'Developer PIN',
-                helperText: '$_remainingAttempts attempts remaining',
+                labelText: AppLocalizationController.instance.translate(
+                  'Developer PIN',
+                ),
+                helperText: AppLocalizationController.instance.translate(
+                  '$_remainingAttempts attempts remaining',
+                ),
                 border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _loading ? null : _unlock,
-              child: const Text('Verify'),
+              child: const LocalizedText('Verify'),
             ),
           ],
         ),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Developer Broadcast')),
+      appBar: AppBar(title: const LocalizedText('Developer Broadcast')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -237,7 +249,7 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          Text(
+          LocalizedText(
             'Activity totals are anonymous aggregates. Names and watch history are never included.',
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
@@ -245,8 +257,10 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
           TextField(
             controller: _title,
             maxLength: 80,
-            decoration: const InputDecoration(
-              labelText: 'Notification title',
+            decoration: InputDecoration(
+              labelText: AppLocalizationController.instance.translate(
+                'Notification title',
+              ),
               border: OutlineInputBorder(),
             ),
           ),
@@ -256,8 +270,10 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
             maxLength: 1000,
             minLines: 4,
             maxLines: 8,
-            decoration: const InputDecoration(
-              labelText: 'Message for all users',
+            decoration: InputDecoration(
+              labelText: AppLocalizationController.instance.translate(
+                'Message for all users',
+              ),
               border: OutlineInputBorder(),
             ),
           ),
@@ -271,10 +287,10 @@ class _AdminBroadcastScreenState extends ConsumerState<AdminBroadcastScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                     : const Icon(Iconsax.send_1),
-            label: const Text('Send to all installed apps'),
+            label: const LocalizedText('Send to all installed apps'),
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             'Only your approved AniList account can open this page or send messages.',
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
@@ -306,11 +322,11 @@ class _StatCard extends StatelessWidget {
           children: [
             Icon(icon, color: colors.primary),
             const SizedBox(height: 12),
-            Text(
+            LocalizedText(
               value?.toString() ?? '—',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            Text(label),
+            LocalizedText(label),
           ],
         ),
       ),

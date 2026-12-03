@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class MangaCard extends StatelessWidget {
   final UniversalMedia? anime;
@@ -114,7 +115,7 @@ class MangaCard extends StatelessWidget {
                             bottom: BorderSide(color: Colors.white, width: 2),
                           ),
                         ),
-                        child: const Text(
+                        child: const LocalizedText(
                           '18+',
                           style: TextStyle(
                             color: Colors.white,
@@ -143,7 +144,7 @@ class MangaCard extends StatelessWidget {
                             bottom: BorderSide(color: Colors.white, width: 2),
                           ),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           '${anime!.averageScore}',
                           style: const TextStyle(
                             color: Colors.white,
@@ -163,7 +164,7 @@ class MangaCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   (anime?.title.english ?? anime?.title.romaji ?? 'Unknown')
                       .toUpperCase(),
                   maxLines: 2,
@@ -187,7 +188,7 @@ class MangaCard extends StatelessWidget {
                     color: Colors.black,
                     borderRadius: BorderRadius.circular(2),
                   ),
-                  child: Text(
+                  child: LocalizedText(
                     anime?.episodes != null
                         ? 'VOL. ${anime!.episodes}'
                         : 'VOLUMES TBA',

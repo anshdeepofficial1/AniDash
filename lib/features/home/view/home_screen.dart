@@ -30,6 +30,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ani_dash/shared/providers/settings/ui_notifier.dart';
 import 'package:ani_dash/shared/ui/adaptive_media_skeleton.dart';
 import 'package:ani_dash/core/services/feedback_service.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -107,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(message),
+              content: LocalizedText(message),
               action: SnackBarAction(
                 label: 'VIEW',
                 onPressed: () => context.push('/news'),
@@ -420,7 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 }
 
                 if (state.error != null)
-                  return Center(child: Text('Error: ${state.error}'));
+                  return Center(child: LocalizedText('Error: ${state.error}'));
 
                 final home = state.homePage;
                 if (home == null) return const SizedBox.shrink();

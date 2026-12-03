@@ -8,6 +8,7 @@ import 'package:ani_dash/core/tasks/episode_release_task.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/notification_settings_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
@@ -24,7 +25,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Notifications'),
+        title: const LocalizedText('Notifications'),
         forceMaterialTransparency: true,
         actions: [
           IconButton(
@@ -37,7 +38,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
+                      content: LocalizedText(
                         'Notification permission is disabled in system settings.',
                       ),
                       behavior: SnackBarBehavior.floating,
@@ -52,7 +53,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Test notification sent.'),
+                    content: LocalizedText('Test notification sent.'),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -142,7 +143,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
               onTap: () async {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Checking latest releases...'),
+                    content: LocalizedText('Checking latest releases...'),
                     duration: Duration(seconds: 1),
                     behavior: SnackBarBehavior.floating,
                   ),
@@ -176,7 +177,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                                         res.success ? Colors.green : Colors.red,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
+                                  LocalizedText(
                                     res.success
                                         ? 'Check Completed'
                                         : 'Check Failed',
@@ -188,21 +189,23 @@ class NotificationSettingsScreen extends ConsumerWidget {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              Text(
+                              LocalizedText(
                                 '• AniList Query Status: ${res.success ? "Success" : "Failed"}',
                               ),
-                              Text(
+                              LocalizedText(
                                 '• Total Airing Schedules: ${res.schedulesReturned}',
                               ),
-                              Text(
+                              LocalizedText(
                                 '• Relevant Watching Titles: ${res.relevantCount}',
                               ),
-                              Text('• Notifications Sent: ${res.sentCount}'),
-                              Text(
+                              LocalizedText(
+                                '• Notifications Sent: ${res.sentCount}',
+                              ),
+                              LocalizedText(
                                 '• Duplicates Suppressed: ${res.duplicateSuppressed}',
                               ),
                               const SizedBox(height: 8),
-                              Text(
+                              LocalizedText(
                                 res.message,
                                 style: TextStyle(
                                   color:

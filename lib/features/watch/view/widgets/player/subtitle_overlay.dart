@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/features/settings/utils/subtitle_utils.dart';
 import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
 import 'package:ani_dash/shared/providers/settings/subtitle_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SubtitleOverlay extends ConsumerWidget {
   const SubtitleOverlay({super.key});
@@ -28,11 +29,12 @@ class SubtitleOverlay extends ConsumerWidget {
         top: subtitleStyle.position == 3 ? margin : 10.0,
       ),
       child: Align(
-        alignment: subtitleStyle.position == 1
-            ? Alignment.bottomCenter
-            : subtitleStyle.position == 2
-            ? Alignment.center
-            : Alignment.topCenter,
+        alignment:
+            subtitleStyle.position == 1
+                ? Alignment.bottomCenter
+                : subtitleStyle.position == 2
+                ? Alignment.center
+                : Alignment.topCenter,
         child: Container(
           decoration: BoxDecoration(
             color: Color(
@@ -43,7 +45,7 @@ class SubtitleOverlay extends ConsumerWidget {
           child: Stack(
             children: [
               if (subtitleStyle.outlineWidth > 0)
-                Text(
+                LocalizedText(
                   subtitleStyle.forceUppercase
                       ? subtitleText.toUpperCase()
                       : subtitleText,
@@ -53,7 +55,7 @@ class SubtitleOverlay extends ConsumerWidget {
                     stroke: true,
                   ),
                 ),
-              Text(
+              LocalizedText(
                 subtitleStyle.forceUppercase
                     ? subtitleText.toUpperCase()
                     : subtitleText,

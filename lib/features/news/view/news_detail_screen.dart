@@ -5,6 +5,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_news.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NewsDetailScreen extends ConsumerStatefulWidget {
   final UniversalNews news;
@@ -31,9 +32,9 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not launch $url')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: LocalizedText('Could not launch $url')),
+        );
       }
     }
   }
@@ -126,7 +127,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                           color: scheme.primary,
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        LocalizedText(
                           [
                                 if (widget.news.sourceName != null)
                                   widget.news.sourceName!,
@@ -151,7 +152,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                   const SizedBox(height: 16),
 
                   // Title
-                  Text(
+                  LocalizedText(
                     widget.news.title ?? 'No Title',
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -191,7 +192,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                                 color: scheme.secondary,
                               ),
                               const SizedBox(width: 12),
-                              Text(
+                              LocalizedText(
                                 'No content available.',
                                 style: TextStyle(color: scheme.secondary),
                               ),
@@ -200,7 +201,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                         );
                       }
 
-                      return Text(
+                      return LocalizedText(
                         content,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           fontSize: 16,
@@ -223,7 +224,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                         child: FilledButton.tonalIcon(
                           onPressed: () => _launchUrl(widget.news.url!),
                           icon: const Icon(Iconsax.global),
-                          label: Text(
+                          label: LocalizedText(
                             'Read Full Article on ${widget.news.sourceName ?? "Source"}',
                           ),
                           style: FilledButton.styleFrom(

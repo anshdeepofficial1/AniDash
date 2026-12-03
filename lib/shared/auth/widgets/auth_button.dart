@@ -5,6 +5,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/services/auth_provider_enum.dart';
 import 'package:ani_dash/core/utils/env_loader.dart';
 import '../providers/auth_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AccountAuthenticationSection extends ConsumerWidget {
   const AccountAuthenticationSection({super.key});
@@ -96,7 +97,7 @@ class _ServiceCard extends ConsumerWidget {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(
+                          child: LocalizedText(
                             name,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -116,7 +117,7 @@ class _ServiceCard extends ConsumerWidget {
                               color: brandColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
+                            child: LocalizedText(
                               'ACTIVE',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: brandColor,
@@ -129,7 +130,7 @@ class _ServiceCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     if (isAuthenticated && user != null)
-                      Text(
+                      LocalizedText(
                         '@${user.name}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.primary,
@@ -137,7 +138,7 @@ class _ServiceCard extends ConsumerWidget {
                         ),
                       )
                     else
-                      Text(
+                      LocalizedText(
                         isConfigured
                             ? description
                             : 'Ready after AniDash adds its MAL Client ID',
@@ -176,7 +177,7 @@ class _ServiceCard extends ConsumerWidget {
                     if (!isConfigured) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
+                          content: LocalizedText(
                             'MyAnimeList login will be enabled after the AniDash MAL Client ID is configured.',
                           ),
                         ),
@@ -190,7 +191,9 @@ class _ServiceCard extends ConsumerWidget {
                     foregroundColor: brandColor,
                     textStyle: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  child: Text(isConfigured ? 'Connect' : 'Setup pending'),
+                  child: LocalizedText(
+                    isConfigured ? 'Connect' : 'Setup pending',
+                  ),
                 ),
             ],
           ),
@@ -210,14 +213,14 @@ class _ServiceCard extends ConsumerWidget {
       builder:
           (context) => AlertDialog(
             icon: const Icon(Iconsax.warning_2),
-            title: Text('Disconnect $name?'),
-            content: const Text(
+            title: LocalizedText('Disconnect $name?'),
+            content: const LocalizedText(
               'Syncing will stop immediately. Local data will remain intact.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed: () {
@@ -228,7 +231,7 @@ class _ServiceCard extends ConsumerWidget {
                   backgroundColor: Theme.of(context).colorScheme.error,
                   foregroundColor: Theme.of(context).colorScheme.onError,
                 ),
-                child: const Text('Disconnect'),
+                child: const LocalizedText('Disconnect'),
               ),
             ],
           ),

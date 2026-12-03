@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class CompactSpotlight extends StatelessWidget {
   final UniversalMedia? anime;
@@ -54,7 +55,7 @@ class CompactSpotlight extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         anime!.title.english ??
                             anime!.title.romaji ??
                             'Unknown Title',
@@ -76,7 +77,7 @@ class CompactSpotlight extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   formatEpisodeText(anime: anime) ??
                       (anime!.status == 'RELEASING'
                           ? 'Ongoing'

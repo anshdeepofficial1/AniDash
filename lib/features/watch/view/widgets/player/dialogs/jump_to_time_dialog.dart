@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 /// Formatter that automatically inserts colon separators from raw digits
 /// as the user types without requiring manual ':' entry.
@@ -50,10 +52,12 @@ class TimeDigitInputFormatter extends TextInputFormatter {
       formattedText = '${digits.substring(0, 2)}:${digits.substring(2)}';
     } else if (digits.length == 5) {
       // e.g. 10203 -> "1:02:03"
-      formattedText = '${digits[0]}:${digits.substring(1, 3)}:${digits.substring(3)}';
+      formattedText =
+          '${digits[0]}:${digits.substring(1, 3)}:${digits.substring(3)}';
     } else {
       // 6 digits: 010203 -> "01:02:03"
-      formattedText = '${digits.substring(0, 2)}:${digits.substring(2, 4)}:${digits.substring(4)}';
+      formattedText =
+          '${digits.substring(0, 2)}:${digits.substring(2, 4)}:${digits.substring(4)}';
     }
 
     return TextEditingValue(
@@ -222,11 +226,13 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
   @override
   void initState() {
     super.initState();
-    final initialText = widget.currentPosition > Duration.zero
-        ? _formatDuration(widget.currentPosition)
-        : '';
+    final initialText =
+        widget.currentPosition > Duration.zero
+            ? _formatDuration(widget.currentPosition)
+            : '';
     _controller = TextEditingController(text: initialText);
-    _parsedDuration = widget.currentPosition > Duration.zero ? widget.currentPosition : null;
+    _parsedDuration =
+        widget.currentPosition > Duration.zero ? widget.currentPosition : null;
 
     _controller.addListener(_onTextChanged);
   }
@@ -258,7 +264,8 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
     setState(() {
       if (parsed == null) {
         _parsedDuration = null;
-        _errorMessage = customError ?? 'Invalid format (e.g. 607, 06:07, 20 min)';
+        _errorMessage =
+            customError ?? 'Invalid format (e.g. 607, 06:07, 20 min)';
       } else {
         if (widget.totalDuration > Duration.zero &&
             parsed > widget.totalDuration) {
@@ -306,14 +313,16 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
-    final target = _parsedDuration ??
+    final target =
+        _parsedDuration ??
         parseJumpTimeInput(text, totalDuration: widget.totalDuration) ??
         _fallbackParseDuration(text);
 
     if (target != null) {
-      final clamped = widget.totalDuration > Duration.zero
-          ? (target > widget.totalDuration ? widget.totalDuration : target)
-          : target;
+      final clamped =
+          widget.totalDuration > Duration.zero
+              ? (target > widget.totalDuration ? widget.totalDuration : target)
+              : target;
       widget.onJump(clamped);
       Navigator.of(context).pop();
     } else {
@@ -324,9 +333,10 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
   }
 
   void _setPreset(Duration d) {
-    final target = widget.totalDuration > Duration.zero && d > widget.totalDuration
-        ? widget.totalDuration
-        : (d < Duration.zero ? Duration.zero : d);
+    final target =
+        widget.totalDuration > Duration.zero && d > widget.totalDuration
+            ? widget.totalDuration
+            : (d < Duration.zero ? Duration.zero : d);
     _controller.text = _formatDuration(target);
     _controller.selection = TextSelection.fromPosition(
       TextPosition(offset: _controller.text.length),
@@ -356,9 +366,10 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
     final mediaQuery = MediaQuery.of(context);
     final isLandscape = mediaQuery.orientation == Orientation.landscape;
 
-    final totalMins = widget.totalDuration > Duration.zero
-        ? widget.totalDuration.inMinutes
-        : 30;
+    final totalMins =
+        widget.totalDuration > Duration.zero
+            ? widget.totalDuration.inMinutes
+            : 30;
     final minutePresets = <int>[5, 10, 15, 20];
     if (totalMins > 25) minutePresets.add(25);
     if (totalMins > 45) minutePresets.add(45);
@@ -384,7 +395,9 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(alpha: 0.7),
+                      color: colorScheme.primaryContainer.withValues(
+                        alpha: 0.7,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -398,14 +411,14 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        LocalizedText(
                           widget.title,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         if (widget.totalDuration > Duration.zero)
-                          Text(
+                          LocalizedText(
                             'Current: ${_formatDuration(widget.currentPosition)} / ${_formatDuration(widget.totalDuration)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
@@ -432,27 +445,35 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
                 ),
                 textAlign: TextAlign.center,
                 decoration: InputDecoration(
-                  hintText: '20:00 or 20 min',
+                  hintText: AppLocalizationController.instance.translate(
+                    '20:00 or 20 min',
+                  ),
                   hintStyle: theme.textTheme.titleMedium?.copyWith(
                     color: colorScheme.outline.withValues(alpha: 0.5),
                   ),
                   filled: true,
-                  fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  fillColor: colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: colorScheme.primary, width: 2),
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 2,
+                    ),
                   ),
                   prefixIcon: const Icon(Icons.access_time_rounded),
-                  suffixIcon: _controller.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 20),
-                          onPressed: () => _controller.clear(),
-                        )
-                      : null,
+                  suffixIcon:
+                      _controller.text.isNotEmpty
+                          ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 20),
+                            onPressed: () => _controller.clear(),
+                          )
+                          : null,
                 ),
                 onSubmitted: (_) => _submit(),
               ),
@@ -460,7 +481,7 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
               // Live Parsed Timestamp Feedback / Error
               const SizedBox(height: 8),
               if (_errorMessage != null)
-                Text(
+                LocalizedText(
                   _errorMessage!,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -471,13 +492,15 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
               else if (_parsedDuration != null)
                 Center(
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       'Target: ${_formatDuration(_parsedDuration!)}${widget.totalDuration > Duration.zero ? " / ${_formatDuration(widget.totalDuration)}" : ""}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.primary,
@@ -490,7 +513,7 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
               const SizedBox(height: 16),
 
               // Quick Presets Label
-              Text(
+              LocalizedText(
                 'Quick Time Options',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -506,23 +529,24 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
                 children: [
                   ActionChip(
                     avatar: const Icon(Icons.first_page_rounded, size: 16),
-                    label: const Text('Start (0:00)'),
+                    label: const LocalizedText('Start (0:00)'),
                     onPressed: () => _setPreset(Duration.zero),
                   ),
                   for (final min in minutePresets)
                     if (widget.totalDuration == Duration.zero ||
                         min < totalMins)
                       ActionChip(
-                        label: Text('$min min'),
+                        label: LocalizedText('$min min'),
                         onPressed: () => _setPreset(Duration(minutes: min)),
                       ),
                   if (widget.totalDuration > Duration.zero && totalMins > 2)
                     ActionChip(
                       avatar: const Icon(Icons.last_page_rounded, size: 16),
-                      label: const Text('End - 2m'),
-                      onPressed: () => _setPreset(
-                        widget.totalDuration - const Duration(minutes: 2),
-                      ),
+                      label: const LocalizedText('End - 2m'),
+                      onPressed:
+                          () => _setPreset(
+                            widget.totalDuration - const Duration(minutes: 2),
+                          ),
                     ),
                 ],
               ),
@@ -535,24 +559,24 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
                   runSpacing: 8,
                   children: [
                     ActionChip(
-                      label: const Text('-5 min'),
-                      onPressed: () =>
-                          _adjustRelative(const Duration(minutes: -5)),
+                      label: const LocalizedText('-5 min'),
+                      onPressed:
+                          () => _adjustRelative(const Duration(minutes: -5)),
                     ),
                     ActionChip(
-                      label: const Text('-1 min'),
-                      onPressed: () =>
-                          _adjustRelative(const Duration(minutes: -1)),
+                      label: const LocalizedText('-1 min'),
+                      onPressed:
+                          () => _adjustRelative(const Duration(minutes: -1)),
                     ),
                     ActionChip(
-                      label: const Text('+1 min'),
-                      onPressed: () =>
-                          _adjustRelative(const Duration(minutes: 1)),
+                      label: const LocalizedText('+1 min'),
+                      onPressed:
+                          () => _adjustRelative(const Duration(minutes: 1)),
                     ),
                     ActionChip(
-                      label: const Text('+5 min'),
-                      onPressed: () =>
-                          _adjustRelative(const Duration(minutes: 5)),
+                      label: const LocalizedText('+5 min'),
+                      onPressed:
+                          () => _adjustRelative(const Duration(minutes: 5)),
                     ),
                   ],
                 ),
@@ -566,13 +590,14 @@ class _JumpToTimeDialogState extends State<JumpToTimeDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const LocalizedText('Cancel'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton.icon(
-                    onPressed: _controller.text.trim().isNotEmpty ? _submit : null,
+                    onPressed:
+                        _controller.text.trim().isNotEmpty ? _submit : null,
                     icon: const Icon(Iconsax.play5, size: 18),
-                    label: Text(widget.actionLabel),
+                    label: LocalizedText(widget.actionLabel),
                   ),
                 ],
               ),

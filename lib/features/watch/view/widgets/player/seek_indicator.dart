@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SeekIndicatorOverlay extends StatelessWidget {
   final bool isForward;
@@ -32,14 +33,12 @@ class SeekIndicatorOverlay extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            isForward
-                ? Icons.fast_forward_rounded
-                : Icons.fast_rewind_rounded,
+            isForward ? Icons.fast_forward_rounded : Icons.fast_rewind_rounded,
             color: Colors.white,
             size: 46,
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             '${isForward ? '+' : '-'}$seconds seconds',
             style: const TextStyle(
               color: Colors.white,

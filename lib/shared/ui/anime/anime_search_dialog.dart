@@ -8,6 +8,8 @@ import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/core/registery/sources/anime/anime_provider.dart';
 import 'package:ani_dash/helpers/navigation.dart';
 import 'package:ani_dash/shared/ui/anime/anime_search_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class AnimeSearchDialog extends ConsumerStatefulWidget {
   final AnimeProvider? animeProvider;
@@ -94,7 +96,7 @@ class _AnimeSearchDialogState extends ConsumerState<AnimeSearchDialog> {
     return Row(
       children: [
         Expanded(
-          child: Text(
+          child: LocalizedText(
             'Select Anime Source',
             style: theme.textTheme.headlineSmall,
           ),
@@ -112,7 +114,9 @@ class _AnimeSearchDialogState extends ConsumerState<AnimeSearchDialog> {
       controller: _searchController,
       onChanged: ref.read(animeSearchProvider.notifier).onSearchChanged,
       decoration: InputDecoration(
-        hintText: 'Search anime title...',
+        hintText: AppLocalizationController.instance.translate(
+          'Search anime title...',
+        ),
         prefixIcon: const Icon(Iconsax.search_normal_1),
         filled: true,
         border: OutlineInputBorder(
@@ -146,13 +150,16 @@ class _AnimeSearchDialogState extends ConsumerState<AnimeSearchDialog> {
           ),
           onTap: () => _handleSelection(anime),
           leading: _buildPoster(anime),
-          title: Text(
+          title: LocalizedText(
             anime.name ?? 'No Title',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: anime.releaseDate != null ? Text(anime.releaseDate!) : null,
+          subtitle:
+              anime.releaseDate != null
+                  ? LocalizedText(anime.releaseDate!)
+                  : null,
           trailing: Icon(
             Iconsax.arrow_circle_right,
             color: theme.colorScheme.primary,
@@ -188,7 +195,7 @@ class _AnimeSearchDialogState extends ConsumerState<AnimeSearchDialog> {
         children: [
           Icon(Iconsax.search_status, size: 48, color: theme.disabledColor),
           const SizedBox(height: 12),
-          Text('No matches found', style: theme.textTheme.titleMedium),
+          LocalizedText('No matches found', style: theme.textTheme.titleMedium),
         ],
       ),
     );

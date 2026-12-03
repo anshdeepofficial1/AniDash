@@ -15,6 +15,7 @@ import 'package:ani_dash/core/services/franchise_service.dart';
 import 'package:ani_dash/features/details/view/widgets/watch_guide_bottom_sheet.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class DetailsContent extends ConsumerWidget {
   final UniversalMedia anime;
@@ -162,7 +163,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
             const SizedBox(height: 24),
             Row(
               children: [
-                Text(
+                LocalizedText(
                   'Watch Order',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -178,7 +179,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                     color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
+                  child: LocalizedText(
                     '${mainItems.length} Story Parts',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onPrimaryContainer,
@@ -267,7 +268,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                     : colorScheme.surfaceContainerHigh,
                             shape: BoxShape.circle,
                           ),
-                          child: Text(
+                          child: LocalizedText(
                             '${index + 1}',
                             style: theme.textTheme.labelMedium?.copyWith(
                               color:
@@ -284,7 +285,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              LocalizedText(
                                 item.displayTitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -313,7 +314,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                         .withValues(alpha: 0.7),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: Text(
+                                  child: LocalizedText(
                                     item.placementNote!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -325,7 +326,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                   ),
                                 ),
                               ],
-                              Text(
+                              LocalizedText(
                                 metadataParts.join(' • '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -349,7 +350,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                               color: colorScheme.primary,
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(
+                            child: LocalizedText(
                               'CURRENT',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onPrimary,
@@ -374,7 +375,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
               const SizedBox(height: 24),
               Row(
                 children: [
-                  Text(
+                  LocalizedText(
                     'Optional / Extras',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -390,7 +391,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                       color: colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       '${extraItems.length} Extras',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -469,7 +470,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
+                                        LocalizedText(
                                           item.displayTitle,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -486,7 +487,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                               ),
                                         ),
                                         const SizedBox(height: 2),
-                                        Text(
+                                        LocalizedText(
                                           note,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -510,7 +511,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                         color: colorScheme.primary,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: Text(
+                                      child: LocalizedText(
                                         'CURRENT',
                                         style: theme.textTheme.labelSmall
                                             ?.copyWith(
@@ -549,7 +550,7 @@ class _WatchOrderSectionState extends ConsumerState<_WatchOrderSection> {
                                   : Icons.keyboard_arrow_down_rounded,
                               size: 20,
                             ),
-                            label: Text(
+                            label: LocalizedText(
                               _isExtrasExpanded
                                   ? 'Show Less'
                                   : 'Show More (${extraItems.length - 3} more)',
@@ -625,7 +626,8 @@ class _AvailableLanguagesCardState
         final result = snapshot.data;
         final loading =
             episodes.isLoading ||
-            (firstEpisode != null && snapshot.connectionState == ConnectionState.waiting);
+            (firstEpisode != null &&
+                snapshot.connectionState == ConnectionState.waiting);
         final theme = Theme.of(context);
         final colors = theme.colorScheme;
 
@@ -642,7 +644,7 @@ class _AvailableLanguagesCardState
             children: [
               Icon(Iconsax.headphone, size: 16, color: colors.primary),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 'Audio & Subs',
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -714,7 +716,7 @@ class _AudioBadge extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 5),
-            Text(
+            LocalizedText(
               label,
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 11,
@@ -759,7 +761,7 @@ class _AudioBadge extends StatelessWidget {
             color: textColor,
           ),
           const SizedBox(width: 4),
-          Text(
+          LocalizedText(
             label,
             style: theme.textTheme.labelSmall?.copyWith(
               fontSize: 11,
@@ -921,7 +923,7 @@ class _StatItem extends StatelessWidget {
             children: [
               Icon(stat.icon, size: 16, color: stat.color),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 stat.value,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -931,7 +933,7 @@ class _StatItem extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
+          LocalizedText(
             stat.label.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
@@ -986,7 +988,7 @@ class NextEpisodeWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   'EPISODE ${nextEp.episode}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.primary,
@@ -1045,7 +1047,7 @@ class _AnimeSynopsisState extends State<AnimeSynopsis>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LocalizedText(
           'Synopsis',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
@@ -1101,7 +1103,7 @@ class _AnimeSynopsisState extends State<AnimeSynopsis>
                   _isExpanded
                       ? const BoxConstraints() // no height limit
                       : BoxConstraints(maxHeight: widget.collapsedHeight),
-              child: Text(
+              child: LocalizedText(
                 parseHtmlToString(widget.description),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -1115,7 +1117,7 @@ class _AnimeSynopsisState extends State<AnimeSynopsis>
           if (widget.description.length > 200)
             TextButton(
               onPressed: () => setState(() => _isExpanded = !_isExpanded),
-              child: Text(_isExpanded ? 'Show Less' : 'Read More'),
+              child: LocalizedText(_isExpanded ? 'Show Less' : 'Read More'),
             ),
         ],
       ],
@@ -1138,7 +1140,7 @@ class AnimeRankings extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 0),
-          child: Text(
+          child: LocalizedText(
             'Achievements', // Renamed from Rankings for flair
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
@@ -1200,7 +1202,7 @@ class RankingPill extends StatelessWidget {
                     : colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: 8),
-          Text(
+          LocalizedText(
             '#${ranking.rank} ${ranking.context} ${ranking.year ?? ''}'.trim(),
             style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.bold,
@@ -1259,7 +1261,7 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: theme.colorScheme.primary),
         const SizedBox(width: 8),
-        Text(
+        LocalizedText(
           title,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
@@ -1318,7 +1320,7 @@ class _AnimeTagsWidgetState extends State<AnimeTagsWidget> {
                     color: theme.colorScheme.outline.withValues(alpha: 0.1),
                   ),
                 ),
-                child: Text(
+                child: LocalizedText(
                   tag,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -1356,7 +1358,7 @@ class _AnimeTagsWidgetState extends State<AnimeTagsWidget> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    LocalizedText(
                       _isExpanded
                           ? 'Show less'
                           : '+${tags.length - initialLimit} more',
@@ -1455,14 +1457,14 @@ class AnimeInformationGrid extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LocalizedText(
                         item.label,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      LocalizedText(
                         item.value,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
@@ -1599,7 +1601,7 @@ class _LinkButton extends StatelessWidget {
             children: [
               Icon(icon, size: 20, color: color),
               const SizedBox(width: 8),
-              Text(
+              LocalizedText(
                 label,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: color,

@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/permissions_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class PermissionsSettingsScreen extends ConsumerWidget {
   const PermissionsSettingsScreen({super.key});
@@ -16,21 +17,21 @@ class PermissionsSettingsScreen extends ConsumerWidget {
       context: context,
       builder:
           (ctx) => AlertDialog(
-            title: const Text('Manage Permissions'),
-            content: const Text(
+            title: const LocalizedText('Manage Permissions'),
+            content: const LocalizedText(
               'Granted system permissions on Android can only be revoked from the device App Settings.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               FilledButton(
                 onPressed: () {
                   Navigator.pop(ctx);
                   openAppSettings();
                 },
-                child: const Text('Open Settings'),
+                child: const LocalizedText('Open Settings'),
               ),
             ],
           ),
@@ -48,7 +49,7 @@ class PermissionsSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: const Text('Permissions'),
+        title: const LocalizedText('Permissions'),
         forceMaterialTransparency: true,
       ),
       body: Padding(
@@ -77,20 +78,20 @@ class PermissionsSettingsScreen extends ConsumerWidget {
                       context: context,
                       builder:
                           (dialogContext) => AlertDialog(
-                            title: const Text('Allow storage access?'),
-                            content: const Text(
+                            title: const LocalizedText('Allow storage access?'),
+                            content: const LocalizedText(
                               'AniDash will use its private app storage for downloads and extension data. Other apps cannot access these files.',
                             ),
                             actions: [
                               TextButton(
                                 onPressed:
                                     () => Navigator.pop(dialogContext, false),
-                                child: const Text('Cancel'),
+                                child: const LocalizedText('Cancel'),
                               ),
                               FilledButton(
                                 onPressed:
                                     () => Navigator.pop(dialogContext, true),
-                                child: const Text('Allow'),
+                                child: const LocalizedText('Allow'),
                               ),
                             ],
                           ),

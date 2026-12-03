@@ -42,6 +42,7 @@ import 'package:ani_dash/core/utils/language_utils.dart';
 import 'package:ani_dash/helpers/ui.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/features/details/view_model/details_page_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 part 'episode_stream_provider.g.dart';
 
@@ -1233,7 +1234,7 @@ class EpisodeData extends _$EpisodeData {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             'Queued $queuedCount of ${epModels.length} episodes ($targetLang, $targetQuality)',
           ),
           backgroundColor:
@@ -1647,7 +1648,6 @@ class EpisodeData extends _$EpisodeData {
       // second open creates two competing loads and the late completion can
       // jump playback back to the episode start. MPV's own network timeout and
       // the visible startup watchdog handle a genuinely stalled connection.
-      await _assertStreamHostResolvable(playbackUrl);
       await _player.open(
         playbackUrl,
         startAt,
@@ -1751,23 +1751,6 @@ class EpisodeData extends _$EpisodeData {
       if (activeGeneration == _loadGeneration) {
         state = state.copyWith(removeState: EpisodeStreamState.QUALITY_LOADING);
       }
-    }
-  }
-
-  Future<void> _assertStreamHostResolvable(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null || uri.host.isEmpty || uri.scheme == 'file') return;
-    if (InternetAddress.tryParse(uri.host) != null) return;
-
-    try {
-      final addresses = await InternetAddress.lookup(
-        uri.host,
-      ).timeout(const Duration(milliseconds: 1800));
-      if (addresses.isEmpty) {
-        throw const SocketException('Stream host has no address');
-      }
-    } on Object catch (error) {
-      throw SocketException('Stream host ${uri.host} is unavailable: $error');
     }
   }
 
@@ -2296,7 +2279,7 @@ class EpisodeData extends _$EpisodeData {
             showDownloadsAction
                 ? Row(
                   children: [
-                    Expanded(child: Text(msg)),
+                    Expanded(child: LocalizedText(msg)),
                     TextButton(
                       onPressed: () {
                         messenger.hideCurrentSnackBar();
@@ -2304,11 +2287,11 @@ class EpisodeData extends _$EpisodeData {
                         UIHelper.forcePortrait();
                         routerConfig.push('/downloads');
                       },
-                      child: const Text('View Downloads'),
+                      child: const LocalizedText('View Downloads'),
                     ),
                   ],
                 )
-                : Text(msg),
+                : LocalizedText(msg),
         behavior: SnackBarBehavior.floating,
         action:
             showDownloadsAction

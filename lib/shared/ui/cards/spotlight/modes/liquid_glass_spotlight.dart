@@ -5,6 +5,7 @@ import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/glass/shonenx_glass_gradient.dart';
 import 'package:ani_dash/shared/ui/glass/shonenx_glass_shard.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class LiquidGlassSpotlight extends StatelessWidget {
   final UniversalMedia? anime;
@@ -54,10 +55,14 @@ class LiquidGlassSpotlight extends StatelessWidget {
                         child: CachedNetworkImage(
                           imageUrl: imageUrl,
                           fit: BoxFit.cover,
-                          placeholder: (_, _) =>
-                              const AnimeCardShimmer(height: double.infinity),
-                          errorWidget: (_, _, _) =>
-                              const AnimeCardShimmer(height: double.infinity),
+                          placeholder:
+                              (_, _) => const AnimeCardShimmer(
+                                height: double.infinity,
+                              ),
+                          errorWidget:
+                              (_, _, _) => const AnimeCardShimmer(
+                                height: double.infinity,
+                              ),
                         ),
                       ),
                     ),
@@ -74,7 +79,7 @@ class LiquidGlassSpotlight extends StatelessWidget {
                         alignment: Alignment.topLeft,
 
                         animationDuration: Duration.zero,
-                        child: Text(
+                        child: LocalizedText(
                           (anime!.status ?? 'AIRING').toUpperCase(),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: Colors.white,
@@ -107,7 +112,7 @@ class LiquidGlassSpotlight extends StatelessWidget {
                                 size: 16,
                               ),
                               const SizedBox(width: 4),
-                              Text(
+                              LocalizedText(
                                 '${anime!.averageScore}',
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: Colors.white,
@@ -142,7 +147,7 @@ class LiquidGlassSpotlight extends StatelessWidget {
                                   offset: const Offset(0, -70),
                                   animationDuration: Duration.zero,
                                   borderRadius: 10,
-                                  child: Text(
+                                  child: LocalizedText(
                                     anime!.format!.toUpperCase(),
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: Colors.white.withValues(
@@ -165,7 +170,7 @@ class LiquidGlassSpotlight extends StatelessWidget {
 
                                   animationDuration: Duration.zero,
                                   borderRadius: 10,
-                                  child: Text(
+                                  child: LocalizedText(
                                     '${anime!.episodes} EPISODES',
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: Colors.white.withValues(
@@ -193,7 +198,7 @@ class LiquidGlassSpotlight extends StatelessWidget {
                             alignment: Alignment.bottomLeft,
 
                             animationDuration: Duration.zero,
-                            child: Text(
+                            child: LocalizedText(
                               anime!.title.english ??
                                   anime!.title.romaji ??
                                   'Unknown',

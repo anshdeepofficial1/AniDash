@@ -4,6 +4,7 @@ import 'package:ani_dash/features/watch/view/widgets/player/bottom_controls.dart
 import 'package:ani_dash/features/watch/view/widgets/player/center_controls.dart';
 import 'package:ani_dash/features/watch/view/widgets/player/top_controls.dart';
 import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ControlsOverlay extends ConsumerWidget {
   final bool visible;
@@ -97,11 +98,11 @@ class ControlsOverlay extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              LocalizedText(
                 time(state.position),
                 style: const TextStyle(color: Colors.white, fontSize: 13),
               ),
-              Text(
+              LocalizedText(
                 '-${time(remaining)}',
                 style: const TextStyle(color: Colors.white, fontSize: 13),
               ),

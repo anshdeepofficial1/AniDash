@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/shared/providers/settings/theme_notifier.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class BrandLogo extends ConsumerWidget {
   final double size;
@@ -26,7 +27,9 @@ class BrandLogo extends ConsumerWidget {
       width: size,
       height: size,
       fit: BoxFit.cover,
-      semanticLabel: 'AniDash logo',
+      semanticLabel: AppLocalizationController.instance.translate(
+        'AniDash logo',
+      ),
     );
 
     return borderRadius == null

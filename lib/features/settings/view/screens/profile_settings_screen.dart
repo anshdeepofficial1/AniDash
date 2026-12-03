@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/services/auth_provider_enum.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 class ProfileSettingsScreen extends ConsumerWidget {
   const ProfileSettingsScreen({super.key});
@@ -20,44 +22,45 @@ class ProfileSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       body: CustomScrollView(
-        slivers: user == null
-            ? []
-            : [
-                ProfileAppBar(user: user, theme: theme),
-                const SliverToBoxAdapter(child: SizedBox(height: 70)),
-                SliverList(
-                  delegate: SliverChildListDelegate([
-                    Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        ProfileName(user: user, theme: theme),
-                        const SizedBox(height: 6),
-                        PlatformBadge(
-                          activePlatform: activePlatform,
-                          theme: theme,
-                        ),
-                        const SizedBox(height: 24),
-                        ProfileStats(user: user),
-                        const SizedBox(height: 32),
-                        ProfileAbout(
-                          user: user,
-                          activePlatform: activePlatform,
-                          ref: ref,
-                        ),
-                        const SizedBox(height: 40),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: ProfileActions(
+        slivers:
+            user == null
+                ? []
+                : [
+                  ProfileAppBar(user: user, theme: theme),
+                  const SliverToBoxAdapter(child: SizedBox(height: 70)),
+                  SliverList(
+                    delegate: SliverChildListDelegate([
+                      Column(
+                        children: [
+                          const SizedBox(height: 8),
+                          ProfileName(user: user, theme: theme),
+                          const SizedBox(height: 6),
+                          PlatformBadge(
+                            activePlatform: activePlatform,
+                            theme: theme,
+                          ),
+                          const SizedBox(height: 24),
+                          ProfileStats(user: user),
+                          const SizedBox(height: 32),
+                          ProfileAbout(
+                            user: user,
                             activePlatform: activePlatform,
                             ref: ref,
                           ),
-                        ),
-                        const SizedBox(height: 40),
-                      ],
-                    ),
-                  ]),
-                ),
-              ],
+                          const SizedBox(height: 40),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: ProfileActions(
+                              activePlatform: activePlatform,
+                              ref: ref,
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                        ],
+                      ),
+                    ]),
+                  ),
+                ],
       ),
     );
   }
@@ -87,15 +90,19 @@ class ProfileAppBar extends StatelessWidget {
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
-        background: user.bannerImage != null
-            ? CachedNetworkImage(imageUrl: user.bannerImage!, fit: BoxFit.cover)
-            : ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                child: CachedNetworkImage(
-                  imageUrl: user.avatarUrl!,
+        background:
+            user.bannerImage != null
+                ? CachedNetworkImage(
+                  imageUrl: user.bannerImage!,
                   fit: BoxFit.cover,
+                )
+                : ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                  child: CachedNetworkImage(
+                    imageUrl: user.avatarUrl!,
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ),
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(80),
@@ -131,7 +138,7 @@ class ProfileName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return LocalizedText(
       user.name,
       style: theme.textTheme.headlineMedium?.copyWith(
         fontWeight: FontWeight.bold,
@@ -159,7 +166,7 @@ class PlatformBadge extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
+      child: LocalizedText(
         activePlatform == AuthPlatform.anilist ? 'AniList' : 'MyAnimeList',
         style: theme.textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.bold,
@@ -203,13 +210,13 @@ class Stat extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Text(
+        LocalizedText(
           value,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
-        Text(label, style: theme.textTheme.labelSmall),
+        LocalizedText(label, style: theme.textTheme.labelSmall),
       ],
     );
   }
@@ -237,7 +244,7 @@ class ProfileAbout extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
+          LocalizedText(
             'About',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
@@ -253,7 +260,7 @@ class ProfileAbout extends StatelessWidget {
                 EditAboutDialog.show(context, ref, user.about);
               }
             },
-            child: Text(
+            child: LocalizedText(
               user.about?.isNotEmpty == true ? user.about! : 'No bio provided.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -286,16 +293,18 @@ class ProfileActions extends ConsumerWidget {
           context: context,
           builder: (context) {
             return AlertDialog(
-              title: const Text('Sign Out'),
-              content: const Text('Are you sure you want to sign out?'),
+              title: const LocalizedText('Sign Out'),
+              content: const LocalizedText(
+                'Are you sure you want to sign out?',
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: const LocalizedText('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Sign Out'),
+                  child: const LocalizedText('Sign Out'),
                 ),
               ],
             );
@@ -308,7 +317,7 @@ class ProfileActions extends ConsumerWidget {
           context.pop();
         }
       },
-      child: const Text('Sign Out'),
+      child: const LocalizedText('Sign Out'),
     );
   }
 }
@@ -324,32 +333,35 @@ class EditAboutDialog {
 
     return showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Edit About'),
-        content: TextField(
-          controller: controller,
-          maxLines: 5,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            hintText: 'Tell us about yourself…',
+      builder:
+          (_) => AlertDialog(
+            title: const LocalizedText('Edit About'),
+            content: TextField(
+              controller: controller,
+              maxLines: 5,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: AppLocalizationController.instance.translate(
+                  'Tell us about yourself…',
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const LocalizedText('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  await ref
+                      .read(authProvider.notifier)
+                      .updateAnilistProfile(about: controller.text);
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const LocalizedText('Save'),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await ref
-                  .read(authProvider.notifier)
-                  .updateAnilistProfile(about: controller.text);
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
   }
 }

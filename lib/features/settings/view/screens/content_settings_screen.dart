@@ -6,6 +6,7 @@ import 'package:ani_dash/features/home/view_model/homepage_notifier.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/shared/providers/settings/content_settings_notifier.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class ContentSettingsScreen extends ConsumerWidget {
   const ContentSettingsScreen({super.key});
@@ -22,7 +23,7 @@ class ContentSettingsScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Iconsax.arrow_left_2),
         ),
-        title: Text(
+        title: LocalizedText(
           'Content Settings',
           style: Theme.of(
             context,

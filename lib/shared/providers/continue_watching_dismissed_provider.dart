@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 const _kDismissedContinueWatchingKey = 'dismissed_continue_watching_ids';
 
@@ -85,7 +86,7 @@ void showContinueWatchingUndoSnackBar({
           return Row(
             children: [
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   'Removed from Continue (${remainingSeconds}s)',
                   style: const TextStyle(fontWeight: FontWeight.w500),
                   maxLines: 1,
@@ -102,7 +103,7 @@ void showContinueWatchingUndoSnackBar({
                       .undoDismiss(animeId);
                   scaffoldMessenger.hideCurrentSnackBar();
                 },
-                child: const Text(
+                child: const LocalizedText(
                   'Undo',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
@@ -117,7 +118,7 @@ void showContinueWatchingUndoSnackBar({
                       .commitDismiss(animeId, ref);
                   scaffoldMessenger.hideCurrentSnackBar();
                 },
-                child: const Text('Skip'),
+                child: const LocalizedText('Skip'),
               ),
             ],
           );

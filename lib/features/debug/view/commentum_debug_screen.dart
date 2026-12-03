@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/features/details/view/widgets/comments_bottom_sheet.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class CommentumDebugScreen extends StatelessWidget {
   const CommentumDebugScreen({super.key});
@@ -23,7 +24,7 @@ class CommentumDebugScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: const Text('Commentum Debug'),
+        title: const LocalizedText('Commentum Debug'),
         backgroundColor: colorScheme.surface,
       ),
       body: Center(
@@ -38,14 +39,14 @@ class CommentumDebugScreen extends StatelessWidget {
                 color: colorScheme.primary.withValues(alpha: 0.6),
               ),
               const SizedBox(height: 24),
-              Text(
+              LocalizedText(
                 'Commentum Debug',
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              LocalizedText(
                 'Test the comment system with a debug anime entry',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -56,7 +57,7 @@ class CommentumDebugScreen extends StatelessWidget {
               FilledButton.icon(
                 onPressed: () => CommentsBottomSheet.show(context, _debugAnime),
                 icon: const Icon(Icons.open_in_new_rounded),
-                label: const Text('Open Comments Sheet'),
+                label: const LocalizedText('Open Comments Sheet'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,

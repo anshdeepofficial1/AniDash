@@ -24,6 +24,10 @@ function safeActions(value, editAuthorized) {
 }
 
 function systemPrompt(body) {
+  if (body.mode === 'translate_ui') {
+    const target = String(body.targetLanguage || '').slice(0, 80);
+    return `Translate AniDash interface copy from English into ${target}. Preserve placeholders wrapped in braces, URLs, numbers, emoji, AniDash, AniCore, AniList, MyAnimeList, MAL, source names, anime/manga titles, character names, and technical acronyms. Use natural concise mobile-app language. Return only one JSON object shaped exactly as {"translations":{"original":"translation"}} with every supplied original key present. Never add commentary.`;
+  }
   const name = String(body.assistantDisplayName || 'AniDash Assistant').slice(0, 24);
   const specialist = String(body.instructions?.specialist || '').slice(0, 2000);
   const global = String(body.instructions?.global || '').slice(0, 2000);
@@ -113,6 +117,19 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   res.setHeader('Cache-Control', 'no-store');
   const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const translationMode = body.mode === 'translate_ui';
+  if (translationMode) {
+    const strings = Array.isArray(body.strings)
+      ? body.strings.filter((value) => typeof value === 'string' && value.trim()).slice(0, 80)
+      : [];
+    const totalLength = strings.reduce((sum, value) => sum + value.length, 0);
+    if (!strings.length || totalLength > 20000) {
+      return res.status(400).json({ error: 'Valid translation strings are required' });
+    }
+    body.message = JSON.stringify(strings);
+    body.context = { strings };
+    body.assistantId = 'coordinator';
+  }
   const message = String(body.message || '').trim().slice(0, 8000);
   const assistantId = ALLOWED_ASSISTANTS.has(body.assistantId) ? body.assistantId : 'coordinator';
   if (!message) return res.status(400).json({ error: 'A message is required' });
@@ -167,6 +184,21 @@ export default async function handler(req, res) {
         ? await callGemini({ ...provider, body })
         : await callOpenAiCompatible({ ...provider, body });
       const text = resultText(result);
+      if (translationMode) {
+        const translations = result?.translations;
+        if (!translations || typeof translations !== 'object') {
+          throw new Error('provider:invalid_translation_response');
+        }
+        const clean = {};
+        for (const original of body.context.strings) {
+          const translated = translations[original];
+          if (typeof translated === 'string' && translated.trim()) {
+            clean[original] = translated.trim().slice(0, 1000);
+          }
+        }
+        if (!Object.keys(clean).length) throw new Error('provider:empty_translation');
+        return res.json({ translations: clean });
+      }
       if (!text) throw new Error('provider:empty_response');
       return res.json({
         text: text.slice(0, 30000),
@@ -178,6 +210,10 @@ export default async function handler(req, res) {
     } catch (_) {
       // Continue to next configured provider
     }
+  }
+
+  if (translationMode) {
+    return res.status(503).json({ error: 'TRANSLATION_TEMPORARILY_UNAVAILABLE' });
   }
 
   // Graceful keyless fallback

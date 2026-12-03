@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ani_dash/features/ai/domain/ai_models.dart';
 import 'package:ani_dash/features/ai/view/widgets/anidash_ai_emblem.dart';
 import 'package:ani_dash/main.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class AskNiaButton extends StatelessWidget {
   const AskNiaButton({
@@ -47,7 +48,7 @@ class AskNiaButton extends StatelessWidget {
             : FilledButton.tonalIcon(
               onPressed: () => _open(context),
               icon: const AniDashAiEmblem(size: 20),
-              label: const Text('Ask AnyCore'),
+              label: const LocalizedText('Ask AnyCore'),
             );
       },
     );

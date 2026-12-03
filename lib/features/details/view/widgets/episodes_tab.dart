@@ -43,6 +43,8 @@ import 'package:ani_dash/features/episode_groups/model/named_episode_group.dart'
 import 'package:ani_dash/features/episode_groups/repository/episode_grouping_repository.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
 import 'package:ani_dash/shared/providers/anime_source_health_provider.dart';
+import 'package:ani_dash/shared/localization/localized_text.dart';
+import 'package:ani_dash/shared/localization/app_localization_controller.dart';
 
 enum EpisodeViewMode { list, compact, grid, block, banner }
 
@@ -93,8 +95,10 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _chipsScrollController = ScrollController();
+  final ScrollController _seasonScrollController = ScrollController();
   final ScrollController _episodesScrollController = ScrollController();
   final GlobalKey _selectedChipKey = GlobalKey();
+  final GlobalKey _selectedSeasonChipKey = GlobalKey();
   final GlobalKey _episodeListAnchorKey = GlobalKey();
   bool _showSearch = false;
   bool _isSelecting = false;
@@ -102,6 +106,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
   int? _autoScrollEpisode;
   String? _lastAutoScrollSignature;
   int _autoScrollGeneration = 0;
+  String? _lastSeasonScrollSignature;
   EpisodeGroupingMode _groupingMode = EpisodeGroupingMode.ranges;
   List<NamedEpisodeGroup> _namedGroups = const [];
   NamedEpisodeGroup? _selectedNamedGroup;
@@ -201,7 +206,53 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
   }
 
   void _scheduleSelectedChipScroll() {
-    // Avoid Scrollable.ensureVisible which causes parent TabBarView horizontal switches
+    _scheduleHorizontalReveal(
+      controller: _chipsScrollController,
+      targetKey: _selectedChipKey,
+    );
+  }
+
+  void _scheduleSeasonChipScroll(String signature) {
+    if (_lastSeasonScrollSignature == signature) return;
+    _lastSeasonScrollSignature = signature;
+    _scheduleHorizontalReveal(
+      controller: _seasonScrollController,
+      targetKey: _selectedSeasonChipKey,
+      onUnavailable: () => _lastSeasonScrollSignature = null,
+    );
+  }
+
+  void _scheduleHorizontalReveal({
+    required ScrollController controller,
+    required GlobalKey targetKey,
+    VoidCallback? onUnavailable,
+  }) {
+    // Scroll only the horizontal chip list. Scrollable.ensureVisible also sees
+    // the surrounding TabBarView and can accidentally switch tabs.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !controller.hasClients) {
+        onUnavailable?.call();
+        return;
+      }
+      final renderObject = targetKey.currentContext?.findRenderObject();
+      final viewport =
+          renderObject == null
+              ? null
+              : RenderAbstractViewport.maybeOf(renderObject);
+      if (renderObject == null || !renderObject.attached || viewport == null) {
+        onUnavailable?.call();
+        return;
+      }
+      final position = controller.position;
+      final target = viewport.getOffsetToReveal(renderObject, 0.5).offset;
+      controller
+          .animateTo(
+            target.clamp(position.minScrollExtent, position.maxScrollExtent),
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          )
+          .ignore();
+    });
   }
 
   EpisodeViewMode _episodeViewMode(WidgetRef ref) {
@@ -341,6 +392,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
     _selectionNotifier.removeListener(_onSelectionChanged);
     _searchController.dispose();
     _chipsScrollController.dispose();
+    _seasonScrollController.dispose();
     _episodesScrollController.dispose();
     super.dispose();
   }
@@ -409,7 +461,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
     if (downloads.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Paused ${downloads.length} downloads'),
+          content: LocalizedText('Paused ${downloads.length} downloads'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -441,7 +493,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
     if (downloads.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Resumed ${downloads.length} downloads'),
+          content: LocalizedText('Resumed ${downloads.length} downloads'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -472,7 +524,9 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
     if (downloads.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Cancelled/removed ${downloads.length} downloads'),
+          content: LocalizedText(
+            'Cancelled/removed ${downloads.length} downloads',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -548,7 +602,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             watched
                 ? 'Marked ${_selectedEpisodes.length} episodes as watched'
                 : 'Marked ${_selectedEpisodes.length} episodes as unwatched',
@@ -589,7 +643,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
       _exitSelectionMode();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LocalizedText(
             'Starting batch download for ${selectedNums.length} episodes (${downloadSettings.preferredLanguage.toUpperCase()}, ${downloadSettings.preferredQuality})...',
           ),
           duration: const Duration(seconds: 3),
@@ -630,7 +684,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
               onConfirmBatchDownload: (lang, quality, doNotAskAgain) async {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(
+                    content: LocalizedText(
                       'Queueing ${selectedNums.length} episodes ($lang, $quality)...',
                     ),
                     behavior: SnackBarBehavior.floating,
@@ -1067,17 +1121,17 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        // The source card must always remain a source switcher.
-                        // Match correction has its own tune button below. Mixing
-                        // the two actions made a tap open anime search while a
-                        // slow/unavailable source was still resolving, which in
-                        // turn prevented users from escaping that source.
                         onTap:
-                            () => _showSourceSelectionDialog(
-                              context,
-                              ref,
-                              notifier,
-                            ),
+                            state.isSearchingMatch
+                                ? null
+                                : exposedName == null
+                                ? () =>
+                                    _handleWrongMatch(context, ref, notifier)
+                                : () => _showSourceSelectionDialog(
+                                  context,
+                                  ref,
+                                  notifier,
+                                ),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 11, 8, 11),
                           child: Row(
@@ -1113,7 +1167,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                     Row(
                                       children: [
                                         Flexible(
-                                          child: Text(
+                                          child: LocalizedText(
                                             formatted,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -1137,7 +1191,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                               999,
                                             ),
                                           ),
-                                          child: Text(
+                                          child: LocalizedText(
                                             statusLabel,
                                             style: theme.textTheme.labelSmall
                                                 ?.copyWith(
@@ -1149,7 +1203,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                       ],
                                     ),
                                     const SizedBox(height: 3),
-                                    Text(
+                                    LocalizedText(
                                       statusMessage,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
@@ -1236,7 +1290,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Seasons & Specials',
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
@@ -1245,29 +1299,55 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     const SizedBox(height: 6),
                     SizedBox(
                       height: 38,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: franchiseEntries.length,
-                        itemBuilder: (context, index) {
-                          final seasonItem = franchiseEntries[index];
-                          final isCurrent =
-                              seasonItem.isCurrent ||
-                              seasonItem.id.toString() == widget.mediaId;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(seasonItem.chipLabel),
-                              selected: isCurrent,
-                              onSelected:
-                                  isCurrent
-                                      ? null
-                                      : (selected) {
-                                        if (widget.onSeasonSelected != null) {
-                                          widget.onSeasonSelected!(
-                                            seasonItem.media,
-                                          );
-                                        }
-                                      },
+                      child: Builder(
+                        builder: (context) {
+                          _scheduleSeasonChipScroll(
+                            '${widget.mediaId}:franchise:${franchiseEntries.length}',
+                          );
+                          return SingleChildScrollView(
+                            controller: _seasonScrollController,
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final seasonItem in franchiseEntries)
+                                  Builder(
+                                    builder: (context) {
+                                      final isCurrent =
+                                          seasonItem.isCurrent ||
+                                          seasonItem.id.toString() ==
+                                              widget.mediaId;
+                                      Widget chip = ChoiceChip(
+                                        label: LocalizedText(
+                                          seasonItem.chipLabel,
+                                        ),
+                                        selected: isCurrent,
+                                        onSelected:
+                                            isCurrent
+                                                ? null
+                                                : (selected) {
+                                                  if (widget.onSeasonSelected !=
+                                                      null) {
+                                                    widget.onSeasonSelected!(
+                                                      seasonItem.media,
+                                                    );
+                                                  }
+                                                },
+                                      );
+                                      if (isCurrent) {
+                                        chip = KeyedSubtree(
+                                          key: _selectedSeasonChipKey,
+                                          child: chip,
+                                        );
+                                      }
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
+                                        child: chip,
+                                      );
+                                    },
+                                  ),
+                              ],
                             ),
                           );
                         },
@@ -1284,7 +1364,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LocalizedText(
                       'Seasons & Specials',
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
@@ -1325,35 +1405,58 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                 );
                               });
 
-                          return ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: sortedEntries.length,
-                            itemBuilder: (context, index) {
-                              final item = sortedEntries[index];
-                              final isCurrent = item.id == widget.mediaId;
-                              final chipLabel =
-                                  FranchiseService.deriveCleanSeasonChipLabel(
-                                    item,
-                                    index + 1,
-                                  );
+                          _scheduleSeasonChipScroll(
+                            '${widget.mediaId}:relations:${sortedEntries.length}',
+                          );
 
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(chipLabel),
-                                  selected: isCurrent,
-                                  onSelected:
-                                      isCurrent
-                                          ? null
-                                          : (selected) {
-                                            if (widget.onSeasonSelected !=
-                                                null) {
-                                              widget.onSeasonSelected!(item);
-                                            }
-                                          },
-                                ),
-                              );
-                            },
+                          return SingleChildScrollView(
+                            controller: _seasonScrollController,
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final entry in sortedEntries.indexed)
+                                  Builder(
+                                    builder: (context) {
+                                      final index = entry.$1;
+                                      final item = entry.$2;
+                                      final isCurrent =
+                                          item.id == widget.mediaId;
+                                      final chipLabel =
+                                          FranchiseService.deriveCleanSeasonChipLabel(
+                                            item,
+                                            index + 1,
+                                          );
+                                      Widget chip = ChoiceChip(
+                                        label: LocalizedText(chipLabel),
+                                        selected: isCurrent,
+                                        onSelected:
+                                            isCurrent
+                                                ? null
+                                                : (selected) {
+                                                  if (widget.onSeasonSelected !=
+                                                      null) {
+                                                    widget.onSeasonSelected!(
+                                                      item,
+                                                    );
+                                                  }
+                                                },
+                                      );
+                                      if (isCurrent) {
+                                        chip = KeyedSubtree(
+                                          key: _selectedSeasonChipKey,
+                                          child: chip,
+                                        );
+                                      }
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
+                                        child: chip,
+                                      );
+                                    },
+                                  ),
+                              ],
+                            ),
                           );
                         },
                       ),
@@ -1408,7 +1511,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Text(
+                        LocalizedText(
                           'Searching for best match…',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -1416,7 +1519,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        LocalizedText(
                           'Resolving stream sources for ${widget.mediaTitle.english ?? widget.mediaTitle.romaji ?? "anime"}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -1439,7 +1542,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                 Icons.touch_app_rounded,
                                 size: 18,
                               ),
-                              label: const Text('Manual Selection'),
+                              label: const LocalizedText('Manual Selection'),
                             ),
                             TextButton.icon(
                               onPressed:
@@ -1452,7 +1555,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                 Icons.swap_horiz_rounded,
                                 size: 18,
                               ),
-                              label: const Text('Change Source'),
+                              label: const LocalizedText('Change Source'),
                             ),
                           ],
                         ),
@@ -1475,7 +1578,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      LocalizedText(
                         state.error ?? error ?? 'Unknown Error',
                         style: const TextStyle(color: Colors.red),
                         textAlign: TextAlign.center,
@@ -1489,12 +1592,12 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                             onPressed:
                                 () => _handleWrongMatch(context, ref, notifier),
                             icon: const Icon(Icons.search),
-                            label: const Text('Manual Selection'),
+                            label: const LocalizedText('Manual Selection'),
                           ),
                           ElevatedButton.icon(
                             onPressed: () => notifier.refresh(),
                             icon: const Icon(Icons.refresh),
-                            label: const Text('Retry'),
+                            label: const LocalizedText('Retry'),
                           ),
                         ],
                       ),
@@ -1529,7 +1632,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                       onPressed: _exitSelectionMode,
                                       tooltip: 'Cancel',
                                     ),
-                                    Text(
+                                    LocalizedText(
                                       '${_selectedEpisodes.length}',
                                       style: theme.textTheme.titleMedium
                                           ?.copyWith(
@@ -1586,7 +1689,9 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                     size: 18,
                                                   ),
                                                   SizedBox(width: 8),
-                                                  Text('Mark as Watched'),
+                                                  LocalizedText(
+                                                    'Mark as Watched',
+                                                  ),
                                                 ],
                                               ),
                                             ),
@@ -1599,7 +1704,9 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                     size: 18,
                                                   ),
                                                   SizedBox(width: 8),
-                                                  Text('Mark as Unwatched'),
+                                                  LocalizedText(
+                                                    'Mark as Unwatched',
+                                                  ),
                                                 ],
                                               ),
                                             ),
@@ -1615,7 +1722,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                     color: Colors.orange,
                                                   ),
                                                   SizedBox(width: 8),
-                                                  Text(
+                                                  LocalizedText(
                                                     'Pause Selected Downloads',
                                                   ),
                                                 ],
@@ -1632,7 +1739,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                     color: Colors.green,
                                                   ),
                                                   SizedBox(width: 8),
-                                                  Text(
+                                                  LocalizedText(
                                                     'Resume Selected Downloads',
                                                   ),
                                                 ],
@@ -1648,7 +1755,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                     color: Colors.red,
                                                   ),
                                                   SizedBox(width: 8),
-                                                  Text(
+                                                  LocalizedText(
                                                     'Cancel Selected Downloads',
                                                     style: TextStyle(
                                                       color: Colors.red,
@@ -1672,7 +1779,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                         Icons.download_rounded,
                                         size: 18,
                                       ),
-                                      label: Text(
+                                      label: LocalizedText(
                                         'Download (${_selectedEpisodes.length})',
                                       ),
                                       style: FilledButton.styleFrom(
@@ -1694,8 +1801,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                             controller: _searchController,
                                             autofocus: true,
                                             decoration: InputDecoration(
-                                              hintText:
-                                                  'Jump to episode (e.g. 50)...',
+                                              hintText: AppLocalizationController
+                                                  .instance
+                                                  .translate(
+                                                    'Jump to episode (e.g. 50)...',
+                                                  ),
                                               hintStyle: TextStyle(
                                                 fontSize: 12,
                                                 color: theme.hintColor,
@@ -1747,7 +1857,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                         ),
                                       )
                                     else
-                                      Text(
+                                      LocalizedText(
                                         (widget.mediaFormat.toUpperCase() ==
                                                     'MOVIE' ||
                                                 widget.anime?.format
@@ -1788,7 +1898,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                             context,
                                           ).showSnackBar(
                                             const SnackBar(
-                                              content: Text(
+                                              content: LocalizedText(
                                                 'Syncing watched episodes from AniList...',
                                               ),
                                               duration: Duration(seconds: 1),
@@ -1882,7 +1992,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                             (context) => [
                                               const PopupMenuItem<Object>(
                                                 enabled: false,
-                                                child: Text(
+                                                child: LocalizedText(
                                                   'Episode style',
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.bold,
@@ -1895,7 +2005,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                   children: [
                                                     Icon(Icons.view_list),
                                                     SizedBox(width: 8),
-                                                    Text('List'),
+                                                    LocalizedText('List'),
                                                   ],
                                                 ),
                                               ),
@@ -1905,7 +2015,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                   children: [
                                                     Icon(Icons.grid_view),
                                                     SizedBox(width: 8),
-                                                    Text('Grid'),
+                                                    LocalizedText('Grid'),
                                                   ],
                                                 ),
                                               ),
@@ -1915,7 +2025,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                   children: [
                                                     Icon(Icons.view_headline),
                                                     SizedBox(width: 8),
-                                                    Text('Compact'),
+                                                    LocalizedText('Compact'),
                                                   ],
                                                 ),
                                               ),
@@ -1925,7 +2035,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                   children: [
                                                     Icon(Icons.view_module),
                                                     SizedBox(width: 8),
-                                                    Text('Block'),
+                                                    LocalizedText('Block'),
                                                   ],
                                                 ),
                                               ),
@@ -1935,7 +2045,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                   children: [
                                                     Icon(Icons.video_library),
                                                     SizedBox(width: 8),
-                                                    Text('Banner'),
+                                                    LocalizedText('Banner'),
                                                   ],
                                                 ),
                                               ),
@@ -1943,7 +2053,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                 const PopupMenuDivider(),
                                                 const PopupMenuItem<Object>(
                                                   enabled: false,
-                                                  child: Text(
+                                                  child: LocalizedText(
                                                     'Grouping',
                                                     style: TextStyle(
                                                       fontWeight:
@@ -1959,7 +2069,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                       _groupingMode ==
                                                       EpisodeGroupingMode
                                                           .ranges,
-                                                  child: const Text(
+                                                  child: const LocalizedText(
                                                     'Episode ranges',
                                                   ),
                                                 ),
@@ -1969,7 +2079,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                   checked:
                                                       _groupingMode ==
                                                       EpisodeGroupingMode.named,
-                                                  child: const Text(
+                                                  child: const LocalizedText(
                                                     'Story arcs',
                                                   ),
                                                 ),
@@ -1983,7 +2093,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                                           playerSettingsProvider,
                                                         )
                                                         .skipFillerEpisodes,
-                                                child: const Text(
+                                                child: const LocalizedText(
                                                   'Hide filler episodes',
                                                 ),
                                               ),
@@ -2012,75 +2122,77 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                               totalEpisodes > 25))
                         SizedBox(
                           height: 50,
-                          child: ListView(
+                          child: SingleChildScrollView(
                             controller: _chipsScrollController,
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            children: [
-                              if (_groupingMode == EpisodeGroupingMode.ranges)
-                                ...state.rangeOptions.map((range) {
-                                  final isSelected =
-                                      state.selectedRange == range;
-                                  Widget chip = Center(
-                                    child: ChoiceChip(
-                                      label: Text(range),
-                                      selected: isSelected,
-                                      onSelected: (isSelected) {
-                                        if (isSelected) {
-                                          _userManuallySelectedRange = true;
-                                          notifier.updateRange(range);
-                                          _scheduleSelectedChipScroll();
-                                        }
-                                      },
-                                    ),
-                                  );
-                                  if (isSelected) {
-                                    chip = KeyedSubtree(
-                                      key: _selectedChipKey,
-                                      child: chip,
-                                    );
-                                  }
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0,
-                                    ),
-                                    child: chip,
-                                  );
-                                })
-                              else ...[
-                                ..._namedGroups.map((group) {
-                                  final isSelected =
-                                      _selectedNamedGroup?.id == group.id;
-                                  Widget chip = Center(
-                                    child: ChoiceChip(
-                                      label: Text(
-                                        '${group.title} (${group.rangeLabel})',
+                            child: Row(
+                              children: [
+                                if (_groupingMode == EpisodeGroupingMode.ranges)
+                                  ...state.rangeOptions.map((range) {
+                                    final isSelected =
+                                        state.selectedRange == range;
+                                    Widget chip = Center(
+                                      child: ChoiceChip(
+                                        label: LocalizedText(range),
+                                        selected: isSelected,
+                                        onSelected: (isSelected) {
+                                          if (isSelected) {
+                                            _userManuallySelectedRange = true;
+                                            notifier.updateRange(range);
+                                            _scheduleSelectedChipScroll();
+                                          }
+                                        },
                                       ),
-                                      selected: isSelected,
-                                      onSelected: (_) {
-                                        _userManuallySelectedGroup = true;
-                                        setState(
-                                          () => _selectedNamedGroup = group,
-                                        );
-                                        _scheduleSelectedChipScroll();
-                                      },
-                                    ),
-                                  );
-                                  if (isSelected) {
-                                    chip = KeyedSubtree(
-                                      key: _selectedChipKey,
+                                    );
+                                    if (isSelected) {
+                                      chip = KeyedSubtree(
+                                        key: _selectedChipKey,
+                                        child: chip,
+                                      );
+                                    }
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4.0,
+                                      ),
                                       child: chip,
                                     );
-                                  }
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    child: chip,
-                                  );
-                                }),
+                                  })
+                                else ...[
+                                  ..._namedGroups.map((group) {
+                                    final isSelected =
+                                        _selectedNamedGroup?.id == group.id;
+                                    Widget chip = Center(
+                                      child: ChoiceChip(
+                                        label: LocalizedText(
+                                          '${group.title} (${group.rangeLabel})',
+                                        ),
+                                        selected: isSelected,
+                                        onSelected: (_) {
+                                          _userManuallySelectedGroup = true;
+                                          setState(
+                                            () => _selectedNamedGroup = group,
+                                          );
+                                          _scheduleSelectedChipScroll();
+                                        },
+                                      ),
+                                    );
+                                    if (isSelected) {
+                                      chip = KeyedSubtree(
+                                        key: _selectedChipKey,
+                                        child: chip,
+                                      );
+                                    }
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
+                                      child: chip,
+                                    );
+                                  }),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                     ],
@@ -2148,7 +2260,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           ref.read(downloadsProvider.notifier).pauseDownload(download);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Paused download for Episode $epNum'),
+              content: LocalizedText('Paused download for Episode $epNum'),
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
             ),
@@ -2157,7 +2269,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           ref.read(downloadsProvider.notifier).resumeDownload(download);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Resumed download for Episode $epNum'),
+              content: LocalizedText('Resumed download for Episode $epNum'),
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
             ),
@@ -2166,7 +2278,9 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           ref.read(downloadsProvider.notifier).deleteDownload(download);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Cancelled queued download for Episode $epNum'),
+              content: LocalizedText(
+                'Cancelled queued download for Episode $epNum',
+              ),
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
             ),
@@ -2434,7 +2548,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                LocalizedText(
                                   'Select Source',
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -2443,7 +2557,8 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                 const SizedBox(height: 12),
                                 TextField(
                                   decoration: InputDecoration(
-                                    hintText: 'Search sources...',
+                                    hintText: AppLocalizationController.instance
+                                        .translate('Search sources...'),
                                     prefixIcon: const Icon(Icons.search),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -2598,14 +2713,14 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                LocalizedText(
                   'Hindi Dub Notice (हिन्दी डब सुझाव)',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   'Would you like to hide this notification?',
                   style: TextStyle(fontSize: 12, color: theme.hintColor),
                 ),
@@ -2615,8 +2730,12 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     Icons.schedule_rounded,
                     color: Colors.orange,
                   ),
-                  title: const Text('Show next day (कल दोबारा दिखाएं)'),
-                  subtitle: const Text('Hide this recommendation for 24 hours'),
+                  title: const LocalizedText(
+                    'Show next day (कल दोबारा दिखाएं)',
+                  ),
+                  subtitle: const LocalizedText(
+                    'Hide this recommendation for 24 hours',
+                  ),
                   onTap: () async {
                     final nextDay =
                         DateTime.now()
@@ -2635,8 +2754,10 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     Icons.visibility_off_outlined,
                     color: Colors.orange,
                   ),
-                  title: const Text('Do not show again (दोबारा कभी न दिखाएं)'),
-                  subtitle: const Text(
+                  title: const LocalizedText(
+                    'Do not show again (दोबारा कभी न दिखाएं)',
+                  ),
+                  subtitle: const LocalizedText(
                     'Permanently hide Hindi dub recommendation',
                   ),
                   onTap: () async {
@@ -2650,7 +2771,9 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 ),
                 ListTile(
                   leading: const Icon(Icons.close_rounded),
-                  title: const Text('Dismiss for now (अभी के लिए हटाएं)'),
+                  title: const LocalizedText(
+                    'Dismiss for now (अभी के लिए हटाएं)',
+                  ),
                   onTap: () {
                     if (mounted) setState(() => _isHindiBannerDismissed = true);
                     Navigator.pop(ctx);
@@ -2760,14 +2883,14 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LocalizedText(
                   'Also in Hindi (हिन्दी डब उपलब्ध)',
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.orange.shade800,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   'Switch to ${hindiSource.name} for Hindi audio',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.textTheme.bodySmall?.color?.withValues(
@@ -2789,11 +2912,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            onPressed: () {
+            onPressed: () async {
               ref.read(selectedProviderKeyProvider.notifier).clear();
               ref.read(sourceProvider.notifier).setActiveSource(targetSource);
               ref.read(experimentalProvider.notifier).toggleExtensions(true);
-              ref
+              await ref
                   .read(sourcePreferenceRepositoryProvider)
                   .saveSourcePreference(
                     widget.mediaId,
@@ -2801,14 +2924,25 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     IsarSourcePreference(
                       animeId: widget.mediaId,
                       sourceId: targetSource.id?.toString(),
-                      sourceType: 'aniyomi',
+                      sourceType:
+                          targetSource.extensionType == ExtensionType.aniyomi
+                              ? 'aniyomi'
+                              : 'mangayomi',
                       matchedAnimeId: null,
                       matchedAnimeTitle: null,
                     ),
                   );
-              notifier.refresh();
+              ref.read(episodeDataProvider.notifier).reset();
+              await notifier.refresh();
+              if (!mounted || !context.mounted) return;
+              final refreshed = this.ref.read(
+                detailsPageProvider(widget.mediaId),
+              );
+              if (refreshed.animeIdForSource == null) {
+                await _handleWrongMatch(context, this.ref, notifier);
+              }
             },
-            child: const Text(
+            child: const LocalizedText(
               'Switch',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
@@ -2927,7 +3061,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
         if (nativeServers.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-            child: Text(
+            child: LocalizedText(
               '⭐ OFFICIAL SERVERS',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.primary,
@@ -3016,7 +3150,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                   ),
                   title: Row(
                     children: [
-                      Text(
+                      LocalizedText(
                         server.name,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
@@ -3032,7 +3166,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                           ),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
+                        child: LocalizedText(
                           'OFFICIAL',
                           style: TextStyle(
                             color: theme.colorScheme.primary,
@@ -3043,7 +3177,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       ),
                     ],
                   ),
-                  subtitle: Text(
+                  subtitle: LocalizedText(
                     isOffline ? 'Not available right now' : server.subtitle,
                     style: const TextStyle(fontSize: 12),
                   ),
@@ -3136,7 +3270,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const LocalizedText(
                               'Install Hindi Anime Sources (हिन्दी डब)',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -3145,7 +3279,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            LocalizedText(
                               'Tap to install Toonstream, AnimeDubHindi & Moviebox',
                               style: TextStyle(
                                 fontSize: 11,
@@ -3171,8 +3305,8 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
             padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
             child: Row(
               children: [
-                const Text('🇮🇳 ', style: TextStyle(fontSize: 14)),
-                Text(
+                const LocalizedText('🇮🇳 ', style: TextStyle(fontSize: 14)),
+                LocalizedText(
                   'HINDI ANIME SOURCES (हिन्दी डब)',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: Colors.orange.shade700,
@@ -3206,7 +3340,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                   title: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: LocalizedText(
                           source.name ?? 'Hindi Source',
                           style: TextStyle(fontWeight: FontWeight.bold),
                           maxLines: 1,
@@ -3223,7 +3357,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                           color: Colors.orange.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
+                        child: const LocalizedText(
                           'AVAILABLE • HINDI',
                           style: TextStyle(
                             color: Colors.orange,
@@ -3234,7 +3368,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       ),
                     ],
                   ),
-                  subtitle: Text(
+                  subtitle: LocalizedText(
                     'हिन्दी Audio Dub & Sub • Extension',
                     style: TextStyle(fontSize: 12, color: theme.hintColor),
                   ),
@@ -3272,6 +3406,13 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     if (!ref.context.mounted) return;
                     Navigator.pop(ref.context);
                     await notifier.refresh();
+                    if (!mounted) return;
+                    final refreshed = this.ref.read(
+                      detailsPageProvider(widget.mediaId),
+                    );
+                    if (refreshed.animeIdForSource == null) {
+                      await _handleWrongMatch(context, this.ref, notifier);
+                    }
                   },
                 ),
               );
@@ -3282,7 +3423,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
         if (otherExtensions.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
-            child: Text(
+            child: LocalizedText(
               '🧩 OTHER EXTENSIONS',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.primary,
@@ -3312,11 +3453,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         )
                         : const Icon(Icons.extension, size: 20),
               ),
-              title: Text(
+              title: LocalizedText(
                 source.name ?? 'Unknown',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              subtitle: Text(
+              subtitle: LocalizedText(
                 source.lang?.toUpperCase() ?? 'Extension',
                 style: const TextStyle(fontSize: 12),
               ),
@@ -3352,6 +3493,13 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 if (!ref.context.mounted) return;
                 Navigator.pop(ref.context);
                 await notifier.refresh();
+                if (!mounted) return;
+                final refreshed = this.ref.read(
+                  detailsPageProvider(widget.mediaId),
+                );
+                if (refreshed.animeIdForSource == null) {
+                  await _handleWrongMatch(context, this.ref, notifier);
+                }
               },
             ),
           ],
@@ -3439,7 +3587,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     ),
                   ),
                 ),
-                Text(
+                LocalizedText(
                   episode.title ?? 'Episode $epNum',
                   style: Theme.of(
                     context,
@@ -3450,7 +3598,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 if (episode.isFiller == true)
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
-                    child: Text(
+                    child: LocalizedText(
                       'FILLER',
                       style: TextStyle(
                         color: Colors.orange.shade700,
@@ -3468,11 +3616,13 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     final availability = snapshot.data;
                     return ListTile(
                       leading: const Icon(Icons.info_outline_rounded),
-                      title: const Text('Audio availability'),
+                      title: const LocalizedText('Audio availability'),
                       subtitle:
                           snapshot.connectionState == ConnectionState.waiting
-                              ? const Text('Checking SUB and DUB availability…')
-                              : Text(
+                              ? const LocalizedText(
+                                'Checking SUB and DUB availability…',
+                              )
+                              : LocalizedText(
                                 'SUB: ${availability?.sub == true ? "Available" : "Unavailable"}\n'
                                 'DUB: ${availability?.dub == true ? "Available" : "Unavailable"}',
                               ),
@@ -3486,7 +3636,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         : Icons.check_circle_outline_rounded,
                     color: isWatched ? Colors.orange : Colors.green,
                   ),
-                  title: Text(
+                  title: LocalizedText(
                     isWatched ? 'Mark as Unwatched' : 'Mark as Watched',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
@@ -3557,7 +3707,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     Navigator.pop(sheetContext);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
+                        content: LocalizedText(
                           newWatched
                               ? 'Marked Episode $epNum as watched'
                               : 'Marked Episode $epNum as unwatched',
@@ -3572,11 +3722,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     Icons.checklist_rounded,
                     color: Colors.purpleAccent,
                   ),
-                  title: const Text(
+                  title: const LocalizedText(
                     'Select Episodes',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text('Enter multi-selection mode'),
+                  subtitle: const LocalizedText('Enter multi-selection mode'),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _enterSelectionMode(epNum);
@@ -3587,11 +3737,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                     Icons.done_all_rounded,
                     color: Colors.blueAccent,
                   ),
-                  title: Text(
+                  title: LocalizedText(
                     'Mark All Previous Episodes (1–$epNum)',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text(
+                  subtitle: const LocalizedText(
                     'Marks all previous episodes as watched',
                   ),
                   onTap: () async {
@@ -3621,7 +3771,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       Navigator.pop(sheetContext);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(
+                          content: LocalizedText(
                             'Marked episodes 1 to $epNum as watched',
                           ),
                           behavior: SnackBarBehavior.floating,
@@ -3637,7 +3787,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.pause_circle_outline_rounded,
                         color: Colors.orange,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Pause Download',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -3648,7 +3798,9 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Paused download for Episode $epNum'),
+                            content: LocalizedText(
+                              'Paused download for Episode $epNum',
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -3659,7 +3811,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.cancel_outlined,
                         color: Colors.red,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Cancel Download',
                         style: TextStyle(
                           color: Colors.red,
@@ -3673,7 +3825,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Cancelled download for Episode $epNum',
                             ),
                             behavior: SnackBarBehavior.floating,
@@ -3687,7 +3839,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.play_circle_outline_rounded,
                         color: Colors.green,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Resume Download',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -3698,7 +3850,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Resumed download for Episode $epNum',
                             ),
                             behavior: SnackBarBehavior.floating,
@@ -3711,7 +3863,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.cancel_outlined,
                         color: Colors.red,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Cancel Download',
                         style: TextStyle(
                           color: Colors.red,
@@ -3725,7 +3877,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Cancelled download for Episode $epNum',
                             ),
                             behavior: SnackBarBehavior.floating,
@@ -3739,7 +3891,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.cancel_outlined,
                         color: Colors.red,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Cancel Queued Download',
                         style: TextStyle(
                           color: Colors.red,
@@ -3753,7 +3905,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Cancelled download for Episode $epNum',
                             ),
                             behavior: SnackBarBehavior.floating,
@@ -3767,7 +3919,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.replay_rounded,
                         color: Colors.orange,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Retry Download',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -3783,7 +3935,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.cancel_outlined,
                         color: Colors.red,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Cancel Download',
                         style: TextStyle(
                           color: Colors.red,
@@ -3797,7 +3949,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Removed download for Episode $epNum',
                             ),
                             behavior: SnackBarBehavior.floating,
@@ -3811,7 +3963,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Icons.delete_outline_rounded,
                         color: Colors.red,
                       ),
-                      title: const Text(
+                      title: const LocalizedText(
                         'Remove Download',
                         style: TextStyle(
                           color: Colors.red,
@@ -3825,7 +3977,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
+                            content: LocalizedText(
                               'Removed download for Episode $epNum',
                             ),
                             behavior: SnackBarBehavior.floating,
@@ -3840,7 +3992,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       Icons.download_rounded,
                       color: Colors.blueAccent,
                     ),
-                    title: const Text(
+                    title: const LocalizedText(
                       'Download Episode',
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
@@ -3975,7 +4127,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                               color: colorScheme.primaryContainer,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(
+                            child: LocalizedText(
                               inProgress ? 'CONTINUE' : 'NEXT UP',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onPrimaryContainer,
@@ -3986,7 +4138,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
+                          LocalizedText(
                             (widget.mediaFormat.toUpperCase() == 'MOVIE' ||
                                     widget.anime?.format?.toUpperCase() ==
                                         'MOVIE')
@@ -4000,7 +4152,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      LocalizedText(
                         ep.title?.isNotEmpty == true
                             ? ep.title!
                             : ((widget.mediaFormat.toUpperCase() == 'MOVIE' ||
@@ -4017,7 +4169,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      LocalizedText(
                         resumeText,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.hintColor,
@@ -4105,7 +4257,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              LocalizedText(
                 'Not Yet Released',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -4113,7 +4265,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              LocalizedText(
                 dateText,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.primary,
@@ -4122,7 +4274,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
               ),
               if (countdownText.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   countdownText,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -4130,7 +4282,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 ),
               ],
               const SizedBox(height: 12),
-              Text(
+              LocalizedText(
                 'Episodes will automatically appear here once broadcast begins.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -4151,7 +4303,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           children: [
             Icon(Icons.movie_filter_outlined, size: 48, color: colors.outline),
             const SizedBox(height: 12),
-            Text(
+            LocalizedText(
               'No episodes found on this provider',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
@@ -4165,7 +4317,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                           .read(detailsPageProvider(widget.mediaId).notifier)
                           .refresh(),
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: const LocalizedText('Retry'),
             ),
           ],
         ),
