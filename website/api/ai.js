@@ -106,6 +106,13 @@ async function callPollinations(body) {
   const response = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw new Error(`pollinations:${response.status}`);
   const text = await response.text();
+  if (body.mode === 'translate_ui') {
+    const normalized = text
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/, '');
+    return JSON.parse(normalized);
+  }
   return {
     text: text.trim(),
     assistantId: body.assistantId || 'coordinator',
@@ -213,6 +220,23 @@ export default async function handler(req, res) {
   }
 
   if (translationMode) {
+    try {
+      const result = await callPollinations(body);
+      const translations = result?.translations;
+      if (translations && typeof translations === 'object') {
+        const clean = {};
+        for (const original of body.context.strings) {
+          const translated = translations[original];
+          if (typeof translated === 'string' && translated.trim()) {
+            clean[original] = translated.trim().slice(0, 1000);
+          }
+        }
+        if (Object.keys(clean).length) return res.json({ translations: clean });
+      }
+    } catch (_) {
+      // Translation copy contains no secrets, so the public provider is a
+      // safe final fallback when every configured provider is unavailable.
+    }
     return res.status(503).json({ error: 'TRANSLATION_TEMPORARILY_UNAVAILABLE' });
   }
 

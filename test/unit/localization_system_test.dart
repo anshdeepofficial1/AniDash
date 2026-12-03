@@ -55,6 +55,8 @@ void main() {
     test('backend exposes a server-side translation mode', () {
       final backend = File('api/ai.js').readAsStringSync();
       expect(backend, contains("body.mode === 'translate_ui'"));
+      expect(backend, contains('const result = await callPollinations(body)'));
+      expect(backend, contains("replace(/^```(?:json)?\\s*/i, '')"));
       expect(backend, contains('TRANSLATION_TEMPORARILY_UNAVAILABLE'));
       expect(backend, isNot(contains('GROQ_API_KEY=')));
       expect(backend, isNot(contains('OPENROUTER_API_KEY=')));
