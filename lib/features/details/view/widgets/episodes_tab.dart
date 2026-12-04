@@ -1109,6 +1109,13 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                           'Tap to choose the correct anime manually';
                     }
 
+                    final hasSelectableSource =
+                        ref
+                            .read(sourceProvider)
+                            .installedAnimeExtensions
+                            .isNotEmpty ||
+                        ref.read(animeSourceRegistryProvider).keys.isNotEmpty;
+
                     return Material(
                       color: theme.colorScheme.surfaceContainerLow,
                       shape: RoundedRectangleBorder(
@@ -1121,17 +1128,24 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
+                        // A missing source match must not turn a source tap
+                        // into the manual-search screen.  This was especially
+                        // confusing for Ray Zero and Hindi extensions: the
+                        // selected source was visible, but every tap reopened
+                        // search and the user could not switch sources.  Open
+                        // the source picker whenever a source is available;
+                        // the picker still exposes a manual match action.
                         onTap:
                             state.isSearchingMatch
                                 ? null
-                                : exposedName == null
-                                ? () =>
-                                    _handleWrongMatch(context, ref, notifier)
-                                : () => _showSourceSelectionDialog(
+                                : hasSelectableSource
+                                ? () => _showSourceSelectionDialog(
                                   context,
                                   ref,
                                   notifier,
-                                ),
+                                )
+                                : () =>
+                                    _handleWrongMatch(context, ref, notifier),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 11, 8, 11),
                           child: Row(
@@ -2577,6 +2591,26 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                                   onChanged: (value) {
                                     setState(() => searchQuery = value);
                                   },
+                                ),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton.icon(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                      _handleWrongMatch(
+                                        this.context,
+                                        ref,
+                                        notifier,
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.search_rounded,
+                                      size: 17,
+                                    ),
+                                    label: const LocalizedText(
+                                      'Fix match manually',
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

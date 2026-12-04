@@ -20,6 +20,7 @@ class ExtensionScreen extends StatefulWidget {
   final String? initialRepo;
   final String? initialLanguage;
   final String? initialEngine;
+  final String? initialSourceId;
 
   const ExtensionScreen({
     super.key,
@@ -27,6 +28,7 @@ class ExtensionScreen extends StatefulWidget {
     this.initialRepo,
     this.initialLanguage,
     this.initialEngine,
+    this.initialSourceId,
   });
 
   @override
@@ -305,6 +307,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
       searchQuery: searchQuery,
       selectedLanguage: selectedLanguage,
       repositoryFilter: isInstalled ? null : _selectedRepository,
+      highlightedSourceId: widget.initialSourceId,
     );
   };
 
@@ -1319,6 +1322,7 @@ class ExtensionListWidget extends StatefulWidget implements ExtensionConfig {
   final String searchQuery;
   @override
   final String selectedLanguage;
+  final String? highlightedSourceId;
   const ExtensionListWidget({
     super.key,
     required this.itemType,
@@ -1326,6 +1330,7 @@ class ExtensionListWidget extends StatefulWidget implements ExtensionConfig {
     this.repositoryFilter,
     required this.searchQuery,
     required this.selectedLanguage,
+    this.highlightedSourceId,
   });
 
   @override
@@ -1363,6 +1368,9 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
     return ExtensionListItem(
       source: source,
       isInstalled: widget.isInstalled,
+      highlighted:
+          widget.highlightedSourceId != null &&
+          widget.highlightedSourceId == source.id,
       onInstall: () async {
         final messenger = ScaffoldMessenger.of(context);
         messenger.showSnackBar(
@@ -1420,14 +1428,50 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
         }
       },
       onUninstall: () async {
-        await manager.uninstallSource(source);
-        if (source.id != null) {
-          await sharedPrefs.remove('extension_source_repo_${source.id}');
-        }
-        if (mounted) {
-          await ProviderScope.containerOf(
-            context,
-          ).read(sourceProvider.notifier).initialize();
+        final shouldUninstall = await showDialog<bool>(
+          context: context,
+          builder:
+              (dialogContext) => AlertDialog(
+                title: const LocalizedText('Uninstall source?'),
+                content: LocalizedText(
+                  'Remove ${source.name ?? 'this source'} from AniDash? You can install it again later from Available Anime.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const LocalizedText('Cancel'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    child: const LocalizedText('Uninstall'),
+                  ),
+                ],
+              ),
+        );
+        if (shouldUninstall != true || !mounted) return;
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+          messenger.showSnackBar(
+            const SnackBar(content: LocalizedText('Uninstalling source…')),
+          );
+          await manager.uninstallSource(source);
+          if (source.id != null) {
+            await sharedPrefs.remove('extension_source_repo_${source.id}');
+          }
+          if (mounted) {
+            await ProviderScope.containerOf(
+              context,
+            ).read(sourceProvider.notifier).initialize();
+          }
+          messenger.showSnackBar(
+            SnackBar(
+              content: LocalizedText('${source.name ?? 'Source'} uninstalled.'),
+            ),
+          );
+        } catch (error) {
+          messenger.showSnackBar(
+            SnackBar(content: LocalizedText('Uninstall failed: $error')),
+          );
         }
       },
       onUpdate: () async {
@@ -1480,6 +1524,7 @@ class _ExtensionListWidgetState extends ExtensionList<ExtensionListWidget> {
 class ExtensionListItem extends StatelessWidget {
   final Source source;
   final bool isInstalled;
+  final bool highlighted;
   final Future<void> Function() onInstall;
   final VoidCallback onUninstall;
   final VoidCallback onUpdate;
@@ -1489,6 +1534,7 @@ class ExtensionListItem extends StatelessWidget {
     super.key,
     required this.source,
     required this.isInstalled,
+    this.highlighted = false,
     required this.onInstall,
     required this.onUninstall,
     required this.onUpdate,
@@ -1522,9 +1568,22 @@ class ExtensionListItem extends StatelessWidget {
     }
 
     return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceContainer,
+      elevation: highlighted ? 2 : 0,
+      color:
+          highlighted
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Theme.of(context).colorScheme.surfaceContainer,
       margin: const EdgeInsets.symmetric(vertical: 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side:
+            highlighted
+                ? BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 1.5,
+                )
+                : BorderSide.none,
+      ),
       child: ListTile(
         onTap: onTap,
         leading: ClipRRect(

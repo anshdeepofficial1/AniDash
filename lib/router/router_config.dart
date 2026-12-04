@@ -283,11 +283,13 @@ final routerConfig = GoRouter(
         final repo = state.uri.queryParameters['repo'];
         final lang = state.uri.queryParameters['lang'];
         final engine = state.uri.queryParameters['engine'];
+        final sourceId = state.uri.queryParameters['sourceId'];
         return ExtensionScreen(
           initialTabIndex: tab,
           initialRepo: repo,
           initialLanguage: lang,
           initialEngine: engine,
+          initialSourceId: sourceId,
         );
       },
     ),
@@ -504,7 +506,16 @@ final routerConfig = GoRouter(
             final tabStr = state.uri.queryParameters['tab'];
             final tab = int.tryParse(tabStr ?? '') ?? 0;
             final repo = state.uri.queryParameters['repo'];
-            return ExtensionScreen(initialTabIndex: tab, initialRepo: repo);
+            final lang = state.uri.queryParameters['lang'];
+            final engine = state.uri.queryParameters['engine'];
+            final sourceId = state.uri.queryParameters['sourceId'];
+            return ExtensionScreen(
+              initialTabIndex: tab,
+              initialRepo: repo,
+              initialLanguage: lang,
+              initialEngine: engine,
+              initialSourceId: sourceId,
+            );
           },
           routes: [
             DesktopAdaptiveRoute(

@@ -7,7 +7,7 @@ description: >
 
 publish_to: "none"
 
-version: 4.1.1+4011000
+version: 4.1.2+4012000
 
 environment:
   sdk: ">=3.7.0 <4.0.0"
@@ -154,7 +154,6 @@ inno_bundle:
   languages:
     - english
   admin: false
-
 
 
 

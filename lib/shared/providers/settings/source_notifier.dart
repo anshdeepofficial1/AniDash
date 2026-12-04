@@ -11,6 +11,7 @@ import 'package:ani_dash/core/utils/app_logger.dart';
 import 'package:ani_dash/core/models/settings/source_model.dart';
 import 'package:ani_dash/main.dart';
 import 'package:ani_dash/shared/providers/anime_source_provider.dart';
+import 'package:ani_dash/core/services/notification_service.dart';
 
 part 'source_notifier.g.dart';
 
@@ -95,8 +96,10 @@ class SourceNotifier extends _$SourceNotifier {
     }
 
     // Fetch initial repo/store data
-    fetchSources(ItemType.anime);
-    fetchSources(ItemType.manga);
+    await Future.wait([
+      fetchSources(ItemType.anime),
+      fetchSources(ItemType.manga),
+    ]);
 
     // Initial fetch of installed extensions across ALL managers
     for (final type in [ItemType.anime, ItemType.manga]) {
@@ -124,12 +127,22 @@ class SourceNotifier extends _$SourceNotifier {
             }
           }
         } catch (e) {
-          AppLogger.w('Failed to fetch installed extensions for $type from $m: $e');
+          AppLogger.w(
+            'Failed to fetch installed extensions for $type from $m: $e',
+          );
         }
       }
 
       _updateExtensions(type, extensions);
     }
+
+    // Installed lists are loaded above, so run the update comparison again
+    // after the initial merge.  This covers managers that populate their
+    // installed Rx values lazily after the repository catalog is fetched.
+    await Future.wait([
+      _notifyAvailableUpdates(manager, ItemType.anime),
+      _notifyAvailableUpdates(manager, ItemType.manga),
+    ]);
 
     state = state.copyWith(
       activeAnimeRepo: _repo.getActiveAnimeRepo(),
@@ -221,18 +234,22 @@ class SourceNotifier extends _$SourceNotifier {
 
   void _restoreActiveSources() {
     final savedAnimeId = _repo.getActiveAnimeSourceId();
-    final isExplicitExtension = sharedPrefs.getString('selected_playback_source_kind') == 'extension';
-    final activeAnime = (savedAnimeId != null || isExplicitExtension)
-        ? (state.installedAnimeExtensions.firstWhereOrNull(
-            (s) =>
-                (s.id == savedAnimeId || s.name == savedAnimeId) &&
-                !_isAdultSource(s),
-          ) ??
-          state.installedAnimeExtensions.firstWhereOrNull(
-            (s) => (s.name ?? '').toLowerCase().contains('justanime'),
-          ) ??
-          (isExplicitExtension ? state.installedAnimeExtensions.firstOrNull : null))
-        : null;
+    final isExplicitExtension =
+        sharedPrefs.getString('selected_playback_source_kind') == 'extension';
+    final activeAnime =
+        (savedAnimeId != null || isExplicitExtension)
+            ? (state.installedAnimeExtensions.firstWhereOrNull(
+                  (s) =>
+                      (s.id == savedAnimeId || s.name == savedAnimeId) &&
+                      !_isAdultSource(s),
+                ) ??
+                state.installedAnimeExtensions.firstWhereOrNull(
+                  (s) => (s.name ?? '').toLowerCase().contains('justanime'),
+                ) ??
+                (isExplicitExtension
+                    ? state.installedAnimeExtensions.firstOrNull
+                    : null))
+            : null;
 
     final activeAdult = state.installedAdultAnimeExtensions.firstOrNull;
 
@@ -281,8 +298,11 @@ class SourceNotifier extends _$SourceNotifier {
       return;
     }
 
-    final isAnime = source.itemType == ItemType.anime ||
-        state.installedAnimeExtensions.any((s) => s.id == source.id || s.name == source.name);
+    final isAnime =
+        source.itemType == ItemType.anime ||
+        state.installedAnimeExtensions.any(
+          (s) => s.id == source.id || s.name == source.name,
+        );
     if (isAnime) {
       ref.read(selectedProviderKeyProvider.notifier).clear();
       state = state.copyWith(
@@ -366,6 +386,7 @@ class SourceNotifier extends _$SourceNotifier {
             ),
           }.toList();
       await manager.fetchAvailableAnimeExtensions(repos);
+      await _notifyAvailableUpdates(manager, ItemType.anime);
     } else if (mediaType == ItemType.manga) {
       final repos =
           <String>{
@@ -383,9 +404,44 @@ class SourceNotifier extends _$SourceNotifier {
                 ),
           }.toList();
       await manager.fetchAvailableMangaExtensions(repos);
+      await _notifyAvailableUpdates(manager, ItemType.manga);
     } else {
       if (state.activeNovelRepo.isEmpty) return;
       await manager.fetchAvailableNovelExtensions([state.activeNovelRepo]);
+    }
+  }
+
+  Future<void> _notifyAvailableUpdates(Extension manager, ItemType type) async {
+    final installed = manager.getInstalledRx(type).value;
+    final available = manager.getAvailableRx(type).value;
+    if (installed.isEmpty || available.isEmpty) return;
+    final byId = <String, Source>{
+      for (final source in available)
+        if ((source.id ?? '').isNotEmpty) source.id!: source,
+    };
+    final engine = ExtensionType.fromManager(manager).name;
+    for (final source in installed) {
+      final id = source.id ?? '';
+      if (id.isEmpty) continue;
+      final candidate = byId[id];
+      final installedVersion = source.version;
+      final availableVersion = candidate?.version;
+      if (candidate == null ||
+          installedVersion == null ||
+          availableVersion == null ||
+          manager.compareVersions(installedVersion, availableVersion) >= 0) {
+        continue;
+      }
+      final key = 'extension_update_notified:$engine:$type:$id';
+      if (sharedPrefs.getString(key) == availableVersion) continue;
+      await sharedPrefs.setString(key, availableVersion);
+      await NotificationService().showExtensionUpdateNotification(
+        sourceName: source.name ?? 'Source',
+        sourceId: id,
+        language: source.lang,
+        engine: engine,
+        version: availableVersion,
+      );
     }
   }
 

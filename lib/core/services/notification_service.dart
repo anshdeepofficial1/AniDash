@@ -590,6 +590,67 @@ class NotificationService {
     );
   }
 
+  /// Notifies the user when one or more installed extension sources have a
+  /// newer catalog version. The payload opens the installed-anime tab and
+  /// carries the source id so the Extensions screen can highlight it directly.
+  Future<void> showExtensionUpdateNotification({
+    required String sourceName,
+    required String sourceId,
+    String? language,
+    String? engine,
+    String? version,
+  }) async {
+    if (!await _isCategoryEnabled('enableSourceUpdates')) return;
+    final query = <String, String>{
+      'tab': '0',
+      'sourceId': sourceId,
+      if (language != null && language.isNotEmpty) 'lang': language,
+      if (engine != null && engine.isNotEmpty) 'engine': engine,
+    };
+    final route =
+        Uri(path: '/settings/extensions', queryParameters: query).toString();
+    final title = 'Source update available';
+    final body =
+        version == null || version.isEmpty
+            ? '$sourceName has an update ready to install.'
+            : '$sourceName $version is ready to install.';
+    final id = 'extension-update:$sourceId:${version ?? ''}';
+    final systemId = sourceId.hashCode & 0x7fffffff;
+
+    await NotificationInboxService().add(
+      title: title,
+      body: body,
+      route: route,
+      dedupeKey: id,
+      notificationType: 'extension_update',
+      systemNotificationId: systemId,
+    );
+    final styleInfo = BigTextStyleInformation(
+      body,
+      contentTitle: title,
+      summaryText: 'Extensions',
+    );
+    final details = NotificationDetails(
+      android: _buildAndroidDetails(
+        channelBaseId: 'AniDash_extensions',
+        channelName: 'Source Updates',
+        channelDescription: 'Updates for installed anime and manga sources',
+        styleInformation: styleInfo,
+      ),
+    );
+    await _safeShow(
+      systemId,
+      title,
+      body,
+      details,
+      payload: 'route:$route',
+      channelBaseId: 'AniDash_extensions',
+      channelName: 'Source Updates',
+      channelDescription: 'Updates for installed anime and manga sources',
+      styleInformation: styleInfo,
+    );
+  }
+
   Future<void> showDownloadProgressNotification({
     required int id,
     required String animeTitle,
@@ -1099,9 +1160,10 @@ class NotificationService {
       iOS: DarwinNotificationDetails(),
     );
 
-    final cleanSnippet = commentBody.trim().length > 120
-        ? '${commentBody.trim().substring(0, 117)}...'
-        : commentBody.trim();
+    final cleanSnippet =
+        commentBody.trim().length > 120
+            ? '${commentBody.trim().substring(0, 117)}...'
+            : commentBody.trim();
 
     await flutterLocalNotificationsPlugin.show(
       89000 + (issueNumber % 1000),
@@ -1120,7 +1182,8 @@ class NotificationService {
     const androidPlatformChannelSpecifics = AndroidNotificationDetails(
       'anidash_issues_channel',
       'Issue & Feedback Alerts',
-      channelDescription: 'Notifications for new GitHub issues and user reports',
+      channelDescription:
+          'Notifications for new GitHub issues and user reports',
       importance: Importance.high,
       priority: Priority.high,
       icon: '@mipmap/ic_launcher',

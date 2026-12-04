@@ -735,9 +735,51 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
           .timeout(const Duration(seconds: 18));
     } catch (error) {
       AppLogger.w('Extension episode lookup timed out or failed: $error');
-      return const [];
     }
-    final chapters = details?.episodes ?? [];
+
+    // Extension IDs are source-local.  A saved ID can become stale after an
+    // extension update (or when a cour/season is opened from a related title),
+    // which used to leave Hindi sources stuck on an empty list.  Re-resolve the
+    // title through the currently selected extension before giving up.  This
+    // keeps the user's source choice authoritative and never falls through to
+    // a different provider here.
+    var chapters = details?.episodes ?? const <DEpisode>[];
+    if (chapters.isEmpty) {
+      final queries = <String>{
+        if (media.title?.trim().isNotEmpty == true) media.title!.trim(),
+        if (state.animeTitle?.trim().isNotEmpty == true)
+          state.animeTitle!.trim(),
+      };
+      for (final query in queries) {
+        try {
+          final results = await _sourceNotifier
+              .search(query)
+              .timeout(const Duration(seconds: 10));
+          final matches = getBestMatches<DMedia>(
+            results: results.list,
+            title: query,
+            nameSelector: (item) => item.title,
+            idSelector: (item) => item.url,
+            minThreshold: 0.35,
+          );
+          final match = matches.firstOrNull?.result;
+          if (match?.url == null || match!.url!.isEmpty) continue;
+          final resolved = await _sourceNotifier
+              .getDetails(match)
+              .timeout(const Duration(seconds: 15));
+          if ((resolved?.episodes ?? const <DEpisode>[]).isNotEmpty) {
+            details = resolved;
+            chapters = resolved!.episodes!;
+            AppLogger.i(
+              'Re-resolved extension title "${match.title}" after stale media ID',
+            );
+            break;
+          }
+        } catch (error) {
+          AppLogger.d('Extension title re-resolution failed: $error');
+        }
+      }
+    }
 
     int? parseEpNumber(String name, String epNumStr) {
       final direct = double.tryParse(epNumStr);
