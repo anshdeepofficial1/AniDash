@@ -2973,7 +2973,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 detailsPageProvider(widget.mediaId),
               );
               if (refreshed.animeIdForSource == null) {
-                await _handleWrongMatch(context, this.ref, notifier);
+                showAppSnackBar(
+                  'Source match',
+                  'This source did not return a confident title match. Tap the source badge and choose “Fix match manually”.',
+                  type: ContentType.warning,
+                );
               }
             },
             child: const LocalizedText(
@@ -3445,7 +3449,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       detailsPageProvider(widget.mediaId),
                     );
                     if (refreshed.animeIdForSource == null) {
-                      await _handleWrongMatch(context, this.ref, notifier);
+                      showAppSnackBar(
+                        'Source match',
+                        'This source did not return a confident title match. Tap the source badge and choose “Fix match manually”.',
+                        type: ContentType.warning,
+                      );
                     }
                   },
                 ),
@@ -3532,7 +3540,11 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                   detailsPageProvider(widget.mediaId),
                 );
                 if (refreshed.animeIdForSource == null) {
-                  await _handleWrongMatch(context, this.ref, notifier);
+                  showAppSnackBar(
+                    'Source match',
+                    'This source did not return a confident title match. Tap the source badge and choose “Fix match manually”.',
+                    type: ContentType.warning,
+                  );
                 }
               },
             ),
