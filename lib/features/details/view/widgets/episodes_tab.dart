@@ -2976,7 +2976,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                 showAppSnackBar(
                   'Source match',
                   'This source did not return a confident title match. Tap the source badge and choose “Fix match manually”.',
-                  type: ContentType.warning,
+                  type: ContentType.help,
                 );
               }
             },
@@ -3452,7 +3452,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                       showAppSnackBar(
                         'Source match',
                         'This source did not return a confident title match. Tap the source badge and choose “Fix match manually”.',
-                        type: ContentType.warning,
+                        type: ContentType.help,
                       );
                     }
                   },
@@ -3543,7 +3543,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
                   showAppSnackBar(
                     'Source match',
                     'This source did not return a confident title match. Tap the source badge and choose “Fix match manually”.',
-                    type: ContentType.warning,
+                    type: ContentType.help,
                   );
                 }
               },

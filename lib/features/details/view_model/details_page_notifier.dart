@@ -598,7 +598,7 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
             _fail(
               'Anime Match',
               'No match found on the selected source. Tap to select a match manually.',
-              ContentType.warning,
+              ContentType.help,
             );
             state = state.copyWith(
               isSearchingMatch: false,
