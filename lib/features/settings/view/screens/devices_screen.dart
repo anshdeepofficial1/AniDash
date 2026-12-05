@@ -182,8 +182,19 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       return;
     }
 
+    // Revalidate MAL only after the user approves this specific browser. This
+    // prevents an expired access token from making a valid pairing fail while
+    // retaining the account locally if MAL is temporarily unreachable.
+    final authNotifier = ref.read(authProvider.notifier);
+    if (auth.isMalAuthenticated) {
+      await authNotifier.ensureMalSession();
+    }
+    final pairingAuth = ref.read(authProvider);
     setState(() => _pairing = true);
-    final result = await _pairingService.approve(input: input, auth: auth);
+    final result = await _pairingService.approve(
+      input: input,
+      auth: pairingAuth,
+    );
     if (!mounted) return;
     setState(() => _pairing = false);
     if (result.isSuccess) {

@@ -299,6 +299,39 @@ class Auth extends _$Auth {
     }
   }
 
+  /// Ensures that a saved MAL session is usable before a cross-device
+  /// operation (such as AniDash Go pairing) sends it to the verified backend.
+  ///
+  /// MAL access tokens are short-lived.  The normal startup validation already
+  /// refreshes them, but a user can open Devices while that work is still in
+  /// flight or after the token has expired during a long-running session.  A
+  /// successful refresh updates secure storage and [state]; a temporary MAL
+  /// outage leaves the existing session untouched so other local features are
+  /// not signed out unnecessarily.
+  Future<bool> ensureMalSession() async {
+    final token = state.malAccessToken;
+    if (token?.isNotEmpty != true) return false;
+
+    final profile = await _malAuthService.getUserProfile(token!);
+    if (profile != null) {
+      await sharedPrefs.setString('mal-user-cache', jsonEncode(profile));
+      state = state.copyWith(malUser: _buildMalUser(profile));
+      return true;
+    }
+
+    final refreshed = await refreshMalToken();
+    final refreshedToken = state.malAccessToken;
+    if (!refreshed || refreshedToken?.isNotEmpty != true) return false;
+
+    final refreshedProfile = await _malAuthService.getUserProfile(
+      refreshedToken!,
+    );
+    if (refreshedProfile == null) return false;
+    await sharedPrefs.setString('mal-user-cache', jsonEncode(refreshedProfile));
+    state = state.copyWith(malUser: _buildMalUser(refreshedProfile));
+    return true;
+  }
+
   Future<void> _loginWithMal() async {
     state = state.copyWith(malLoading: true, activePlatform: AuthPlatform.mal);
     try {
