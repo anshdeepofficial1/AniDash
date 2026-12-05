@@ -50,8 +50,12 @@ double _calculateHybridScore(
   if (qSeason != null && tSeason != null && qSeason != tSeason) {
     return 0.0;
   }
-  // 2. Query has no season (>1) but target is Season 2, 3, etc.
-  if ((qSeason == null || qSeason == 1) && tSeason != null && tSeason > 1) {
+  // 2. An unqualified title is not the same thing as Season 1.  Extensions
+  // commonly index a franchise as "Title Season 2" while AniList gives the
+  // relation its base title (for example Re:ZERO).  Treating a missing query
+  // season as Season 1 rejected every sequel/cour and left the source picker
+  // stuck on "Needs selection".  Only reject an explicit Season 1 query.
+  if (qSeason == 1 && tSeason != null && tSeason > 1) {
     return 0.0;
   }
   // 3. Query specifies Season 2+ but target is base / Season 1
@@ -101,10 +105,42 @@ double _calculateHybridScore(
   // Subtitle / Movie Distinctive Token Mismatch Penalty
   // e.g. "One Piece Film: Red" vs "One Piece: Stampede"
   const stopWords = {
-    'the', 'a', 'an', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'with',
-    'movie', 'film', 'special', 'ova', 'ona', 'tv', 'season', 'series', 'part', 'x',
-    'hindi', 'dub', 'dubbed', 'sub', 'subbed', 'dual', 'audio', 'multi', 'uncensored',
-    'hd', 'full', 'all', 'episodes', 'complete',
+    'the',
+    'a',
+    'an',
+    'and',
+    'or',
+    'of',
+    'in',
+    'on',
+    'at',
+    'to',
+    'for',
+    'with',
+    'movie',
+    'film',
+    'special',
+    'ova',
+    'ona',
+    'tv',
+    'season',
+    'series',
+    'part',
+    'x',
+    'hindi',
+    'dub',
+    'dubbed',
+    'sub',
+    'subbed',
+    'dual',
+    'audio',
+    'multi',
+    'uncensored',
+    'hd',
+    'full',
+    'all',
+    'episodes',
+    'complete',
   };
   final qMeaningful = qTokens.difference(stopWords);
   final tMeaningful = tTokens.difference(stopWords);
@@ -114,14 +150,16 @@ double _calculateHybridScore(
     final missingInTarget = qMeaningful.difference(tMeaningful);
     final extraInTarget = tMeaningful.difference(qMeaningful);
     if (missingInTarget.isNotEmpty && extraInTarget.isNotEmpty) {
-      subtitlePenalty = 0.35 *
+      subtitlePenalty =
+          0.35 *
           (missingInTarget.length + extraInTarget.length) /
           (qMeaningful.length + tMeaningful.length);
     }
   }
 
   // Weighted combination of scores.
-  final rawScore = (jaccardScore * 0.7) +
+  final rawScore =
+      (jaccardScore * 0.7) +
       (levenshteinScore * 0.3) +
       substringBonus +
       seasonBonus -
@@ -152,18 +190,24 @@ String _normalize(String input) {
 
   // Normalize season formats (e.g., "s4" -> "season 4", "4th season" -> "season 4").
   s = s.replaceAllMapped(RegExp(r'\bs(\d+)\b'), (m) => 'season ${m.group(1)}');
-  s = s.replaceAllMapped(RegExp(r'\b(\d+)(?:st|nd|rd|th)?\s+season\b'),
-      (m) => 'season ${m.group(1)}');
+  s = s.replaceAllMapped(
+    RegExp(r'\b(\d+)(?:st|nd|rd|th)?\s+season\b'),
+    (m) => 'season ${m.group(1)}',
+  );
 
   // Strip audio / language tags appended by extensions
   s = s.replaceAll(
-    RegExp(r'\b(hindi|dubbed|dub|subbed|sub|dual\s+audio|dual|multi\s+audio|multi|uncensored)\b'),
+    RegExp(
+      r'\b(hindi|dubbed|dub|subbed|sub|dual\s+audio|dual|multi\s+audio|multi|uncensored)\b',
+    ),
     ' ',
   );
 
   // Remove non-alphanumeric characters and collapse multiple spaces.
   s = s.replaceAllMapped(
-      RegExp(r'×|[^a-z0-9\s]'), (m) => m[0] == '×' ? ' x ' : ' ');
+    RegExp(r'×|[^a-z0-9\s]'),
+    (m) => m[0] == '×' ? ' x ' : ' ',
+  );
   return s.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 

@@ -27,12 +27,14 @@ class AniListAuthService extends BaseOAuthService {
     final parameters = <String, String>{
       'client_id': clientId,
       'response_type': useDesktopFlow ? 'code' : 'token',
+      // AniList requires a registered redirect URI for the mobile implicit
+      // flow as well.  Omitting it lets the login page open but leaves the
+      // Android callback without a destination, which users see as an
+      // unavailable login after reinstalling the app.
+      'redirect_uri':
+          useDesktopFlow ? redirectUri : 'shonenx://callback',
       if (state != null) 'state': state,
     };
-
-    if (useDesktopFlow) {
-      parameters['redirect_uri'] = redirectUri;
-    }
 
     return Uri.parse(_authUrl).replace(queryParameters: parameters);
   }

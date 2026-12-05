@@ -63,5 +63,24 @@ void main() {
       expect(matches.isNotEmpty, isTrue);
       expect(matches.first.result.id, equals('2'));
     });
+
+    test('Unqualified franchise title can resolve a sequel entry', () {
+      final results = [
+        MockAnime(
+          id: '1',
+          name: 'Re:ZERO -Starting Life in Another World- Season 2',
+        ),
+      ];
+
+      final matches = getBestMatches<MockAnime>(
+        results: results,
+        title: 'Re:ZERO -Starting Life in Another World-',
+        nameSelector: (r) => r.name,
+        idSelector: (r) => r.id,
+      );
+
+      expect(matches, isNotEmpty);
+      expect(matches.first.result.id, equals('1'));
+    });
   });
 }

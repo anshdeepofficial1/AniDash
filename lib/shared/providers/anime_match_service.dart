@@ -179,6 +179,32 @@ class AnimeMatchService {
       if (withoutParens.isNotEmpty && withoutParens.length >= 3) {
         addTitle(withoutParens);
       }
+
+      // Extension catalogues often keep the franchise title and put the
+      // season/cour in a separate suffix.  Search that base title as a second
+      // pass so a title relation without an explicit season can still resolve
+      // to the correct Hindi extension entry.
+      final baseTitle =
+          raw
+              .replaceAll(
+                RegExp(
+                  r'\b(?:season|series|part|cour|stage)\s*\d+(?:\s*[-/]?\s*part\s*\d+)?',
+                  caseSensitive: false,
+                ),
+                ' ',
+              )
+              .replaceAll(
+                RegExp(
+                  r'\b\d+(?:st|nd|rd|th)?\s+(?:season|cour|part)\b',
+                  caseSensitive: false,
+                ),
+                ' ',
+              )
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim();
+      if (baseTitle.length >= 3 && baseTitle.split(' ').length > 1) {
+        addTitle(baseTitle);
+      }
     }
 
     if (titles.isEmpty) {
@@ -263,6 +289,46 @@ class AnimeMatchService {
           if (topMatch.similarity > bestSimilarity) {
             bestSimilarity = topMatch.similarity;
             bestCandidate = topMatch.result;
+          }
+
+          // A few Hindi extensions return a title with a localized suffix or
+          // a season label that scores below the normal confidence threshold.
+          // Validate a small number of plausible candidates through the
+          // selected extension before declaring that a manual match is needed.
+          // This remains source-authoritative and never falls back to a native
+          // provider.
+          if (useExt && topMatch.similarity >= 0.22) {
+            final sourceNotifier = _ref.read(sourceProvider.notifier);
+            for (final candidate in matches.take(5)) {
+              if (candidate.similarity < 0.22 ||
+                  candidate.result.id?.trim().isEmpty != false) {
+                continue;
+              }
+              try {
+                final detail = await sourceNotifier
+                    .getDetails(
+                      DMedia(
+                        title: candidate.result.name,
+                        url: candidate.result.id,
+                        cover: candidate.result.poster,
+                      ),
+                    )
+                    .timeout(const Duration(seconds: 8));
+                if (detail?.episodes?.isNotEmpty == true) {
+                  AppLogger.d(
+                    'Validated extension match: ${candidate.result.name} '
+                    '(via "$title")',
+                  );
+                  _saveMatchPreference(mediaId, candidate.result);
+                  return candidate.result;
+                }
+              } catch (error) {
+                AppLogger.d(
+                  'Extension candidate validation failed for '
+                  '${candidate.result.name}: $error',
+                );
+              }
+            }
           }
         }
       } catch (e) {
