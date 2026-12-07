@@ -1,4 +1,4 @@
-# AniDash v4.1.1 — Language, Playback, and Reliability Update
+# AniDash v4.1.6 — Source Routing and Account Reliability Update
 
 ## What changed
 
@@ -13,12 +13,15 @@
 - Preserved the selected source per title, including Hindi extension routing and authoritative Hindi title/season matching.
 - Kept HLS master playlists when external audio groups are present, preventing silent quality variants.
 - Removed the separate Wi-Fi DNS preflight that could reject playable streams.
+- Hindi extensions now normalize locale variants such as `hi-IN` and remain discoverable after a cold start.
+- Transient Hindi catalog failures no longer become permanent negative matches; source lookup retries the extension catalog safely.
 
 ### Reported regressions
 - Settings always provides a reliable route back to the main app.
 - MyAnimeList login state survives transient API failures.
 - Selected seasons, arcs, and current episodes are automatically revealed.
 - Incoming-call audio focus keeps resume pending while AniDash is backgrounded.
+- AniList login keeps a valid token during a temporary profile response failure instead of falsely reporting an unavailable login.
 
 ## Verification
 - Flutter analysis: no issues.
@@ -36,4 +39,4 @@
 AniDash's in-app updater continues offering the same APK architecture already installed on the device.
 
 ---
-**Full changelog**: https://github.com/anshdeepofficial1/AniDash/compare/v4.1.0...v4.1.1
+**Full changelog**: https://github.com/anshdeepofficial1/AniDash/compare/v4.1.5...v4.1.6

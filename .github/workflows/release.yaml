@@ -27,6 +27,10 @@ on:
     branches: [main]
     paths:
       - ".github/android_release_request"
+    # Pushing a version tag is the normal release path. It builds every
+    # Android variant and publishes the artifacts to the matching release.
+    tags:
+      - "v*"
 
 permissions:
   contents: write
@@ -358,7 +362,11 @@ jobs:
         shell: bash
         run: |
           VERSION=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
-          TAG="v$VERSION"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [[ "$GITHUB_REF_NAME" == v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$VERSION"
+          fi
           NOTES_FILE="release_notes.md"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
