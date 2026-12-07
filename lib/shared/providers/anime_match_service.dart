@@ -65,7 +65,8 @@ class AnimeMatchService {
             .toList();
 
     if (hindiExtensions.isEmpty) {
-      _hindiAvailabilityCache[cacheKey] = false;
+      // Extensions may still be bootstrapping. Do not permanently cache a
+      // negative result from that transient state.
       return false;
     }
 
@@ -90,7 +91,6 @@ class AnimeMatchService {
     addQuery(title.userPreferred);
 
     if (candidateQueries.isEmpty) {
-      _hindiAvailabilityCache[cacheKey] = false;
       return false;
     }
 
@@ -119,7 +119,8 @@ class AnimeMatchService {
       }
     }
 
-    _hindiAvailabilityCache[cacheKey] = false;
+    // A failed network/source probe is transient. Leaving the negative result
+    // uncached lets a later retry discover Hindi without an app restart.
     return false;
   }
 
@@ -361,14 +362,10 @@ class AnimeMatchService {
       _hindiAvailabilityCache[mediaId] = true;
     }
 
-    if (bestCandidate == null &&
-        isHindiExt &&
-        mediaId != null &&
-        mediaId.isNotEmpty) {
-      // Keep the source the user selected. A failed Hindi lookup must not
-      // silently route back to JustAnime (especially while it is offline).
-      _hindiAvailabilityCache[mediaId] = false;
-    }
+    // Keep the source the user selected. A failed Hindi lookup must not
+    // silently route back to JustAnime (especially while it is offline). The
+    // failed result is deliberately not cached because extension indexes and
+    // network state can recover during the same session.
 
     return null;
   }

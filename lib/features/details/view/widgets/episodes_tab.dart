@@ -11,6 +11,7 @@ import 'package:ani_dash/core/models/anime/episode_model.dart';
 import 'package:ani_dash/shared/providers/anime_source_provider.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:ani_dash/core/utils/app_logger.dart';
+import 'package:ani_dash/core/utils/language_utils.dart';
 import 'package:ani_dash/features/watch/view_model/episode_list_provider.dart';
 import 'package:ani_dash/features/watch/view_model/episode_stream_provider.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
@@ -2823,12 +2824,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
 
   bool _hasHindiExtension(SourceState state) {
     return state.installedAnimeExtensions.any(
-      (s) =>
-          s.lang == 'hi' ||
-          s.lang == 'hin' ||
-          (s.name ?? '').toLowerCase().contains('toonstream') ||
-          (s.name ?? '').toLowerCase().contains('animedub') ||
-          (s.name ?? '').toLowerCase().contains('moviebox'),
+      (s) => LanguageUtils.isHindiSourceNameOrLang(name: s.name, lang: s.lang),
     );
   }
 
@@ -2844,17 +2840,15 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
     final active = ref.watch(sourceProvider).activeAnimeSource;
     if (active == null) return false;
     final name = (active.name ?? '').toLowerCase();
-    final lang = (active.lang ?? '').toLowerCase();
     if (name.contains('justanime') ||
         name.contains('hianime') ||
         name.contains('anikoto')) {
       return false;
     }
-    return lang == 'hi' ||
-        lang == 'hin' ||
-        name.contains('toonstream') ||
-        name.contains('animedub') ||
-        name.contains('moviebox');
+    return LanguageUtils.isHindiSourceNameOrLang(
+      name: active.name,
+      lang: active.lang,
+    );
   }
 
   Widget _buildHindiAvailabilityBanner(

@@ -32,6 +32,7 @@ class SourceNotifier extends _$SourceNotifier {
 
   StreamSubscription? _managerSubscription;
   final List<StreamSubscription> _extensionSubscriptions = [];
+  Future<void>? _installedAnimeRefresh;
 
   Future<void> initialize() async {
     try {
@@ -411,6 +412,76 @@ class SourceNotifier extends _$SourceNotifier {
     }
   }
 
+  /// Returns the selected extension even when the bridge is still restoring
+  /// its installed list. Details screens can be opened immediately after a
+  /// cold start, so relying only on the first synchronous state snapshot made
+  /// Hindi sources look empty and routed the lookup to a native provider.
+  Future<void> _ensureInstalledAnimeSources() async {
+    final savedId = _repo.getActiveAnimeSourceId();
+    final needsExplicitExtension =
+        sharedPrefs.getString('selected_playback_source_kind') == 'extension';
+    final hasSavedSource =
+        savedId == null ||
+        state.installedAnimeExtensions.any(
+          (source) => source.id == savedId || source.name == savedId,
+        );
+    if ((!needsExplicitExtension &&
+            state.installedAnimeExtensions.isNotEmpty) ||
+        (needsExplicitExtension && hasSavedSource)) {
+      return;
+    }
+    final running = _installedAnimeRefresh;
+    if (running != null) {
+      await running;
+      return;
+    }
+    final refresh = () async {
+      final combined = <Source>[];
+      final seen = <String>{};
+      for (final manager in _getAllManagers()) {
+        try {
+          final installed = await manager.getInstalledAnimeExtensions();
+          for (final source in installed) {
+            final key = (source.id ?? source.name ?? '').trim();
+            if (key.isNotEmpty && seen.add(key)) combined.add(source);
+          }
+        } catch (error) {
+          AppLogger.w('Unable to refresh installed anime sources: $error');
+        }
+      }
+      if (combined.isNotEmpty) _updateExtensions(ItemType.anime, combined);
+    }();
+    _installedAnimeRefresh = refresh;
+    try {
+      await refresh;
+    } finally {
+      _installedAnimeRefresh = null;
+    }
+  }
+
+  Source? _resolveActiveAnimeSource() {
+    final active = state.activeAnimeSource;
+    if (active != null) return active;
+
+    final savedId = _repo.getActiveAnimeSourceId();
+    final installed = state.installedAnimeExtensions;
+    final restored =
+        savedId == null
+            ? null
+            : installed.firstWhereOrNull(
+              (source) => source.id == savedId || source.name == savedId,
+            );
+    final explicitExtension =
+        sharedPrefs.getString('selected_playback_source_kind') == 'extension';
+    final fallback =
+        restored ?? (explicitExtension ? installed.firstOrNull : null);
+    if (fallback != null) {
+      setActiveSource(fallback);
+      return fallback;
+    }
+    return null;
+  }
+
   Future<void> _notifyAvailableUpdates(Extension manager, ItemType type) async {
     final installed = manager.getInstalledRx(type).value;
     final available = manager.getAvailableRx(type).value;
@@ -451,25 +522,33 @@ class SourceNotifier extends _$SourceNotifier {
     List filters = const [],
   }) async {
     try {
-      if (state.activeAnimeSource == null) {
-        // Auto-select first installed extension if available
-        final firstSource = state.installedAnimeExtensions.firstOrNull;
-        if (firstSource != null) {
-          AppLogger.d('Auto-selecting extension source: ${firstSource.name}');
-          setActiveSource(firstSource);
-        } else {
-          AppLogger.w('Search: No installed anime extensions available');
-          return Pages(list: []);
-        }
+      await _ensureInstalledAnimeSources();
+      final active = _resolveActiveAnimeSource();
+      if (active == null) {
+        AppLogger.w('Search: No installed anime extensions available');
+        return Pages(list: []);
       }
       AppLogger.d(
-        'Search: Using source "${state.activeAnimeSource!.name}" (id: ${state.activeAnimeSource!.id}, itemType: ${state.activeAnimeSource!.itemType}) for query "$query"',
+        'Search: Using source "${active.name}" (id: ${active.id}, itemType: ${active.itemType}) for query "$query"',
       );
-      final result = await state.activeAnimeSource!.methods
-          .search(query, page, filters)
-          .timeout(const Duration(seconds: 25));
-      AppLogger.d('Search: Got ${result.list.length} results');
-      return result;
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        try {
+          final result = await active.methods
+              .search(query, page, filters)
+              .timeout(const Duration(seconds: 30));
+          AppLogger.d(
+            'Search: Got ${result.list.length} results (attempt $attempt)',
+          );
+          if (result.list.isNotEmpty || attempt == 2) return result;
+        } catch (error) {
+          if (attempt == 2) rethrow;
+          AppLogger.w(
+            'Search attempt $attempt failed for ${active.name}: $error',
+          );
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+      }
+      return Pages(list: []);
     } catch (err, st) {
       AppLogger.e(
         'Search failed for query "$query" with source "${state.activeAnimeSource?.name}" (id: ${state.activeAnimeSource?.id})',
@@ -482,17 +561,25 @@ class SourceNotifier extends _$SourceNotifier {
 
   Future<DMedia?> getDetails(DMedia media) async {
     try {
-      if (state.activeAnimeSource == null) {
-        final firstSource = state.installedAnimeExtensions.firstOrNull;
-        if (firstSource != null) {
-          setActiveSource(firstSource);
-        } else {
-          return null;
+      await _ensureInstalledAnimeSources();
+      final active = _resolveActiveAnimeSource();
+      if (active == null) return null;
+      DMedia? last;
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        try {
+          last = await active.methods
+              .getDetail(media)
+              .timeout(const Duration(seconds: 30));
+          if (last.episodes?.isNotEmpty == true || attempt == 2) return last;
+        } catch (error) {
+          if (attempt == 2) rethrow;
+          AppLogger.w(
+            'Details attempt $attempt failed for ${active.name}: $error',
+          );
         }
+        await Future<void>.delayed(const Duration(milliseconds: 350));
       }
-      return await state.activeAnimeSource!.methods
-          .getDetail(media)
-          .timeout(const Duration(seconds: 25));
+      return last;
     } catch (err) {
       AppLogger.e(err);
       return null;
@@ -501,17 +588,24 @@ class SourceNotifier extends _$SourceNotifier {
 
   Future<List<Video?>> getSources(DEpisode episode) async {
     try {
-      if (state.activeAnimeSource == null) {
-        final firstSource = state.installedAnimeExtensions.firstOrNull;
-        if (firstSource != null) {
-          setActiveSource(firstSource);
-        } else {
-          return [];
+      await _ensureInstalledAnimeSources();
+      final active = _resolveActiveAnimeSource();
+      if (active == null) return [];
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        try {
+          final sources = await active.methods
+              .getVideoList(episode)
+              .timeout(const Duration(seconds: 35));
+          if (sources.isNotEmpty || attempt == 2) return sources;
+        } catch (error) {
+          if (attempt == 2) rethrow;
+          AppLogger.w(
+            'Video source attempt $attempt failed for ${active.name}: $error',
+          );
         }
+        await Future<void>.delayed(const Duration(milliseconds: 350));
       }
-      return await state.activeAnimeSource!.methods
-          .getVideoList(episode)
-          .timeout(const Duration(seconds: 30));
+      return [];
     } catch (err) {
       AppLogger.e(err);
       return [];

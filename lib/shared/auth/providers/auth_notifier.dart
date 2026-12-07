@@ -215,7 +215,20 @@ class Auth extends _$Auth {
           .read(anilistServiceProvider)
           .getUserProfile(token);
       if (userData.isEmpty) {
-        AppLogger.e('[AniList] User profile query returned empty.');
+        // AniList can temporarily reject the profile query while the OAuth
+        // token itself is already valid (rate limiting, a short GraphQL
+        // outage, or a mobile network transition). Keep the token so the
+        // user is not forced through the browser login again; the profile is
+        // refreshed on the next auth restore.
+        state = state.copyWith(
+          anilistAccessToken: token,
+          activePlatform: AuthPlatform.anilist,
+        );
+        await sharedPrefs.setBool('is_onboarded', true);
+        AppLogger.w(
+          '[AniList] Token accepted; profile temporarily unavailable. '
+          'Will retry profile restore later.',
+        );
         return;
       }
       await sharedPrefs.setString('anilist-user-cache', jsonEncode(userData));

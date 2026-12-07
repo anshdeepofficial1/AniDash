@@ -137,7 +137,9 @@ class LanguageUtils {
   static String getShortName(String? code, {String fallback = 'English'}) {
     if (code == null || code.trim().isEmpty) return fallback;
     final clean = code.trim().toLowerCase();
-    return _shortNames[clean] ?? _languageMap[clean]?.split(' ').first ?? code.toUpperCase();
+    return _shortNames[clean] ??
+        _languageMap[clean]?.split(' ').first ??
+        code.toUpperCase();
   }
 
   /// Detects the target language from source configuration, anime genres, or anime title
@@ -146,7 +148,9 @@ class LanguageUtils {
     List<String>? genres,
     String? title,
   }) {
-    if (sourceLang != null && sourceLang.trim().isNotEmpty && sourceLang.trim().toLowerCase() != 'all') {
+    if (sourceLang != null &&
+        sourceLang.trim().isNotEmpty &&
+        sourceLang.trim().toLowerCase() != 'all') {
       return getShortName(sourceLang);
     }
 
@@ -154,7 +158,8 @@ class LanguageUtils {
       for (final g in genres) {
         final gl = g.trim().toLowerCase();
         for (final entry in _shortNames.entries) {
-          if (entry.key.length >= 2 && (gl == entry.key || gl.contains(entry.key))) {
+          if (entry.key.length >= 2 &&
+              (gl == entry.key || gl.contains(entry.key))) {
             return entry.value;
           }
         }
@@ -164,7 +169,8 @@ class LanguageUtils {
     if (title != null && title.trim().isNotEmpty) {
       final tl = title.toLowerCase();
       for (final entry in _shortNames.entries) {
-        if (entry.key.length >= 3 && RegExp('\\b${entry.key}\\b', caseSensitive: false).hasMatch(tl)) {
+        if (entry.key.length >= 3 &&
+            RegExp('\\b${entry.key}\\b', caseSensitive: false).hasMatch(tl)) {
           return entry.value;
         }
       }
@@ -196,7 +202,10 @@ class LanguageUtils {
     final isDub = langOption == 'dub';
     if (isDub) {
       final lang = getShortName(sourceLang, fallback: 'English');
-      final dubName = (lang.toLowerCase() == 'japanese' || lang.toLowerCase() == 'ja') ? 'English' : lang;
+      final dubName =
+          (lang.toLowerCase() == 'japanese' || lang.toLowerCase() == 'ja')
+              ? 'English'
+              : lang;
       return '$dubName DUB';
     } else {
       final lang = getShortName(sourceLang, fallback: 'Japanese');
@@ -206,19 +215,34 @@ class LanguageUtils {
 
   /// Checks if a source provides Hindi content based on its name or language tag
   static bool isHindiSourceNameOrLang({String? name, String? lang}) {
-    final l = (lang ?? '').toLowerCase();
-    final n = (name ?? '').toLowerCase();
-    return l == 'hi' ||
-        l == 'hin' ||
-        n.contains('toonstream') ||
-        n.contains('animedub') ||
-        n.contains('hindi') ||
-        n.contains('moviebox');
+    // Extension managers are not consistent about locale formatting.  The
+    // same Hindi source can be reported as `hi`, `hi-IN`, `hin-IN`, or as an
+    // English display name with the locale embedded in its package name.
+    // Normalize separators before checking so a source is not silently
+    // classified as English after an extension refresh.
+    final normalizedLang =
+        (lang ?? '').trim().toLowerCase().replaceAll('_', '-').split('-').first;
+    final normalizedName = (name ?? '').trim().toLowerCase();
+    final hasHindiName =
+        normalizedName.contains('hindi') ||
+        normalizedName.contains('हिंदी') ||
+        normalizedName.contains('toonstream') ||
+        normalizedName.contains('animedubhindi') ||
+        normalizedName.contains('anime-dub-hindi') ||
+        normalizedName.contains('moviebox');
+
+    return normalizedLang == 'hi' || normalizedLang == 'hin' || hasHindiName;
   }
 
   /// Checks if an episode is Hindi dubbed based on episode title or active source
-  static bool isHindiEpisode(String? title, {String? sourceName, String? sourceLang}) {
-    if (isHindiSourceNameOrLang(name: sourceName, lang: sourceLang)) return true;
+  static bool isHindiEpisode(
+    String? title, {
+    String? sourceName,
+    String? sourceLang,
+  }) {
+    if (isHindiSourceNameOrLang(name: sourceName, lang: sourceLang)) {
+      return true;
+    }
     if (title == null) return false;
     final t = title.toLowerCase();
     return t.contains('hindi') ||
