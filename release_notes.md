@@ -1,4 +1,21 @@
-# AniDash v4.1.6 — Source Routing and Account Reliability Update
+# AniDash v4.1.7 — Hindi Source Matching and Login Reliability Update
+
+## What changed in 4.1.7
+
+### Hindi sources
+- Added deterministic search fallbacks for punctuation, localized subtitles, and season/part labels used by Hindi extension catalogues.
+- Improved Hindi title matching while retaining season guards, so a long AniList title resolves to the correct Hindi season instead of getting stuck on “Needs selection”.
+- Added regression coverage for the Re:ZERO Season 4 matching case across installed Hindi providers.
+
+### AniList login
+- Restored the Android authorization request to use the redirect URI registered for the AniList client. This fixes mobile login failures caused by overriding it with a second callback URI.
+- Kept the existing callback handler and token-preservation behavior intact.
+
+## Verification
+- Focused AniList and Hindi-source tests pass.
+- Flutter analysis passes for the changed source-routing and authentication files.
+
+---
 
 ## What changed
 

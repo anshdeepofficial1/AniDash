@@ -531,23 +531,42 @@ class SourceNotifier extends _$SourceNotifier {
       AppLogger.d(
         'Search: Using source "${active.name}" (id: ${active.id}, itemType: ${active.itemType}) for query "$query"',
       );
-      for (var attempt = 1; attempt <= 2; attempt++) {
-        try {
-          final result = await active.methods
-              .search(query, page, filters)
-              .timeout(const Duration(seconds: 30));
-          AppLogger.d(
-            'Search: Got ${result.list.length} results (attempt $attempt)',
-          );
-          if (result.list.isNotEmpty || attempt == 2) return result;
-        } catch (error) {
-          if (attempt == 2) rethrow;
-          AppLogger.w(
-            'Search attempt $attempt failed for ${active.name}: $error',
-          );
+      // Extension catalogues are not consistent about title formatting.  In
+      // particular, Hindi catalogues commonly index the short franchise name
+      // ("Re Zero") while AniList supplies a long localized/cour title
+      // ("Re:ZERO -Starting Life in Another World- Season 4").  Trying only
+      // the latter made every Hindi source report an empty result and forced
+      // the details screen into "Needs selection".  Keep the user's query
+      // first, then use conservative, deterministic variants only when the
+      // provider returned no results.
+      final queries = _animeSearchQueryVariants(query);
+      Object? lastError;
+      for (final candidateQuery in queries) {
+        for (var attempt = 1; attempt <= 2; attempt++) {
+          try {
+            final result = await active.methods
+                .search(candidateQuery, page, filters)
+                .timeout(const Duration(seconds: 20));
+            AppLogger.d(
+              'Search: Got ${result.list.length} results for "$candidateQuery" '
+              '(attempt $attempt)',
+            );
+            if (result.list.isNotEmpty) return result;
+          } catch (error) {
+            lastError = error;
+            if (attempt == 2) {
+              AppLogger.w(
+                'Search attempt $attempt failed for ${active.name} '
+                'with "$candidateQuery": $error',
+              );
+            }
+          }
+          if (attempt == 1) {
+            await Future<void>.delayed(const Duration(milliseconds: 350));
+          }
         }
-        await Future<void>.delayed(const Duration(milliseconds: 350));
       }
+      if (lastError != null) throw lastError;
       return Pages(list: []);
     } catch (err, st) {
       AppLogger.e(
@@ -557,6 +576,62 @@ class SourceNotifier extends _$SourceNotifier {
       );
       return Pages(list: []);
     }
+  }
+
+  /// Returns the small set of title forms used by extension catalogues.
+  ///
+  /// This intentionally stays local to anime extension search.  We do not
+  /// rewrite the title shown in the UI or change the selected source; the
+  /// variants only make lookup tolerant of punctuation, localized subtitles,
+  /// and season/cour suffixes used by Hindi repositories.
+  List<String> _animeSearchQueryVariants(String query) {
+    final original = query.trim();
+    if (original.isEmpty) return const [];
+
+    final variants = <String>[];
+    final seen = <String>{};
+    void add(String value) {
+      final cleaned = value.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (cleaned.length >= 2 && seen.add(cleaned.toLowerCase())) {
+        variants.add(cleaned);
+      }
+    }
+
+    add(original);
+
+    // Search engines in several Hindi extensions treat punctuation as a
+    // literal character.  Keep the words but remove punctuation/separators.
+    final punctuationFree = original
+        .replaceAll(RegExp(r'[:;|/\\_]+'), ' ')
+        .replaceAll(RegExp(r'\s*[–—-]\s*'), ' ')
+        .replaceAll(RegExp(r'[()[\]{}]'), ' ');
+    add(punctuationFree);
+
+    // A long AniList subtitle is often absent from the extension catalogue.
+    // Strip only a trailing season/cour/part label; never strip words from
+    // the middle of the franchise title.
+    final base = punctuationFree
+        .replaceFirst(
+          RegExp(
+            r'\b(?:season|series|part|cour|stage)\s*\d+(?:\s*part\s*\d+)?\s*$',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceFirst(
+          RegExp(
+            r'\b\d+(?:st|nd|rd|th)?\s+(?:season|series|part|cour|stage)\s*$',
+            caseSensitive: false,
+          ),
+          '',
+        );
+    add(base);
+
+    // Parenthesized medium labels (TV, 2026, etc.) are not part of most
+    // extension titles and can prevent a search hit.
+    add(base.replaceAll(RegExp(r'\s*\([^)]*\)\s*'), ' '));
+
+    return variants;
   }
 
   Future<DMedia?> getDetails(DMedia media) async {

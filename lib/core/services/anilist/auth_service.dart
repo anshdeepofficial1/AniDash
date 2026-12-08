@@ -27,12 +27,12 @@ class AniListAuthService extends BaseOAuthService {
     final parameters = <String, String>{
       'client_id': clientId,
       'response_type': useDesktopFlow ? 'code' : 'token',
-      // AniList requires a registered redirect URI for the mobile implicit
-      // flow as well.  Omitting it lets the login page open but leaves the
-      // Android callback without a destination, which users see as an
-      // unavailable login after reinstalling the app.
-      'redirect_uri':
-          useDesktopFlow ? redirectUri : 'shonenx://callback',
+      // For Android implicit auth, let AniList use the redirect URI registered
+      // for this client.  Overriding it with a second URI causes AniList to
+      // reject the authorization request for users whose client is configured
+      // with the app's callback already.  The callback scheme is still handled
+      // by FlutterWebAuth2/AndroidManifest when AniList redirects back.
+      if (useDesktopFlow) 'redirect_uri': redirectUri,
       if (state != null) 'state': state,
     };
 

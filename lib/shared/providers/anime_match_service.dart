@@ -218,6 +218,14 @@ class AnimeMatchService {
 
     final nativeKey = _ref.read(selectedProviderKeyProvider)?.toLowerCase();
     final useExt = _ref.read(experimentalProvider).useExtensions;
+    final activeExtension = _ref.read(sourceProvider).activeAnimeSource;
+    final isHindiExt =
+        useExt &&
+        activeExtension != null &&
+        LanguageUtils.isHindiSourceNameOrLang(
+          name: activeExtension.name,
+          lang: activeExtension.lang,
+        );
     final isExplicitJustAnime = !useExt && (nativeKey == 'justanime');
     if (isExplicitJustAnime &&
         mediaId != null &&
@@ -338,22 +346,20 @@ class AnimeMatchService {
       }
     }
 
-    if (bestCandidate != null && bestSimilarity >= 0.40) {
+    // Hindi extension catalogues often expose a perfectly valid title with a
+    // localized suffix (or only the season label), which scores below the
+    // stricter native-provider threshold.  The season mismatch guards in
+    // matcher.dart still reject an explicitly different season, so this is a
+    // safe source-local fallback and prevents the common "Needs selection"
+    // dead end when the extension detail endpoint is temporarily slow.
+    final extensionThreshold = isHindiExt ? 0.28 : 0.40;
+    if (bestCandidate != null && bestSimilarity >= extensionThreshold) {
       AppLogger.d(
         'Using closest match: ${bestCandidate.name} (similarity: ${bestSimilarity.toStringAsFixed(2)})',
       );
       _saveMatchPreference(mediaId, bestCandidate);
       return bestCandidate;
     }
-
-    final activeSource = _ref.read(sourceProvider).activeAnimeSource;
-    final isHindiExt =
-        useExt &&
-        activeSource != null &&
-        LanguageUtils.isHindiSourceNameOrLang(
-          name: activeSource.name,
-          lang: activeSource.lang,
-        );
 
     if (bestCandidate != null &&
         isHindiExt &&

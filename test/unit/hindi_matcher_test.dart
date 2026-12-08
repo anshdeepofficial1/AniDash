@@ -82,5 +82,23 @@ void main() {
       expect(matches, isNotEmpty);
       expect(matches.first.result.id, equals('1'));
     });
+
+    test('Matches a long Re:Zero title to a short Hindi season title', () {
+      final results = [
+        MockAnime(id: 's2', name: 'Re Zero Season 2 Hindi Dub'),
+        MockAnime(id: 's4', name: 'Re Zero 4th Season Hindi Dub'),
+      ];
+
+      final matches = getBestMatches<MockAnime>(
+        results: results,
+        title: 'Re:ZERO -Starting Life in Another World- Season 4',
+        nameSelector: (r) => r.name,
+        idSelector: (r) => r.id,
+        minThreshold: 0.28,
+      );
+
+      expect(matches, isNotEmpty);
+      expect(matches.first.result.id, equals('s4'));
+    });
   });
 }
