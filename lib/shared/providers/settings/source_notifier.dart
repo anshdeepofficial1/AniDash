@@ -615,6 +615,37 @@ class SourceNotifier extends _$SourceNotifier {
     ).first;
     add(dashPrefix);
 
+    // A number of Hindi indexes keep only the franchise portion of a title
+    // (for example, "Mushoku Tensei" instead of its full subtitle). Query the
+    // first meaningful words as a last, deterministic fallback. The original
+    // and full punctuation-free forms remain first, so this cannot replace a
+    // more precise result when one exists.
+    final meaningfulWords = punctuationFree
+        .split(RegExp(r'\s+'))
+        .where((word) {
+          final lower = word.toLowerCase();
+          return lower.length >= 2 &&
+              !const {
+                'the',
+                'and',
+                'of',
+                'in',
+                'a',
+                'an',
+                'season',
+                'series',
+                'part',
+                'cour',
+                'dub',
+                'hindi',
+              }.contains(lower);
+        })
+        .toList(growable: false);
+    if (meaningfulWords.length > 3) {
+      add(meaningfulWords.take(3).join(' '));
+      add(meaningfulWords.take(2).join(' '));
+    }
+
     // A long AniList subtitle is often absent from the extension catalogue.
     // Strip only a trailing season/cour/part label; never strip words from
     // the middle of the franchise title.
