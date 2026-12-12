@@ -136,6 +136,8 @@ These details make playback and source problems much easier to reproduce and fix
 
 ## For contributors
 
+See the [developer documentation](docs/README.md) for repository layout, backend configuration, device pairing, playback synchronization and extension development.
+
 <details>
 <summary>Build AniDash from source</summary>
 
