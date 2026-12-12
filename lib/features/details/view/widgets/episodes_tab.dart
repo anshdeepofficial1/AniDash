@@ -2357,7 +2357,6 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           isSelected: isSelected,
           isSelectionMode: _isSelectionMode,
           isHindi: _isCurrentSourceHindi(ref),
-          runtimeMinutes: widget.anime?.duration,
         ),
         EpisodeViewMode.block => EpisodeBlockItem(
           episode: ep,
@@ -2404,6 +2403,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           onLongPress: onLongPressItem,
           isSelected: isSelected,
           isSelectionMode: _isSelectionMode,
+          runtimeMinutes: widget.anime?.duration,
           isHindi: _isCurrentSourceHindi(ref),
           isMovie:
               widget.mediaFormat.toUpperCase() == 'MOVIE' ||
