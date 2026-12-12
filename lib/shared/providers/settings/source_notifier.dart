@@ -607,6 +607,14 @@ class SourceNotifier extends _$SourceNotifier {
         .replaceAll(RegExp(r'[()[\]{}]'), ' ');
     add(punctuationFree);
 
+    // Hindi catalogues often index only the franchise before an AniList
+    // subtitle. Keep this conservative prefix as an additional manual-search
+    // query without changing the title shown in the UI.
+    final dashPrefix = punctuationFree.split(
+      RegExp(r'\s*[\u2013\u2014-]\s*'),
+    ).first;
+    add(dashPrefix);
+
     // A long AniList subtitle is often absent from the extension catalogue.
     // Strip only a trailing season/cour/part label; never strip words from
     // the middle of the franchise title.
