@@ -174,4 +174,4 @@ Made by <a href="https://github.com/anshdeepofficial1">Anshdeep Singh</a>
 
 ---
 
-**Developer profile:** This repository is part of the public project portfolio of [Anshdeep Singh](https://github.com/anshdeepofficial1). [Official portfolio](https://anshdeepofficial1.vercel.app/about) · [Public project directory](https://anshdeepofficial1.vercel.app/work).
+**Developer profile:** This repository is part of the public project portfolio of [Anshdeep Singh](https://github.com/anshdeepofficial1). [Official portfolio](https://anshdeepofficial1.tech/about) · [Public project directory](https://anshdeepofficial1.tech/work).
