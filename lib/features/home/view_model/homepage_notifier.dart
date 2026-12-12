@@ -88,7 +88,7 @@ class HomepageNotifier extends Notifier<HomepageState> {
     state = HomepageState(lastUpdated: DateTime.now(), isLoading: false);
   }
 
-  Future<HomepageState> fetchHomePage() async {
+  Future<HomepageState> fetchHomePage({bool force = false}) async {
     // Only show loading if we don't have data yet
     if (state.homePage == null) {
       state = state.copyWith(isLoading: true, error: null);
@@ -101,7 +101,12 @@ class HomepageNotifier extends Notifier<HomepageState> {
       ) async {
         try {
           final result = await request().timeout(const Duration(seconds: 15));
-          return result.data.isEmpty && fallback != null ? fallback : result;
+          // A user initiated refresh must reflect the server response instead
+          // of silently repainting stale cached rows. Automatic/background
+          // refreshes still keep the last good row when an endpoint is empty.
+          return result.data.isEmpty && fallback != null && !force
+              ? fallback
+              : result;
         } catch (error) {
           AppLogger.w(
             'Home section refresh failed; keeping cached row: $error',

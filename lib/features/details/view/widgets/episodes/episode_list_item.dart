@@ -23,6 +23,7 @@ class EpisodeListItem extends StatelessWidget {
   final bool isSelectionMode;
   final bool isMovie;
   final bool isHindi;
+  final int? runtimeMinutes;
 
   const EpisodeListItem({
     super.key,
@@ -41,6 +42,7 @@ class EpisodeListItem extends StatelessWidget {
     this.isSelectionMode = false,
     this.isMovie = false,
     this.isHindi = false,
+    this.runtimeMinutes,
   });
 
   @override
@@ -101,6 +103,21 @@ class EpisodeListItem extends StatelessWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if ((episodeProgress?.durationInSeconds ?? 0) > 0 ||
+                    (runtimeMinutes ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 2),
+                    child: LocalizedText(
+                      _formatRuntime(
+                        episodeProgress?.durationInSeconds ??
+                            runtimeMinutes! * 60,
+                      ),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 _buildBadges(context, theme),
                 if (download != null) ...[
                   const SizedBox(height: 4),
@@ -143,6 +160,12 @@ class EpisodeListItem extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _formatRuntime(int seconds) {
+    final minutes = seconds ~/ 60;
+    if (minutes < 60) return '$minutes min';
+    return '${minutes ~/ 60}h ${minutes % 60}m';
   }
 
   Widget _buildThumbnail(BuildContext context) {

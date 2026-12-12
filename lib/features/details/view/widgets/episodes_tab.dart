@@ -2357,6 +2357,7 @@ class _EpisodesTabState extends ConsumerState<EpisodesTab>
           isSelected: isSelected,
           isSelectionMode: _isSelectionMode,
           isHindi: _isCurrentSourceHindi(ref),
+          runtimeMinutes: widget.anime?.duration,
         ),
         EpisodeViewMode.block => EpisodeBlockItem(
           episode: ep,

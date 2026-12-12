@@ -239,7 +239,8 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
 
     final theme = Theme.of(context);
     final auth = ref.watch(authProvider);
-    final isLocal = ref.watch(watchlistProvider.select((s) => s.isLocal));
+    final library = ref.watch(watchlistProvider);
+    final isLocal = library.isLocal;
     final selected = ref.watch(watchlistSelectionProvider);
     final isSelectionMode = selected.isNotEmpty;
 
@@ -277,6 +278,11 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
               icon: const Icon(Icons.tune_rounded),
               tooltip: 'Customize Tabs',
             ),
+            IconButton(
+              onPressed: () => _fetch(_index, force: true),
+              icon: const Icon(Icons.refresh_rounded),
+              tooltip: 'Refresh library',
+            ),
             const SizedBox(width: 8),
           ],
         ],
@@ -288,7 +294,14 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
           labelColor: theme.colorScheme.primary,
           unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
           onTap: (i) => _fetch(i),
-          tabs: _statuses.map((s) => Tab(text: _label(s))).toList(),
+          tabs:
+              _statuses.map((s) {
+                final count =
+                    s == 'favorites'
+                        ? library.favorites.length
+                        : library.listFor(s).length;
+                return Tab(text: '${_label(s)}  $count');
+              }).toList(),
         ),
       ),
       body: TabBarView(

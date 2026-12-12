@@ -26,7 +26,6 @@ final animeSourceHealthProvider = FutureProvider<Map<String, dynamic>>((
       final timer = Stopwatch()..start();
       var successes = 0;
       var hardFailures = 0;
-      var emptyResponses = 0;
 
       // Different queries avoid treating a provider-specific indexing miss as
       // an outage. They run concurrently so the status screen stays quick.
@@ -39,7 +38,9 @@ final animeSourceHealthProvider = FutureProvider<Map<String, dynamic>>((
             if (result.results.isNotEmpty) {
               successes++;
             } else {
-              emptyResponses++;
+              // An empty catalogue result is not evidence of an outage: a
+              // provider may index a different title set or rate-limit a
+              // harmless probe. Only transport/HTTP failures are hard fails.
             }
           } catch (_) {
             hardFailures++;
@@ -50,12 +51,10 @@ final animeSourceHealthProvider = FutureProvider<Map<String, dynamic>>((
 
       final status =
           successes > 0
-              ? (hardFailures > 0 ||
-                      emptyResponses > 0 ||
-                      timer.elapsedMilliseconds > 7000
+              ? (hardFailures > 0 || timer.elapsedMilliseconds > 7000
                   ? 'degraded'
                   : 'online')
-              : hardFailures + emptyResponses == 2
+              : hardFailures == 2
               ? 'offline'
               : 'degraded';
       statusMap[key] = {
