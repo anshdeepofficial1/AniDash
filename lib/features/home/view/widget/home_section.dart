@@ -96,6 +96,13 @@ class HomeSectionWidget extends ConsumerWidget {
                         ],
                       )
                       : ListView.builder(
+                        // Keep the first card aligned with the section heading
+                        // instead of touching the viewport edge. This uses the
+                        // same 16dp Material content inset as the heading and
+                        // leaves the trailing card comfortably scrollable.
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 16,
+                        ),
                         addAutomaticKeepAlives: true,
                         addRepaintBoundaries: true,
                         scrollDirection: Axis.horizontal,

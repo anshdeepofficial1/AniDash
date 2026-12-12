@@ -801,7 +801,7 @@ class EpisodeListNotifier extends _$EpisodeListNotifier {
       }
 
       final withoutSeason = name.replaceAll(
-        RegExp(r'(?:season|s)\s*\d+', caseSensitive: false),
+        RegExp(r'\b(?:season|s)\s*\d+', caseSensitive: false),
         '',
       );
       final lastNumMatch =
