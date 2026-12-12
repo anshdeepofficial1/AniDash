@@ -31,7 +31,6 @@ import 'package:ani_dash/shared/providers/settings/ui_notifier.dart';
 import 'package:ani_dash/shared/ui/adaptive_media_skeleton.dart';
 import 'package:ani_dash/core/services/feedback_service.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
-import 'package:ani_dash/features/rewind/rewind_service.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -56,14 +55,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     Future.microtask(() {
       if (!mounted) return;
       ref.read(homepageProvider.notifier).initialize();
-      Future.delayed(const Duration(milliseconds: 700), () async {
-        if (!mounted || !RewindService.isActive) return;
-        final seen = sharedPrefs.getBool(RewindService.campaignKey) ?? false;
-        if (!seen) {
-          await sharedPrefs.setBool(RewindService.campaignKey, true);
-          if (mounted) context.push('/rewind');
-        }
-      });
       final auth = ref.read(authProvider);
       if (auth.isAniListAuthenticated || auth.isMalAuthenticated) {
         _syncAccountWatchProgress();

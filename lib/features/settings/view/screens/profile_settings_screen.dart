@@ -9,7 +9,6 @@ import 'package:ani_dash/core/services/auth_provider_enum.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 import 'package:ani_dash/shared/localization/app_localization_controller.dart';
-import 'package:ani_dash/features/rewind/rewind_service.dart';
 
 class ProfileSettingsScreen extends ConsumerWidget {
   const ProfileSettingsScreen({super.key});
@@ -42,11 +41,6 @@ class ProfileSettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 24),
                           ProfileStats(user: user),
-                          if (RewindService.isActive)
-                            const Padding(
-                              padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
-                              child: _RewindProfileCard(),
-                            ),
                           const SizedBox(height: 32),
                           ProfileAbout(
                             user: user,
@@ -67,50 +61,6 @@ class ProfileSettingsScreen extends ConsumerWidget {
                     ]),
                   ),
                 ],
-      ),
-    );
-  }
-}
-
-class _RewindProfileCard extends StatelessWidget {
-  const _RewindProfileCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/rewind'),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Icon(Icons.auto_awesome_rounded, color: scheme.primary, size: 30),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LocalizedText(
-                      'Your Rewind 2026',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 17,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    LocalizedText(
-                      'Relive your year in anime.',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-            ],
-          ),
-        ),
       ),
     );
   }

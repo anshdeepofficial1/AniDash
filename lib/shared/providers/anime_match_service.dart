@@ -312,10 +312,10 @@ class AnimeMatchService {
           // Let the selected extension prove the match by returning episodes;
           // this is safer than accepting an unverified low-score result and
           // fixes the “Needs selection” dead-end for Hindi sources.
-          if (useExt && isHindiExt && topMatch.similarity >= 0.12) {
+          if (useExt && isHindiExt && topMatch.similarity >= 0.05) {
             final sourceNotifier = _ref.read(sourceProvider.notifier);
             for (final candidate in matches.take(5)) {
-              if (candidate.similarity < 0.12 ||
+              if (candidate.similarity < 0.05 ||
                   candidate.result.id?.trim().isEmpty != false) {
                 continue;
               }
