@@ -306,10 +306,16 @@ class AnimeMatchService {
           // selected extension before declaring that a manual match is needed.
           // This remains source-authoritative and never falls back to a native
           // provider.
-          if (useExt && topMatch.similarity >= 0.22) {
+          // Hindi catalogues frequently shorten the title to a franchise
+          // name (or transliterate it), so the first result can score below
+          // the normal candidate gate even though its detail page is valid.
+          // Let the selected extension prove the match by returning episodes;
+          // this is safer than accepting an unverified low-score result and
+          // fixes the “Needs selection” dead-end for Hindi sources.
+          if (useExt && isHindiExt && topMatch.similarity >= 0.12) {
             final sourceNotifier = _ref.read(sourceProvider.notifier);
             for (final candidate in matches.take(5)) {
-              if (candidate.similarity < 0.22 ||
+              if (candidate.similarity < 0.12 ||
                   candidate.result.id?.trim().isEmpty != false) {
                 continue;
               }
