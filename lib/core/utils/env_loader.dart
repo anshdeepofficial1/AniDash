@@ -31,3 +31,11 @@ const MAL_CLIENT_SECRET = String.fromEnvironment(
   'MAL_CLIENT_SECRET',
   defaultValue: '',
 );
+
+// Keep the legacy callback as the default because it is the URI registered by
+// existing AniDash MAL clients. Builds that use a separately registered MAL
+// client can override it without requiring another code change.
+const MAL_REDIRECT_URI = String.fromEnvironment(
+  'MAL_REDIRECT_URI',
+  defaultValue: 'shonenx://callback',
+);

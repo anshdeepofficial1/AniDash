@@ -1301,13 +1301,38 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
             ? manager.installedAnimeExtensions.value
             : manager.installedMangaExtensions.value;
     final sources = [...available, ...installed];
-    return sources.any(
-      (source) =>
-          source.repo == repositoryUrl ||
-          (source.id != null &&
-              sharedPrefs.getString('extension_source_repo_${source.id}') ==
-                  repositoryUrl),
-    );
+    final requested = _normalizeRepositoryUrl(repositoryUrl);
+    return sources.any((source) {
+      final sourceRepo = _normalizeRepositoryUrl(source.repo);
+      final persistedRepo =
+          source.id == null
+              ? ''
+              : _normalizeRepositoryUrl(
+                sharedPrefs.getString('extension_source_repo_${source.id}'),
+              );
+      return (sourceRepo.isNotEmpty &&
+              (sourceRepo == requested ||
+                  sourceRepo.endsWith(requested) ||
+                  requested.endsWith(sourceRepo))) ||
+          (persistedRepo.isNotEmpty &&
+              (persistedRepo == requested ||
+                  persistedRepo.endsWith(requested) ||
+                  requested.endsWith(persistedRepo)));
+    });
+  }
+
+  String _normalizeRepositoryUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return '';
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null || !uri.hasAuthority) {
+      return value.trim().toLowerCase().replaceAll(RegExp(r'/+$'), '');
+    }
+    final path = uri.path.toLowerCase().replaceAll(RegExp(r'/+$'), '');
+    return Uri(
+      scheme: uri.scheme.toLowerCase(),
+      host: uri.host.toLowerCase(),
+      path: path,
+    ).toString().replaceAll(RegExp(r'/+$'), '');
   }
 }
 

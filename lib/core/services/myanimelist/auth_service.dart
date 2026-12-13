@@ -35,17 +35,15 @@ class MyAnimeListAuthService extends BaseOAuthService {
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
-  // Keep MAL's public-client callback branded for AniDash without changing
-  // the already-working AniList callback registration.
   @override
   String get redirectUri =>
       isDesktop
           ? 'http://localhost:43824/mal-callback'
-          : 'anidash://mal-auth';
+          : MAL_REDIRECT_URI;
 
   @override
   String get callbackUrlScheme =>
-      isDesktop ? 'http://localhost:43824' : 'anidash';
+      isDesktop ? 'http://localhost:43824' : Uri.parse(MAL_REDIRECT_URI).scheme;
 
   Future<String?> authenticate() async {
     if (_clientId.trim().isEmpty) {
