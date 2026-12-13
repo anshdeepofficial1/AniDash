@@ -218,14 +218,21 @@ class AnimeMatchService {
 
     final nativeKey = _ref.read(selectedProviderKeyProvider)?.toLowerCase();
     final useExt = _ref.read(experimentalProvider).useExtensions;
-    final activeExtension = _ref.read(sourceProvider).activeAnimeSource;
-    final isHindiExt =
-        useExt &&
-        activeExtension != null &&
-        LanguageUtils.isHindiSourceNameOrLang(
-          name: activeExtension.name,
-          lang: activeExtension.lang,
-        );
+    // The extension bridge restores installed sources asynchronously.  Do not
+    // snapshot the active source before the first search: on a cold start the
+    // Hindi extension is often restored by `search()` itself, and the stale
+    // null snapshot used to apply the strict native match threshold and leave
+    // the details page stuck on "Needs selection".
+    bool isHindiExtensionSelected() {
+      final activeExtension = _ref.read(sourceProvider).activeAnimeSource;
+      return useExt &&
+          activeExtension != null &&
+          LanguageUtils.isHindiSourceNameOrLang(
+            name: activeExtension.name,
+            lang: activeExtension.lang,
+          );
+    }
+
     final isExplicitJustAnime = !useExt && (nativeKey == 'justanime');
     if (isExplicitJustAnime &&
         mediaId != null &&
@@ -256,6 +263,8 @@ class AnimeMatchService {
         final results = await search(title, isAdult: isAdult);
 
         if (results.isEmpty) continue;
+
+        final isHindiExt = isHindiExtensionSelected();
 
         // 1. Direct AniList / MAL ID Match (e.g. JustAnime where ID == AniList ID)
         if (mediaId != null && mediaId.isNotEmpty) {
@@ -358,7 +367,7 @@ class AnimeMatchService {
     // matcher.dart still reject an explicitly different season, so this is a
     // safe source-local fallback and prevents the common "Needs selection"
     // dead end when the extension detail endpoint is temporarily slow.
-    final extensionThreshold = isHindiExt ? 0.28 : 0.40;
+    final extensionThreshold = isHindiExtensionSelected() ? 0.28 : 0.40;
     if (bestCandidate != null && bestSimilarity >= extensionThreshold) {
       AppLogger.d(
         'Using closest match: ${bestCandidate.name} (similarity: ${bestSimilarity.toStringAsFixed(2)})',
@@ -368,7 +377,7 @@ class AnimeMatchService {
     }
 
     if (bestCandidate != null &&
-        isHindiExt &&
+        isHindiExtensionSelected() &&
         mediaId != null &&
         mediaId.isNotEmpty) {
       _hindiAvailabilityCache[mediaId] = true;

@@ -1841,8 +1841,13 @@ class EpisodeData extends _$EpisodeData {
       }
     }
 
-    final epTargetUrl =
-        (ep.url != null && ep.url!.isNotEmpty) ? ep.url : (ep.id ?? '');
+    // Extension episode ids are source-local.  A few Hindi/An1yomi adapters
+    // return an episode number as `id` while the actual detail URL is only
+    // available from the extension's detail response.  Passing that number
+    // straight to getVideoList makes the extension report an empty source
+    // list (and the UI falls back to "Needs selection").  Resolve the URL
+    // lazily only when the mapped episode does not contain one.
+    final epTargetUrl = await _resolveExtensionEpisodeUrl(ep);
     if (!_isNativeProvider &&
         _exp.useExtensions &&
         epTargetUrl != null &&
@@ -2037,6 +2042,67 @@ class EpisodeData extends _$EpisodeData {
     }
 
     return null;
+  }
+
+  Future<String?> _resolveExtensionEpisodeUrl(EpisodeDataModel ep) async {
+    final direct = ep.url?.trim();
+    if (direct != null &&
+        direct.isNotEmpty &&
+        !RegExp(r'^\d+(?:\.\d+)?$').hasMatch(direct)) {
+      return direct;
+    }
+
+    final extension = ref.read(sourceProvider).activeAnimeSource;
+    final title = _epList.animeTitle?.trim();
+    final number = ep.number;
+    if (extension == null || title == null || title.isEmpty || number == null) {
+      return direct;
+    }
+
+    final queries = <String>{
+      title,
+      title
+          .replaceAll(RegExp(r'[:;|/\\_]+'), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim(),
+      title.replaceFirst(RegExp(r'\s*[-–—].*$'), '').trim(),
+    }..removeWhere((q) => q.length < 2);
+
+    try {
+      for (final query in queries) {
+        final page = await extension.methods
+            .search(query, 1, const [])
+            .timeout(const Duration(seconds: 6));
+        final matches = getBestMatches<DMedia>(
+          results: page.list,
+          title: title,
+          nameSelector: (m) => m.title,
+          idSelector: (m) => m.url,
+          minThreshold: 0.22,
+        );
+        for (final match in matches.take(3)) {
+          final detail = await extension.methods
+              .getDetail(match.result)
+              .timeout(const Duration(seconds: 8));
+          final chapter = detail.episodes?.firstWhereOrNull((chapter) {
+            final parsed = double.tryParse(chapter.episodeNumber);
+            if (parsed != null && parsed == number) return true;
+            return RegExp(
+              r'(?:episode|ep\.?|e)\s*' + number.toString() + r'\b',
+              caseSensitive: false,
+            ).hasMatch(chapter.name ?? '');
+          });
+          final url = chapter?.url?.trim();
+          if (url != null && url.isNotEmpty) {
+            AppLogger.d('Resolved extension episode $number URL from detail');
+            return url;
+          }
+        }
+      }
+    } catch (error) {
+      AppLogger.d('Extension episode URL recovery failed: $error');
+    }
+    return direct;
   }
 
   // Used after the selected provider has completed a real bounded attempt and

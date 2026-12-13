@@ -26,6 +26,8 @@ class MangaDetailsScreen extends ConsumerStatefulWidget {
 
 class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
   DMedia? _detailedManga;
+  late DMedia _activeManga;
+  late Source _currentSource;
   bool _isLoading = true;
   String? _error;
   bool _isReversed = false;
@@ -33,6 +35,8 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    _activeManga = widget.manga;
+    _currentSource = widget.mangaSource;
     _loadDetails();
   }
 
@@ -43,12 +47,12 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
     });
 
     try {
-      final details = await widget.mangaSource.methods
-          .getDetail(widget.manga)
+      final details = await _currentSource.methods
+          .getDetail(_activeManga)
           .timeout(const Duration(seconds: 20));
 
       if (details.episodes != null && details.episodes!.isNotEmpty) {
-        final cacheKey = widget.manga.url ?? widget.manga.title;
+        final cacheKey = _activeManga.url ?? _activeManga.title;
         if (cacheKey != null && cacheKey.isNotEmpty) {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setInt(
@@ -116,7 +120,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                     itemCount: sources.length,
                     itemBuilder: (_, i) {
                       final src = sources[i];
-                      final isCurrent = src.id == widget.mangaSource.id;
+                      final isCurrent = src.id == _currentSource.id;
                       return ListTile(
                         leading: const Icon(Iconsax.book),
                         title: LocalizedText(src.name ?? 'Unknown Source'),
@@ -127,6 +131,8 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                         onTap: () async {
                           Navigator.pop(sheetCtx);
                           if (isCurrent) return;
+                          final previousSource = _currentSource;
+                          setState(() => _currentSource = src);
                           // Search manga on new source
                           setState(() {
                             _isLoading = true;
@@ -147,6 +153,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                   .timeout(const Duration(seconds: 20));
                               if (mounted) {
                                 setState(() {
+                                  _activeManga = match;
                                   _detailedManga = details;
                                   _isLoading = false;
                                 });
@@ -154,6 +161,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                             } else {
                               if (mounted) {
                                 setState(() {
+                                  _currentSource = previousSource;
                                   _error =
                                       'No match found for "$title" on ${src.name}';
                                   _isLoading = false;
@@ -163,6 +171,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                           } catch (e) {
                             if (mounted) {
                               setState(() {
+                                _currentSource = previousSource;
                                 _error = 'Error searching ${src.name}: $e';
                                 _isLoading = false;
                               });
@@ -187,7 +196,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
     final chapters = manga.episodes ?? [];
     final displayedChapters =
         _isReversed ? chapters.reversed.toList() : chapters;
-    final isAdult = isMangaAdult(manga, source: widget.mangaSource);
+    final isAdult = isMangaAdult(manga, source: _currentSource);
 
     final progressList = ref.watch(mangaReadingProgressProvider);
     final mangaKey = manga.url ?? manga.title ?? '';
@@ -298,7 +307,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                             ),
                                           ),
                                           child: LocalizedText(
-                                            widget.mangaSource.name ??
+                                            _currentSource.name ??
                                                 'Manga Source',
                                             style: theme.textTheme.labelSmall
                                                 ?.copyWith(
@@ -355,7 +364,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                           (_) => MangaReaderScreen(
                                             chapter: targetChapter,
                                             mangaTitle: manga.title ?? 'Manga',
-                                            mangaSource: widget.mangaSource,
+                                            mangaSource: _currentSource,
                                             manga: manga,
                                             mangaCover: manga.cover,
                                             initialPage:
@@ -439,7 +448,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                               const SizedBox(height: 12),
                               LocalizedText(
                                 _error ??
-                                    'No chapters found on ${widget.mangaSource.name ?? "current source"}',
+                                    'No chapters found on ${_currentSource.name ?? "current source"}',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: colorScheme.onSurfaceVariant,
@@ -520,7 +529,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                     (_) => MangaReaderScreen(
                                       chapter: chapter,
                                       mangaTitle: manga.title ?? 'Manga',
-                                      mangaSource: widget.mangaSource,
+                                      mangaSource: _currentSource,
                                       manga: manga,
                                       mangaCover: manga.cover,
                                       isAdult: isAdult,
