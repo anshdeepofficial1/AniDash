@@ -22,10 +22,18 @@
 -keepattributes Signature
 -keep class uy.kohesive.injekt.** { *; }
 -keep class eu.kanade.tachiyomi.** { *; }
+-keep class tachiyomi.** { *; }
 -keep class com.aayush262.dartotsu_extension_bridge.** { *; }
 -keep class kotlin.** { *; }
 -dontwarn kotlin.**
+-keep class kotlin.coroutines.** { *; }
 -keep class kotlinx.** { *; }
+-keep class kotlinx.coroutines.** { *; }
+-keep class rx.** { *; }
+-dontwarn rx.**
+-keep class app.cash.quickjs.** { *; }
+-dontwarn app.cash.quickjs.**
+-keep class android.content.SharedPreferences* { *; }
 -keepclassmembers class uy.kohesive.injekt.api.FullTypeReference {
     <init>(...);
 }

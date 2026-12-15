@@ -18,12 +18,15 @@ abstract class BaseOAuthService {
 
   /// Wraps [FlutterWebAuth2.authenticate] using common parameters and options.
   /// Returns the query parameters of the callback URL.
-  Future<Map<String, String>?> performWebAuth(String url) async {
+  Future<Map<String, String>?> performWebAuth(
+    String url, {
+    String? callbackUrlSchemeOverride,
+  }) async {
     try {
       AppLogger.i('Opening auth URL: $url');
       final result = await FlutterWebAuth2.authenticate(
         url: url,
-        callbackUrlScheme: callbackUrlScheme,
+        callbackUrlScheme: callbackUrlSchemeOverride ?? callbackUrlScheme,
         // AniList does not reliably render its authorization page in an
         // embedded Android WebView. Use a secure browser/custom tab on Android
         // and keep the existing embedded flow on Apple platforms.

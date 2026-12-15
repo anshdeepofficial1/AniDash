@@ -47,7 +47,8 @@ sealed class AnimeExtension {
         val sources: List<AvailableAnimeSources>,
         val apkName: String,
         override val iconUrl: String,
-        val repository: String
+        val repository: String,
+        val apkUrl: String? = null,
     ) : AnimeExtension()
 
     data class Untrusted(

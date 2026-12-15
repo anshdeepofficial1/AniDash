@@ -48,10 +48,21 @@ internal object ExtensionLoader {
     private const val XX_METADATA_HAS_README = ".hasReadme"
     private const val XX_METADATA_HAS_CHANGELOG = ".hasChangelog"
 
-    const val ANIME_LIB_VERSION_MIN = 12
-    const val ANIME_LIB_VERSION_MAX = 15
+    const val ANIME_LIB_VERSION_MIN = 12.0
+    const val ANIME_LIB_VERSION_MAX = 16.9
     const val MANGA_LIB_VERSION_MIN = 1.2
-    const val MANGA_LIB_VERSION_MAX = 1.5
+    const val MANGA_LIB_VERSION_MAX = 1.69
+
+    internal fun parseLibVersion(versionName: String, isManga: Boolean): Double? {
+        val parts = versionName.trim().split('.')
+        if (parts.isEmpty()) return null
+        return if (isManga) {
+            if (parts.size < 2) return versionName.toDoubleOrNull()
+            "${parts[0]}.${parts[1]}".toDoubleOrNull()
+        } else {
+            parts[0].toDoubleOrNull()
+        }
+    }
     val PACKAGE_FLAGS = PackageManager.GET_CONFIGURATIONS or
             PackageManager.GET_META_DATA or
             @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES or
@@ -125,7 +136,7 @@ internal object ExtensionLoader {
         }
 
         // Validate lib version
-        val libVersion = versionName.substringBeforeLast('.').toDoubleOrNull()
+        val libVersion = parseLibVersion(versionName, isManga = false)
         if (libVersion == null || libVersion < ANIME_LIB_VERSION_MIN || libVersion > ANIME_LIB_VERSION_MAX) {
             println(
                 "Lib version is $libVersion, while only versions " +
@@ -229,7 +240,7 @@ internal object ExtensionLoader {
         }
 
         // Validate lib version
-        val libVersion = versionName.substringBeforeLast('.').toDoubleOrNull()
+        val libVersion = parseLibVersion(versionName, isManga = true)
         if (libVersion == null || libVersion < MANGA_LIB_VERSION_MIN || libVersion > MANGA_LIB_VERSION_MAX) {
             println(
                 "Lib version is $libVersion, while only versions " +

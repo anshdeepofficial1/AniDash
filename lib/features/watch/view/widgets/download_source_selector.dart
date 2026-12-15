@@ -12,6 +12,7 @@ import 'package:ani_dash/features/downloads/model/download_item.dart';
 import 'package:ani_dash/features/downloads/model/download_status.dart';
 import 'package:ani_dash/features/downloads/view_model/downloads_notifier.dart';
 import 'package:ani_dash/shared/providers/settings/download_settings_notifier.dart';
+import 'package:ani_dash/core/services/download_service.dart';
 import 'package:ani_dash/shared/providers/settings/experimental_notifier.dart';
 import 'package:ani_dash/core/utils/extractors.dart' as extractor;
 import 'package:ani_dash/core/utils/video_utils.dart';
@@ -383,6 +384,12 @@ class _DownloadSourceSelectorState
             ? widget.episode!.thumbnail!
             : (widget.animeCover ?? '');
 
+    final audioTrackUrl =
+        matchedSource.audios
+            ?.where((a) => VideoUtils.isValidNetworkUrl(a.url))
+            .firstOrNull
+            ?.url;
+
     final item = DownloadItem(
       animeTitle: widget.animeTitle,
       episodeTitle: widget.episode!.title ?? 'Episode $epNum',
@@ -402,6 +409,8 @@ class _DownloadSourceSelectorState
         'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
         ...?matchedSource.headers,
+        if (audioTrackUrl != null)
+          DownloadService.externalAudioUrlHeader: audioTrackUrl,
       },
       isAdult: widget.isAdult,
       audioLanguage: LanguageUtils.formatAudioLanguage(

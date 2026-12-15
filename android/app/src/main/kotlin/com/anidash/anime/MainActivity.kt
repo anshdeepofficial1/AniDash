@@ -17,6 +17,7 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.Executors
 import androidx.core.content.FileProvider
 import android.content.ComponentName
 import android.media.AudioAttributes
@@ -48,6 +49,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val callStateHandler = Handler(Looper.getMainLooper())
     private var callStateMonitorRunning = false
     private var wasCallAudioActive = false
+    private val muxExecutor = Executors.newSingleThreadExecutor()
     private val updateTaskPrefs by lazy {
         getSharedPreferences("anidash_updater", Context.MODE_PRIVATE)
     }
@@ -593,6 +595,38 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "anidash/media_muxer")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "muxVideoAndAudio") {
+                    val videoPath = call.argument<String>("videoPath")
+                    val audioPath = call.argument<String>("audioPath")
+                    val outputPath = call.argument<String>("outputPath")
+                    if (videoPath.isNullOrBlank() ||
+                        audioPath.isNullOrBlank() ||
+                        outputPath.isNullOrBlank()
+                    ) {
+                        result.error(
+                            "INVALID_ARGS",
+                            "videoPath, audioPath, and outputPath are required",
+                            null,
+                        )
+                        return@setMethodCallHandler
+                    }
+                    muxExecutor.execute {
+                        try {
+                            HlsMediaMuxer.muxVideoAndAudio(videoPath, audioPath, outputPath)
+                            runOnUiThread { result.success(true) }
+                        } catch (e: Throwable) {
+                            runOnUiThread {
+                                result.error("MUX_FAILED", e.message ?: e.javaClass.simpleName, null)
+                            }
+                        }
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         audioFocusChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shonenx/audio_focus").apply {
                 setMethodCallHandler { call, result ->
@@ -807,6 +841,7 @@ class MainActivity : FlutterFragmentActivity() {
         try {
             unregisterReceiver(pipReceiver)
         } catch (_: Exception) {}
+        muxExecutor.shutdownNow()
         super.onDestroy()
     }
 }

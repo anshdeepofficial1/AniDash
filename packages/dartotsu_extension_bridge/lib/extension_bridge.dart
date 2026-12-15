@@ -16,6 +16,15 @@ import 'Mangayomi/Models/Source.dart';
 late Isar isar;
 WebViewEnvironment? webViewEnvironment;
 
+/// Returns true when [url] refers to an AniYomi / Mihon extension index
+/// (`index.min.json` or protobuf `index.pb`).
+bool isAniyomiRepositoryUrl(String url) {
+  final lower = url.trim().toLowerCase();
+  return lower.contains('index.min.json') ||
+      lower.endsWith('.pb') ||
+      lower.contains('/index.pb');
+}
+
 class DartotsuExtensionBridge {
   Future<void> init(Isar? isarInstance, String dirName) async {
     var document = await getDatabaseDirectory(dirName);
@@ -42,7 +51,6 @@ class DartotsuExtensionBridge {
     bool needsUpdate = false;
     const defaultAnimeRepos = [
       'https://raw.githubusercontent.com/Mallyd11/mangayomi-anime-extensions/main/anime_index.json',
-      'https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/main/anime_index.json',
     ];
     for (final repo in defaultAnimeRepos) {
       if (!currentSettings.mangayomiAnimeExtensions.contains(repo)) {
@@ -79,15 +87,6 @@ class DartotsuExtensionBridge {
         ];
         needsUpdate = true;
       }
-    }
-    if (!currentSettings.mangayomiMangaExtensions.contains(
-      'https://raw.githubusercontent.com/kodjodevf/mangayomi-extensions/main/index.json',
-    )) {
-      currentSettings.mangayomiMangaExtensions = [
-        ...currentSettings.mangayomiMangaExtensions,
-        'https://raw.githubusercontent.com/kodjodevf/mangayomi-extensions/main/index.json',
-      ];
-      needsUpdate = true;
     }
     if (needsUpdate) {
       isar.writeTxnSync(() => isar.bridgeSettings.putSync(currentSettings));

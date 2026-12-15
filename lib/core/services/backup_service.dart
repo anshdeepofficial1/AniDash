@@ -307,17 +307,15 @@ class BackupService {
         final animeRepos =
             <String>{
               'https://raw.githubusercontent.com/Mallyd11/mangayomi-anime-extensions/main/anime_index.json',
-              'https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/main/anime_index.json',
               ...validRepositories(
                 extensionData['animeRepositories'],
-              ).where((url) => !url.contains('index.min.json')),
+              ).where((url) => !bridge.isAniyomiRepositoryUrl(url)),
             }.toList();
         final mangaRepos =
             <String>{
-              'https://raw.githubusercontent.com/kodjodevf/mangayomi-extensions/main/index.json',
               ...validRepositories(
                 extensionData['mangaRepositories'],
-              ).where((url) => !url.contains('index.min.json')),
+              ).where((url) => !bridge.isAniyomiRepositoryUrl(url)),
             }.toList();
         await sharedPrefs.setStringList(
           'saved_anime_repos',

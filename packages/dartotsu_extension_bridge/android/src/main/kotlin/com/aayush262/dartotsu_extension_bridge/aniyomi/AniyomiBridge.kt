@@ -1,8 +1,19 @@
 package com.aayush262.dartotsu_extension_bridge.aniyomi
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.preference.CheckBoxPreference
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
@@ -19,17 +30,26 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Headers
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.io.File
 import java.io.UnsupportedEncodingException
+import java.lang.ref.WeakReference
 import java.net.URLDecoder
 
 class AniyomiBridge(private val context: Context) : MethodChannel.MethodCallHandler {
+    private var activityRef: WeakReference<Activity>? = null
+
+    fun setActivity(activity: Activity?) {
+        activityRef = activity?.let { WeakReference(it) }
+    }
 
     override fun onMethodCall(
         call: MethodCall,
@@ -49,6 +69,9 @@ class AniyomiBridge(private val context: Context) : MethodChannel.MethodCallHand
             "search" -> search(call, result)
             "getPreference" -> getPreference(call, result)
             "saveSourcePreference" -> saveSourcePreference(call, result)
+            "canInstallPackages" -> result.success(canRequestPackageInstalls())
+            "openInstallPermission" -> openInstallPermission(result)
+            "installApk" -> installApk(call, result)
             else -> result.notImplemented()
         }
     }
@@ -136,6 +159,7 @@ class AniyomiBridge(private val context: Context) : MethodChannel.MethodCallHand
                         "lang" to ext.lang,
                         "isNsfw" to ext.isNsfw,
                         "apkName" to ext.apkName,
+                        "apkUrl" to ext.apkUrl,
                         "iconUrl" to ext.iconUrl,
                         "itemType" to 1,
                     )
@@ -174,6 +198,7 @@ class AniyomiBridge(private val context: Context) : MethodChannel.MethodCallHand
                         "supportedLanguages" to ext.sources.map { it.lang },
                         "lang" to ext.lang,
                         "apkName" to ext.apkName,
+                        "apkUrl" to ext.apkUrl,
                         "isNsfw" to ext.isNsfw,
                         "iconUrl" to ext.iconUrl,
                         "itemType" to 0,
@@ -229,7 +254,12 @@ class AniyomiBridge(private val context: Context) : MethodChannel.MethodCallHand
             try {
                 val media = if (isAnime) AnimeSourceMethods(sourceId) else MangaSourceMethods(sourceId)
                 val res = media.getDetails(anime)
-                val eps = if (isAnime) media.getEpisodeList(anime) else media.getChapterList(anime)
+                try {
+                    if (res.url.isBlank()) res.url = anime.url
+                } catch (_: UninitializedPropertyAccessException) {
+                    res.url = anime.url
+                }
+                val eps = if (isAnime) media.getEpisodeList(res) else media.getChapterList(res)
                 val resultMap = mapOf(
                     "title" to anime.title,
                     "url" to anime.url,
@@ -756,6 +786,223 @@ class AniyomiBridge(private val context: Context) : MethodChannel.MethodCallHand
 
         traverse(this)
         return list
+    }
+
+    private fun canRequestPackageInstalls(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+
+    private fun openInstallPermission(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                data = Uri.parse("package:${context.packageName}")
+            }
+            val activity = activityRef?.get()
+            if (activity != null) {
+                activity.startActivity(intent)
+            } else {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            }
+            result.success(true)
+        } catch (e: Exception) {
+            result.error("PERMISSION_INTENT_FAILED", e.message, null)
+        }
+    }
+
+    private fun getInstalledVersionCode(pkg: String): Long? {
+        return try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    pkg,
+                    PackageManager.PackageInfoFlags.of(0L)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(pkg, 0)
+            }
+            PackageInfoCompat.getLongVersionCode(info)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun installApk(call: MethodCall, result: MethodChannel.Result) {
+        val filePath = call.argument<String>("filePath")
+        val requestedPkg = call.argument<String>("packageName")
+            ?: call.argument<String>("appId")
+        val file = filePath?.let(::File)
+        if (file == null || !file.exists() || file.length() == 0L) {
+            result.success(
+                mapOf(
+                    "isSuccess" to false,
+                    "errorMessage" to "Downloaded APK file is missing or empty.",
+                )
+            )
+            return
+        }
+        if (!canRequestPackageInstalls()) {
+            result.success(
+                mapOf(
+                    "isSuccess" to false,
+                    "needsPermission" to true,
+                    "errorMessage" to "Install unknown apps permission is required.",
+                )
+            )
+            return
+        }
+
+        val archiveInfo = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageArchiveInfo(
+                    file.path,
+                    PackageManager.PackageInfoFlags.of(0L)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageArchiveInfo(file.path, 0)
+            }
+        } catch (_: Exception) {
+            null
+        }
+        val targetPkg = archiveInfo?.packageName ?: requestedPkg.orEmpty()
+        val targetVersionCode = archiveInfo?.let { PackageInfoCompat.getLongVersionCode(it) }
+        val priorVersionCode = if (targetPkg.isNotEmpty()) getInstalledVersionCode(targetPkg) else null
+
+        val uri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        } catch (e: Exception) {
+            result.success(
+                mapOf(
+                    "isSuccess" to false,
+                    "errorMessage" to "Failed to share APK URI: ${e.message}",
+                )
+            )
+            return
+        }
+
+        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val resolveInfos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.queryIntentActivities(
+                installIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.queryIntentActivities(installIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        }
+        for (info in resolveInfos) {
+            context.grantUriPermission(
+                info.activityInfo.packageName,
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        }
+
+        val pkgSignal = CompletableDeferred<Boolean>()
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                val changedPkg = intent?.data?.schemeSpecificPart ?: return
+                if (targetPkg.isEmpty() || changedPkg == targetPkg) {
+                    pkgSignal.complete(true)
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addDataScheme("package")
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+
+        try {
+            val activity = activityRef?.get()
+            if (activity != null) {
+                activity.startActivity(installIntent)
+            } else {
+                context.startActivity(installIntent)
+            }
+        } catch (e: Exception) {
+            try {
+                context.unregisterReceiver(receiver)
+            } catch (_: Exception) {}
+            result.success(
+                mapOf(
+                    "isSuccess" to false,
+                    "errorMessage" to "Could not launch system installer: ${e.message}",
+                )
+            )
+            return
+        }
+
+        CoroutineScope(Dispatchers.IO).launch {
+            var installed = false
+            try {
+                val maxWaitMs = 90_000L
+                val pollMs = 350L
+                var elapsed = 0L
+                var sawUnfocused = false
+                var focusedGraceElapsed = 0L
+
+                fun checkInstalledNow(): Boolean {
+                    if (pkgSignal.isCompleted) return true
+                    if (targetPkg.isEmpty()) return false
+                    val currentVersion = getInstalledVersionCode(targetPkg) ?: return false
+                    return if (priorVersionCode == null) {
+                        true
+                    } else if (targetVersionCode != null) {
+                        currentVersion >= targetVersionCode &&
+                            (currentVersion > priorVersionCode || targetVersionCode == priorVersionCode)
+                    } else {
+                        true
+                    }
+                }
+
+                while (elapsed < maxWaitMs) {
+                    if (checkInstalledNow()) {
+                        installed = true
+                        break
+                    }
+                    val hasFocus = withContext(Dispatchers.Main) {
+                        activityRef?.get()?.hasWindowFocus() == true
+                    }
+                    if (!hasFocus) {
+                        sawUnfocused = true
+                        focusedGraceElapsed = 0L
+                    } else if (sawUnfocused || elapsed >= 2_500L) {
+                        // Installer sheet was dismissed or completed asynchronously;
+                        // wait briefly for PackageInstaller commit before concluding cancel.
+                        focusedGraceElapsed += pollMs
+                        if (focusedGraceElapsed >= 3_500L) {
+                            installed = checkInstalledNow()
+                            break
+                        }
+                    }
+                    delay(pollMs)
+                    elapsed += pollMs
+                }
+            } finally {
+                try {
+                    context.unregisterReceiver(receiver)
+                } catch (_: Exception) {}
+            }
+
+            withContext(Dispatchers.Main) {
+                if (installed) {
+                    result.success(mapOf("isSuccess" to true))
+                } else {
+                    result.success(
+                        mapOf(
+                            "isSuccess" to false,
+                            "errorMessage" to "Installation did not complete. Tap Install when prompted by Android.",
+                        )
+                    )
+                }
+            }
+        }
     }
 }
 

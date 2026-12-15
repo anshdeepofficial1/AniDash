@@ -26,7 +26,7 @@ data class TimeStamp(
     val type: ChapterType = ChapterType.Other,
 )
 
-open class Video(
+open class Video @JvmOverloads constructor(
     var videoUrl: String = "",
     val videoTitle: String = "",
     val resolution: Int? = null,
@@ -36,23 +36,56 @@ open class Video(
     val subtitleTracks: List<Track> = emptyList(),
     val audioTracks: List<Track> = emptyList(),
     val timestamps: List<TimeStamp> = emptyList(),
+    val mpvArgs: List<Pair<String, String>> = emptyList(),
+    val ffmpegStreamArgs: List<Pair<String, String>> = emptyList(),
+    val ffmpegVideoArgs: List<Pair<String, String>> = emptyList(),
     val internalData: String = "",
     val initialized: Boolean = false,
-    // TODO(1.6): Remove after ext lib bump
-    val videoPageUrl: String = "",
 ) {
+    // Kept for pre-16 extensions using videoPageUrl directly
+    val videoPageUrl: String
+        get() = ""
 
-    // TODO(1.6): Remove after ext lib bump
+    constructor(
+        videoUrl: String = "",
+        videoTitle: String = "",
+        resolution: Int? = null,
+        bitrate: Int? = null,
+        headers: Headers? = null,
+        preferred: Boolean = false,
+        subtitleTracks: List<Track> = emptyList(),
+        audioTracks: List<Track> = emptyList(),
+        timestamps: List<TimeStamp> = emptyList(),
+        internalData: String = "",
+        initialized: Boolean = false,
+        @Suppress("UNUSED_PARAMETER") videoPageUrl: String = "",
+    ) : this(
+        videoUrl = videoUrl,
+        videoTitle = videoTitle,
+        resolution = resolution,
+        bitrate = bitrate,
+        headers = headers,
+        preferred = preferred,
+        subtitleTracks = subtitleTracks,
+        audioTracks = audioTracks,
+        timestamps = timestamps,
+        mpvArgs = emptyList(),
+        ffmpegStreamArgs = emptyList(),
+        ffmpegVideoArgs = emptyList(),
+        internalData = internalData,
+        initialized = initialized,
+    )
+
+    // Kept for legacy extensions-lib < 16
     @Deprecated("Use videoTitle instead", ReplaceWith("videoTitle"))
     val quality: String
         get() = videoTitle
 
-    // TODO(1.6): Remove after ext lib bump
+    // Kept for legacy extensions-lib < 16
     @Deprecated("Use videoPageUrl instead", ReplaceWith("videoPageUrl"))
     val url: String
         get() = videoPageUrl
 
-    // TODO(1.6): Remove after ext lib bump
     constructor(
         url: String,
         quality: String,
@@ -61,15 +94,13 @@ open class Video(
         subtitleTracks: List<Track> = emptyList(),
         audioTracks: List<Track> = emptyList(),
     ) : this(
-        videoPageUrl = url,
-        videoTitle = quality,
         videoUrl = videoUrl ?: "null",
+        videoTitle = quality,
         headers = headers,
         subtitleTracks = subtitleTracks,
         audioTracks = audioTracks,
     )
 
-    // TODO(1.6): Remove after ext lib bump
     constructor(
         videoUrl: String = "",
         videoTitle: String = "",
@@ -91,8 +122,11 @@ open class Video(
         subtitleTracks = subtitleTracks,
         audioTracks = audioTracks,
         timestamps = timestamps,
+        mpvArgs = emptyList(),
+        ffmpegStreamArgs = emptyList(),
+        ffmpegVideoArgs = emptyList(),
         internalData = internalData,
-        videoPageUrl = "",
+        initialized = false,
     )
 
     // TODO(1.6): Remove after ext lib bump

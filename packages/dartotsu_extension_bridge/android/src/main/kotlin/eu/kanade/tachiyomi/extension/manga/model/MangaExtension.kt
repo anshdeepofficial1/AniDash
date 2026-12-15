@@ -48,7 +48,8 @@ sealed class MangaExtension {
         val sources: List<AvailableMangaSources>,
         val apkName: String,
         override val iconUrl: String?,
-        val repository: String
+        val repository: String,
+        val apkUrl: String? = null,
     ) : MangaExtension()
 
     data class Untrusted(

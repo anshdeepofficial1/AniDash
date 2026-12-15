@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -60,6 +61,15 @@ class _ExtensionCatalogScreenState
     super.dispose();
   }
 
+  String _formatExtensionError(Object error) {
+    if (error is PlatformException) {
+      final msg = error.message?.trim();
+      if (msg != null && msg.isNotEmpty) return msg;
+      return error.code;
+    }
+    return error.toString().replaceFirst('Exception: ', '');
+  }
+
   Future<void> _loadContent() async {
     setState(() {
       _isLoading = true;
@@ -69,6 +79,8 @@ class _ExtensionCatalogScreenState
     try {
       Pages? popularPages;
       Pages? latestPages;
+      Object? popularError;
+      Object? latestError;
 
       await Future.wait([
         () async {
@@ -76,14 +88,18 @@ class _ExtensionCatalogScreenState
             popularPages = await widget.source.methods
                 .getPopular(1)
                 .timeout(const Duration(seconds: 15));
-          } catch (_) {}
+          } catch (e) {
+            popularError = e;
+          }
         }(),
         () async {
           try {
             latestPages = await widget.source.methods
                 .getLatestUpdates(1)
                 .timeout(const Duration(seconds: 15));
-          } catch (_) {}
+          } catch (e) {
+            latestError = e;
+          }
         }(),
       ]);
 
@@ -103,15 +119,18 @@ class _ExtensionCatalogScreenState
               latestPages?.hasNextPage ?? (finalLatest.length >= 10);
           _isLoading = false;
           if (_popularList.isEmpty && _latestList.isEmpty) {
+            final rootError = popularError ?? latestError;
             _error =
-                'No content found for ${widget.source.name ?? "this extension"}. Check your network or extension settings.';
+                rootError != null
+                    ? 'Failed to load ${widget.source.name ?? "extension"}: ${_formatExtensionError(rootError)}'
+                    : 'No content found for ${widget.source.name ?? "this extension"}. Check your network or extension settings.';
           }
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Failed to load catalog: $e';
+          _error = 'Failed to load catalog: ${_formatExtensionError(e)}';
           _isLoading = false;
         });
       }
@@ -183,6 +202,9 @@ class _ExtensionCatalogScreenState
         setState(() {
           _searchList = [];
           _isSearching = false;
+          if (_popularList.isNotEmpty || _latestList.isNotEmpty) {
+            _error = null;
+          }
         });
       }
       return;
@@ -210,6 +232,7 @@ class _ExtensionCatalogScreenState
         setState(() {
           _searchList = [];
           _isSearching = false;
+          _error = 'Search failed: ${_formatExtensionError(e)}';
         });
       }
     }
@@ -476,7 +499,12 @@ class _ExtensionCatalogScreenState
                               ),
                               const SizedBox(height: 16),
                               FilledButton.tonalIcon(
-                                onPressed: _loadContent,
+                                onPressed:
+                                    isSearchActive
+                                        ? () => _executeSearch(
+                                          _searchController.text.trim(),
+                                        )
+                                        : _loadContent,
                                 icon: const Icon(Icons.refresh),
                                 label: const LocalizedText('Retry'),
                               ),

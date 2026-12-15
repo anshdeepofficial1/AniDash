@@ -32,10 +32,10 @@ const MAL_CLIENT_SECRET = String.fromEnvironment(
   defaultValue: '',
 );
 
-// Keep the legacy callback as the default because it is the URI registered by
-// existing AniDash MAL clients. Builds that use a separately registered MAL
-// client can override it without requiring another code change.
+// Default redirect URI paired with the built-in AniDash public PKCE MAL client.
+// Builds using a custom MAL_CLIENT_ID can override MAL_REDIRECT_URI via
+// `--dart-define` without code changes.
 const MAL_REDIRECT_URI = String.fromEnvironment(
   'MAL_REDIRECT_URI',
-  defaultValue: 'shonenx://callback',
+  defaultValue: 'anidash://mal-auth',
 );

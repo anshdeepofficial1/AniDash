@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:encrypt/encrypt.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -25,6 +27,29 @@ import 'package:ani_dash/storage_provider.dart';
 import 'package:ani_dash/core/utils/video_utils.dart';
 
 class DownloadService {
+  /// Internal header key used to carry a split audio track URL through
+  /// [DownloadItem.headers] without changing Hive type adapters.
+  static const String externalAudioUrlHeader = '__anidash_audio_url';
+
+  static const MethodChannel _mediaMuxerChannel = MethodChannel(
+    'anidash/media_muxer',
+  );
+
+  /// Returns a clean HTTP header map with internal `__anidash_*` keys removed.
+  static Map<String, String> stripInternalHeaders(
+    Map<dynamic, dynamic>? headers,
+  ) {
+    if (headers == null || headers.isEmpty) return const {};
+    final sanitized = <String, String>{};
+    headers.forEach((key, value) {
+      final k = key.toString();
+      if (!k.startsWith('__anidash_') && value != null) {
+        sanitized[k] = value.toString();
+      }
+    });
+    return sanitized;
+  }
+
   final Ref ref;
   final DownloadsNotifier _notifier;
   int get _maxConcurrent => _settings.parallelDownloads.clamp(1, 10);
@@ -378,6 +403,20 @@ class DownloadService {
               );
             }
           }
+        } else if (msg is Map && msg['type'] == 'mux_and_complete') {
+          final completedItem = msg['item'] as DownloadItem;
+          final videoPath = msg['videoPath'] as String;
+          final audioPath = msg['audioPath'] as String;
+          final tempDirPath = msg['tempDirPath'] as String?;
+          unawaited(
+            _completeWithAudioMux(
+              item.id,
+              completedItem,
+              videoPath,
+              audioPath,
+              tempDirPath,
+            ),
+          );
         } else if (msg is String) {
           if (msg.startsWith('err:')) _fail(item, msg.substring(4));
           if (msg.startsWith('log:')) {
@@ -387,6 +426,93 @@ class DownloadService {
       });
     } catch (e) {
       _fail(item, 'Isolate Spawn Error: $e');
+    }
+  }
+
+  Future<void> _completeWithAudioMux(
+    String taskId,
+    DownloadItem completedItem,
+    String videoPath,
+    String audioPath,
+    String? tempDirPath,
+  ) async {
+    Future<void> cleanupTempDir() async {
+      if (tempDirPath == null) return;
+      try {
+        final dir = Directory(tempDirPath);
+        if (await dir.exists()) await dir.delete(recursive: true);
+      } catch (_) {}
+    }
+
+    if (!_receivePorts.containsKey(taskId)) {
+      await cleanupTempDir();
+      return;
+    }
+
+    try {
+      final outputFile = File(completedItem.filePath);
+      await outputFile.parent.create(recursive: true);
+
+      if (Platform.isAndroid) {
+        final muxed = await _mediaMuxerChannel.invokeMethod<bool>(
+          'muxVideoAndAudio',
+          <String, String>{
+            'videoPath': videoPath,
+            'audioPath': audioPath,
+            'outputPath': completedItem.filePath,
+          },
+        );
+        if (muxed != true || !await outputFile.exists()) {
+          throw Exception('Native audio muxer did not produce output file');
+        }
+      } else {
+        final ffmpeg = await Process.run('ffmpeg', [
+          '-y',
+          '-i',
+          videoPath,
+          '-i',
+          audioPath,
+          '-c',
+          'copy',
+          '-movflags',
+          '+faststart',
+          completedItem.filePath,
+        ]);
+        if (ffmpeg.exitCode != 0 || !await outputFile.exists()) {
+          throw Exception(
+            'ffmpeg muxing failed (exit ${ffmpeg.exitCode}): ${ffmpeg.stderr}',
+          );
+        }
+      }
+
+      if (!_receivePorts.containsKey(taskId)) {
+        if (await outputFile.exists()) {
+          await outputFile.delete();
+        }
+        return;
+      }
+
+      final finalSize = await outputFile.length();
+      final finalizedItem = completedItem.copyWith(
+        state: DownloadStatus.downloaded,
+        size: finalSize,
+        downloadedBytes: finalSize,
+      );
+      _notifier.updateDownloadState(finalizedItem);
+      NotificationService().showDownloadCompletedNotification(
+        id: taskId.hashCode,
+        animeTitle: finalizedItem.animeTitle,
+        episodeNumber: finalizedItem.episodeNumber,
+      );
+      unawaited(_saveSidecarMetadata(finalizedItem));
+      _cleanup(taskId);
+    } catch (e) {
+      AppLogger.e('Offline audio muxing failed for ${completedItem.id}: $e');
+      if (_receivePorts.containsKey(taskId)) {
+        _fail(completedItem, 'Audio muxing failed: $e');
+      }
+    } finally {
+      await cleanupTempDir();
     }
   }
 
@@ -495,6 +621,20 @@ class _TaskConfig {
   _TaskConfig(this.item, this.settings, this.port);
 }
 
+class _WorkerResult {
+  final DownloadItem item;
+  final String? videoPath;
+  final String? audioPath;
+  final String? tempDirPath;
+
+  const _WorkerResult({
+    required this.item,
+    this.videoPath,
+    this.audioPath,
+    this.tempDirPath,
+  });
+}
+
 Future<void> _downloadWorker(_TaskConfig task) async {
   final cmdPort = ReceivePort();
   task.port.send(cmdPort.sendPort);
@@ -512,18 +652,19 @@ Future<void> _downloadWorker(_TaskConfig task) async {
   final client = IOClient(ioClient);
   final item = task.item;
   final isM3U8 = item.isM3U8;
+  final cleanHeaders = DownloadService.stripInternalHeaders(item.headers);
 
   task.port.send('log: Processing as ${isM3U8 ? "M3U8" : "File"}');
 
   try {
-    DownloadItem? result;
+    _WorkerResult? result;
     Object? lastError;
     for (var attempt = 1; attempt <= 3 && !isCancelled; attempt++) {
       try {
         result =
             isM3U8
-                ? await _processM3U8(task, client, () => isCancelled)
-                : await _processFile(task, client, () => isCancelled);
+                ? await _processM3U8(task, cleanHeaders, client, () => isCancelled)
+                : await _processFile(task, cleanHeaders, client, () => isCancelled);
         break;
       } catch (error) {
         lastError = error;
@@ -533,11 +674,28 @@ Future<void> _downloadWorker(_TaskConfig task) async {
     }
     if (result == null) throw lastError ?? Exception('Download failed');
 
+    var finalizedItem = result.item;
     if (!isCancelled) {
-      result = await _downloadSubtitleSidecars(result, client);
+      finalizedItem = await _downloadSubtitleSidecars(
+        finalizedItem,
+        client,
+        cleanHeaders,
+      );
     }
 
-    if (!isCancelled) task.port.send(result);
+    if (!isCancelled) {
+      if (result.videoPath != null && result.audioPath != null) {
+        task.port.send({
+          'type': 'mux_and_complete',
+          'item': finalizedItem,
+          'videoPath': result.videoPath!,
+          'audioPath': result.audioPath!,
+          'tempDirPath': result.tempDirPath,
+        });
+      } else {
+        task.port.send(finalizedItem);
+      }
+    }
   } catch (e) {
     if (!isCancelled) task.port.send('err:$e');
   } finally {
@@ -549,6 +707,7 @@ Future<void> _downloadWorker(_TaskConfig task) async {
 Future<DownloadItem> _downloadSubtitleSidecars(
   DownloadItem item,
   http.Client client,
+  Map<String, String> headers,
 ) async {
   if (item.subtitles == null || item.subtitles!.isEmpty) return item;
   final localized = <dynamic>[];
@@ -561,7 +720,7 @@ Future<DownloadItem> _downloadSubtitleSidecars(
       );
       final url = map['url']?.toString();
       if (url == null || url.isEmpty) continue;
-      final bytes = await _fetch(url, item.headers, client);
+      final bytes = await _fetch(url, headers, client);
       if (bytes == null) {
         localized.add(raw);
         failures++;
@@ -598,12 +757,32 @@ Future<DownloadItem> _downloadSubtitleSidecars(
   );
 }
 
-Future<DownloadItem> _processFile(
+Future<_WorkerResult> _processFile(
   _TaskConfig task,
+  Map<String, String> headers,
   http.Client client,
   bool Function() isCancelled,
 ) async {
-  final file = File(task.item.filePath);
+  final externalAudioUrl =
+      task.item.headers[DownloadService.externalAudioUrlHeader]
+          ?.toString()
+          .trim();
+  final hasExternalAudio =
+      externalAudioUrl != null &&
+      externalAudioUrl.isNotEmpty &&
+      externalAudioUrl != task.item.downloadUrl;
+
+  Directory? tempDir;
+  String videoOutputPath = task.item.filePath;
+  if (hasExternalAudio) {
+    tempDir = Directory(
+      '${p.dirname(task.item.filePath)}/.temp_${task.item.id.hashCode}',
+    );
+    await tempDir.create(recursive: true);
+    videoOutputPath = p.join(tempDir.path, 'video.tmp');
+  }
+
+  final file = File(videoOutputPath);
   await file.parent.create(recursive: true);
 
   final existing = await file.exists() ? await file.length() : 0;
@@ -611,12 +790,12 @@ Future<DownloadItem> _processFile(
   if (mediaUri == null ||
       !mediaUri.hasAuthority ||
       (mediaUri.scheme != 'http' && mediaUri.scheme != 'https')) {
-    throw FormatException(
+    throw const FormatException(
       'Cannot download: server returned an invalid media URL',
     );
   }
   final req = http.Request('GET', mediaUri);
-  req.headers.addAll(task.item.headers.cast());
+  req.headers.addAll(headers);
   if (existing > 0) req.headers['Range'] = 'bytes=$existing-';
 
   final res = await client.send(req);
@@ -661,15 +840,43 @@ Future<DownloadItem> _processFile(
     await sink.close();
   }
 
-  return task.item.copyWith(
-    state: DownloadStatus.downloaded,
-    size: current,
-    progress: current,
+  if (hasExternalAudio && tempDir != null) {
+    final audioOutputPath = p.join(tempDir.path, 'audio.tmp');
+    await _downloadAudioTrack(
+      audioUrl: externalAudioUrl,
+      tempDir: tempDir,
+      audioOutPath: audioOutputPath,
+      headers: headers,
+      client: client,
+      port: task.port,
+      baseItem: task.item.copyWith(state: DownloadStatus.downloading),
+      settings: task.settings,
+      isCancelled: isCancelled,
+    );
+    return _WorkerResult(
+      item: task.item.copyWith(
+        state: DownloadStatus.downloading,
+        size: current,
+        progress: current,
+      ),
+      videoPath: videoOutputPath,
+      audioPath: audioOutputPath,
+      tempDirPath: tempDir.path,
+    );
+  }
+
+  return _WorkerResult(
+    item: task.item.copyWith(
+      state: DownloadStatus.downloaded,
+      size: current,
+      progress: current,
+    ),
   );
 }
 
-Future<DownloadItem> _processM3U8(
+Future<_WorkerResult> _processM3U8(
   _TaskConfig task,
+  Map<String, String> headers,
   http.Client client,
   bool Function() isCancelled,
 ) async {
@@ -677,97 +884,276 @@ Future<DownloadItem> _processM3U8(
     '${p.dirname(task.item.filePath)}/.temp_${task.item.id.hashCode}',
   );
   await tempDir.create(recursive: true);
-  try {
 
   final playlistUri = Uri.tryParse(task.item.downloadUrl);
   if (playlistUri == null ||
       !playlistUri.hasAuthority ||
       (playlistUri.scheme != 'http' && playlistUri.scheme != 'https')) {
-    throw FormatException('Cannot download: no valid HLS playlist URL');
+    throw const FormatException('Cannot download: no valid HLS playlist URL');
   }
-  final segments = await _parsePlaylist(
+
+  final externalAudioUrl =
+      task.item.headers[DownloadService.externalAudioUrlHeader]
+          ?.toString()
+          .trim();
+
+  final resolved = await _resolveHlsMediaTrack(
     task.item.downloadUrl,
-    task.item.headers,
+    headers,
     client,
     task.port,
     targetQuality: task.item.quality,
   );
-  if (segments.isEmpty) throw Exception("Empty playlist");
+  final videoSegments = resolved.segments;
+  if (videoSegments.isEmpty) throw Exception("Empty playlist");
+
+  String? effectiveAudioUrl = resolved.audioUrl;
+  if ((effectiveAudioUrl == null || effectiveAudioUrl.isEmpty) &&
+      externalAudioUrl != null &&
+      externalAudioUrl.isNotEmpty) {
+    effectiveAudioUrl = externalAudioUrl;
+  }
+  if (effectiveAudioUrl == task.item.downloadUrl ||
+      effectiveAudioUrl == resolved.mediaPlaylistUrl) {
+    effectiveAudioUrl = null;
+  }
+
+  final hasSeparateAudio =
+      effectiveAudioUrl != null && effectiveAudioUrl.isNotEmpty;
 
   var currentItem = task.item.copyWith(
     state: DownloadStatus.downloading,
-    totalSegments: segments.length,
+    totalSegments: videoSegments.length,
     progress: 0,
   );
   task.port.send(currentItem);
 
+  final videoOutputPath =
+      hasSeparateAudio ? p.join(tempDir.path, 'video.tmp') : task.item.filePath;
+  final videoResult = await _downloadHlsSegmentsToFile(
+    segments: videoSegments,
+    tempDir: tempDir,
+    segmentPrefix: 'v',
+    outputPath: videoOutputPath,
+    headers: headers,
+    client: client,
+    port: task.port,
+    baseItem: currentItem,
+    settings: task.settings,
+    isCancelled: isCancelled,
+  );
+
+  if (hasSeparateAudio) {
+    final audioOutputPath = p.join(tempDir.path, 'audio.tmp');
+    await _downloadAudioTrack(
+      audioUrl: effectiveAudioUrl,
+      tempDir: tempDir,
+      audioOutPath: audioOutputPath,
+      headers: headers,
+      client: client,
+      port: task.port,
+      baseItem: currentItem.copyWith(
+        progress: videoSegments.length,
+        downloadedBytes: videoResult.totalSize,
+      ),
+      settings: task.settings,
+      isCancelled: isCancelled,
+    );
+
+    return _WorkerResult(
+      item: currentItem.copyWith(
+        state: DownloadStatus.downloading,
+        size: videoResult.totalSize,
+        downloadedBytes: videoResult.totalSize,
+        progress: videoSegments.length,
+        durationSeconds: videoResult.durationSeconds,
+      ),
+      videoPath: videoOutputPath,
+      audioPath: audioOutputPath,
+      tempDirPath: tempDir.path,
+    );
+  }
+
+  if (await tempDir.exists()) {
+    await tempDir.delete(recursive: true);
+  }
+
+  return _WorkerResult(
+    item: currentItem.copyWith(
+      state: DownloadStatus.downloaded,
+      size: videoResult.totalSize,
+      downloadedBytes: videoResult.totalSize,
+      progress: videoSegments.length,
+      durationSeconds: videoResult.durationSeconds,
+    ),
+  );
+}
+
+class _ResolvedHlsTrack {
+  final String mediaPlaylistUrl;
+  final List<HlsPlaylistSegment> segments;
+  final String? audioUrl;
+
+  const _ResolvedHlsTrack({
+    required this.mediaPlaylistUrl,
+    required this.segments,
+    this.audioUrl,
+  });
+}
+
+Future<_ResolvedHlsTrack> _resolveHlsMediaTrack(
+  String url,
+  Map<String, String> headers,
+  http.Client client,
+  SendPort port, {
+  String? targetQuality,
+  String? inheritedAudioUrl,
+  int depth = 0,
+}) async {
+  if (depth > 4) {
+    throw Exception('HLS master playlist nesting exceeded maximum depth');
+  }
+  final bytes = await _fetch(url, headers, client);
+  if (bytes == null) throw Exception("Failed to load m3u8");
+
+  final content = utf8.decode(bytes, allowMalformed: true);
+  final master = parseHlsMasterPlaylist(
+    content,
+    url,
+    targetQuality: targetQuality,
+  );
+  if (master != null) {
+    return _resolveHlsMediaTrack(
+      master.selectedVariantUrl,
+      headers,
+      client,
+      port,
+      targetQuality: targetQuality,
+      inheritedAudioUrl: master.selectedAudioUrl ?? inheritedAudioUrl,
+      depth: depth + 1,
+    );
+  }
+
+  final media = parseHlsMediaPlaylist(content, url);
+  port.send('log:Parsed ${media.segments.length} segments');
+  return _ResolvedHlsTrack(
+    mediaPlaylistUrl: url,
+    segments: media.segments,
+    audioUrl: inheritedAudioUrl,
+  );
+}
+
+class _HlsTrackOutput {
+  final int totalSize;
+  final int durationSeconds;
+
+  const _HlsTrackOutput({
+    required this.totalSize,
+    required this.durationSeconds,
+  });
+}
+
+Future<_HlsTrackOutput> _downloadHlsSegmentsToFile({
+  required List<HlsPlaylistSegment> segments,
+  required Directory tempDir,
+  required String segmentPrefix,
+  required String outputPath,
+  required Map<String, String> headers,
+  required http.Client client,
+  required SendPort port,
+  required DownloadItem baseItem,
+  required DownloadSettingsModel settings,
+  required bool Function() isCancelled,
+}) async {
   // HLS segments are small. Keep enough requests in flight to saturate fast
   // Wi-Fi while capping concurrency to avoid provider throttling.
-  // Six concurrent segments saturate typical mobile/Wi-Fi links without
-  // provoking CDN throttling or starving the active video player.
   const workerCount = 6;
   int completed = 0;
   int downloadedBytesTotal = 0;
-  int? estimatedTotalBytes;
   DateTime lastLog = DateTime.now();
 
-  for (var s in segments) {
-    final f = File(p.join(tempDir.path, '${s.index}.ts'));
+  final keyCache = <String, Uint8List>{};
+  for (final segment in segments) {
+    final keyUrl = segment.keyUrl;
+    if (keyUrl != null && !keyCache.containsKey(keyUrl)) {
+      final keyBytes = await _fetch(keyUrl, headers, client);
+      if (keyBytes == null) {
+        throw Exception('Failed to fetch HLS decryption key');
+      }
+      keyCache[keyUrl] = keyBytes;
+    }
+  }
+
+  for (final s in segments) {
+    final f = File(p.join(tempDir.path, '${segmentPrefix}_${s.index}.ts'));
     if (f.existsSync()) {
       completed++;
       downloadedBytesTotal += f.lengthSync();
     }
   }
 
-  final throttler = _Throttler(task.settings.speedLimitKBps);
+  final throttler = _Throttler(settings.speedLimitKBps);
+  var currentItem = baseItem;
+
+  Future<void> downloadOne(HlsPlaylistSegment seg) async {
+    final file = File(p.join(tempDir.path, '${segmentPrefix}_${seg.index}.ts'));
+    if (await file.exists()) return;
+
+    final bytes = await _fetchSegmentBytes(
+      seg.url,
+      headers,
+      client,
+      byteRange: seg.byteRange,
+    );
+    if (bytes == null) return;
+    final key = seg.keyUrl != null ? keyCache[seg.keyUrl!] : null;
+    final iv =
+        seg.explicitIvHex != null ? _hexToBytes(seg.explicitIvHex!) : null;
+    final data =
+        key != null ? _decrypt(bytes, key, iv, seg.sequenceNumber) : bytes;
+    await file.writeAsBytes(data, flush: false);
+    completed++;
+    downloadedBytesTotal += data.length;
+    await throttler.throttle(data.length);
+
+    if (DateTime.now().difference(lastLog).inMilliseconds > 600) {
+      final sampleThreshold = (segments.length * 0.05).ceil().clamp(3, 8);
+      if (completed >= sampleThreshold && segmentPrefix == 'v') {
+        final estimatedTotalBytes =
+            (downloadedBytesTotal / completed * segments.length).round();
+        currentItem = currentItem.copyWith(size: estimatedTotalBytes);
+      }
+      if (segmentPrefix == 'v') {
+        port.send(
+          currentItem.copyWith(
+            progress: completed,
+            downloadedBytes: downloadedBytesTotal,
+          ),
+        );
+      }
+      lastLog = DateTime.now();
+    }
+  }
 
   var nextSegment = 0;
   Future<void> worker() async {
     while (!isCancelled()) {
       final index = nextSegment++;
       if (index >= segments.length) return;
-      final seg = segments[index];
-      final file = File(p.join(tempDir.path, '${seg.index}.ts'));
-      if (await file.exists()) continue;
-
-      final bytes = await _fetch(seg.url, task.item.headers, client);
-      if (bytes == null) continue;
-      final data =
-          seg.key != null
-              ? _decrypt(bytes, seg.key!, seg.iv, seg.index)
-              : bytes;
-      await file.writeAsBytes(data, flush: false);
-      completed++;
-      downloadedBytesTotal += data.length;
-      await throttler.throttle(data.length);
-
-      if (DateTime.now().difference(lastLog).inMilliseconds > 600) {
-        final sampleThreshold = (segments.length * 0.05).ceil().clamp(3, 8);
-        if (completed >= sampleThreshold) {
-          estimatedTotalBytes =
-              (downloadedBytesTotal / completed * segments.length).round();
-          currentItem = currentItem.copyWith(size: estimatedTotalBytes);
-        }
-        task.port.send(
-          currentItem.copyWith(
-            progress: completed,
-            downloadedBytes: downloadedBytesTotal,
-          ),
-        );
-        lastLog = DateTime.now();
-      }
+      await downloadOne(segments[index]);
     }
   }
 
   await Future.wait(List.generate(workerCount, (_) => worker()));
-
   if (isCancelled()) throw Exception("Cancelled");
 
-  // Never mark a partial HLS file as completed. Retry any failed segments
+  // Never mark a partial HLS file as completed. Retry any failed segments.
   for (int attempt = 0; attempt < 3; attempt++) {
-    final missingSegments = <_Segment>[];
+    final missingSegments = <HlsPlaylistSegment>[];
     for (final segment in segments) {
-      if (!await File(p.join(tempDir.path, '${segment.index}.ts')).exists()) {
+      if (!await File(
+        p.join(tempDir.path, '${segmentPrefix}_${segment.index}.ts'),
+      ).exists()) {
         missingSegments.add(segment);
       }
     }
@@ -775,7 +1161,7 @@ Future<DownloadItem> _processM3U8(
     if (isCancelled()) throw Exception("Cancelled");
 
     if (attempt > 0) {
-      task.port.send(
+      port.send(
         'log:Retrying ${missingSegments.length} missing segments (attempt $attempt)...',
       );
       await Future.delayed(Duration(milliseconds: 300 * (attempt + 1)));
@@ -783,24 +1169,15 @@ Future<DownloadItem> _processM3U8(
 
     for (final segment in missingSegments) {
       if (isCancelled()) throw Exception("Cancelled");
-      final file = File(p.join(tempDir.path, '${segment.index}.ts'));
-      if (await file.exists()) continue;
-      final bytes = await _fetch(segment.url, task.item.headers, client);
-      if (bytes != null) {
-        final data =
-            segment.key != null
-                ? _decrypt(bytes, segment.key!, segment.iv, segment.index)
-                : bytes;
-        await file.writeAsBytes(data, flush: false);
-        completed++;
-        downloadedBytesTotal += data.length;
-      }
+      await downloadOne(segment);
     }
   }
 
   final missing = <int>[];
   for (final segment in segments) {
-    if (!await File(p.join(tempDir.path, '${segment.index}.ts')).exists()) {
+    if (!await File(
+      p.join(tempDir.path, '${segmentPrefix}_${segment.index}.ts'),
+    ).exists()) {
       missing.add(segment.index);
     }
   }
@@ -810,193 +1187,635 @@ Future<DownloadItem> _processM3U8(
     );
   }
 
-  final output = File(task.item.filePath);
+  final initMapCache = <String, Uint8List>{};
+  final output = File(outputPath);
+  await output.parent.create(recursive: true);
   final sink = output.openWrite();
   int totalSize = 0;
+  HlsInitMap? lastWrittenInitMap;
 
-  for (var s in segments) {
-    final f = File(p.join(tempDir.path, '${s.index}.ts'));
-    if (await f.exists()) {
-      totalSize += await f.length();
-      await sink.addStream(f.openRead());
+  try {
+    for (final s in segments) {
+      if (s.initMap != null && s.initMap != lastWrittenInitMap) {
+        final cacheKey = '${s.initMap!.url}|${s.initMap!.byteRange ?? ''}';
+        var initBytes = initMapCache[cacheKey];
+        if (initBytes == null) {
+          initBytes = await _fetchSegmentBytes(
+            s.initMap!.url,
+            headers,
+            client,
+            byteRange: s.initMap!.byteRange,
+          );
+          if (initBytes == null) {
+            throw Exception('Failed to load fMP4 initialization segment');
+          }
+          initMapCache[cacheKey] = initBytes;
+        }
+        sink.add(initBytes);
+        totalSize += initBytes.length;
+        lastWrittenInitMap = s.initMap;
+      }
+
+      final f = File(p.join(tempDir.path, '${segmentPrefix}_${s.index}.ts'));
+      if (await f.exists()) {
+        totalSize += await f.length();
+        await sink.addStream(f.openRead());
+      }
     }
+  } finally {
+    await sink.close();
   }
-  await sink.close();
-  await tempDir.delete(recursive: true);
 
-  return currentItem.copyWith(
-    state: DownloadStatus.downloaded,
-    size: totalSize,
-    downloadedBytes: totalSize,
-    progress: segments.length,
+  return _HlsTrackOutput(
+    totalSize: totalSize,
     durationSeconds: segments.fold<int>(
       0,
       (total, segment) => total + segment.duration.ceil(),
     ),
   );
-  } catch (e) {
-    try {
-      if (await tempDir.exists()) {
-        await tempDir.delete(recursive: true);
+}
+
+Future<void> _downloadAudioTrack({
+  required String audioUrl,
+  required Directory tempDir,
+  required String audioOutPath,
+  required Map<String, String> headers,
+  required http.Client client,
+  required SendPort port,
+  required DownloadItem baseItem,
+  required DownloadSettingsModel settings,
+  required bool Function() isCancelled,
+}) async {
+  final audioUri = Uri.tryParse(audioUrl);
+  if (audioUri == null ||
+      !audioUri.hasAuthority ||
+      (audioUri.scheme != 'http' && audioUri.scheme != 'https')) {
+    throw FormatException('Invalid audio track URL: $audioUrl');
+  }
+
+  final looksLikePlaylist = audioUri.path.toLowerCase().contains('.m3u8');
+  if (looksLikePlaylist) {
+    final resolved = await _resolveHlsMediaTrack(
+      audioUrl,
+      headers,
+      client,
+      port,
+    );
+    if (resolved.segments.isEmpty) {
+      throw Exception('Empty HLS audio playlist');
+    }
+    await _downloadHlsSegmentsToFile(
+      segments: resolved.segments,
+      tempDir: tempDir,
+      segmentPrefix: 'a',
+      outputPath: audioOutPath,
+      headers: headers,
+      client: client,
+      port: port,
+      baseItem: baseItem,
+      settings: settings,
+      isCancelled: isCancelled,
+    );
+    return;
+  }
+
+  final req = http.Request('GET', audioUri);
+  req.headers.addAll(headers);
+  final res = await client.send(req);
+  if (res.statusCode >= 400) {
+    throw Exception('Audio track HTTP ${res.statusCode}');
+  }
+
+  final contentType = res.headers['content-type']?.toLowerCase() ?? '';
+  if (contentType.contains('mpegurl')) {
+    final bytes = await res.stream.toBytes();
+    final content = utf8.decode(bytes, allowMalformed: true);
+    await _downloadAudioPlaylistContent(
+      content: content,
+      baseUrl: audioUrl,
+      tempDir: tempDir,
+      audioOutPath: audioOutPath,
+      headers: headers,
+      client: client,
+      port: port,
+      baseItem: baseItem,
+      settings: settings,
+      isCancelled: isCancelled,
+    );
+    return;
+  }
+
+  final outFile = File(audioOutPath);
+  IOSink? sink;
+  BytesBuilder? playlistBuffer;
+  var decidedMode = false;
+  final throttler = _Throttler(settings.speedLimitKBps);
+
+  try {
+    await for (final chunk in res.stream.timeout(const Duration(seconds: 30))) {
+      if (isCancelled()) throw Exception('Cancelled');
+      if (chunk.isEmpty) continue;
+
+      if (!decidedMode) {
+        decidedMode = true;
+        final preview = utf8.decode(
+          chunk.length > 64 ? chunk.sublist(0, 64) : chunk,
+          allowMalformed: true,
+        ).replaceFirst('\ufeff', '').trimLeft();
+        if (preview.startsWith('#EXTM3U')) {
+          playlistBuffer = BytesBuilder()..add(chunk);
+          continue;
+        }
+        sink = outFile.openWrite();
       }
-    } catch (_) {}
-    rethrow;
+
+      if (playlistBuffer != null) {
+        playlistBuffer.add(chunk);
+      } else if (sink != null) {
+        sink.add(chunk);
+        await throttler.throttle(chunk.length);
+      }
+    }
+  } finally {
+    await sink?.close();
+  }
+
+  if (playlistBuffer != null) {
+    final content = utf8.decode(
+      playlistBuffer.takeBytes(),
+      allowMalformed: true,
+    );
+    await _downloadAudioPlaylistContent(
+      content: content,
+      baseUrl: audioUrl,
+      tempDir: tempDir,
+      audioOutPath: audioOutPath,
+      headers: headers,
+      client: client,
+      port: port,
+      baseItem: baseItem,
+      settings: settings,
+      isCancelled: isCancelled,
+    );
   }
 }
 
-class _VariantInfo {
+Future<void> _downloadAudioPlaylistContent({
+  required String content,
+  required String baseUrl,
+  required Directory tempDir,
+  required String audioOutPath,
+  required Map<String, String> headers,
+  required http.Client client,
+  required SendPort port,
+  required DownloadItem baseItem,
+  required DownloadSettingsModel settings,
+  required bool Function() isCancelled,
+}) async {
+  final master = parseHlsMasterPlaylist(content, baseUrl);
+  final List<HlsPlaylistSegment> segments;
+  if (master != null) {
+    final resolved = await _resolveHlsMediaTrack(
+      master.selectedAudioUrl ?? master.selectedVariantUrl,
+      headers,
+      client,
+      port,
+    );
+    segments = resolved.segments;
+  } else {
+    segments = parseHlsMediaPlaylist(content, baseUrl).segments;
+  }
+  if (segments.isEmpty) {
+    throw Exception('Empty HLS audio playlist');
+  }
+  await _downloadHlsSegmentsToFile(
+    segments: segments,
+    tempDir: tempDir,
+    segmentPrefix: 'a',
+    outputPath: audioOutPath,
+    headers: headers,
+    client: client,
+    port: port,
+    baseItem: baseItem,
+    settings: settings,
+    isCancelled: isCancelled,
+  );
+}
+
+@visibleForTesting
+class HlsAudioRendition {
+  final String groupId;
+  final String name;
+  final String language;
+  final String uri;
+  final bool isDefault;
+  final bool isAutoSelect;
+
+  const HlsAudioRendition({
+    required this.groupId,
+    required this.name,
+    required this.language,
+    required this.uri,
+    required this.isDefault,
+    required this.isAutoSelect,
+  });
+}
+
+@visibleForTesting
+class HlsMasterParseResult {
+  final String selectedVariantUrl;
+  final String? selectedAudioUrl;
+  final String? selectedAudioGroupId;
+
+  const HlsMasterParseResult({
+    required this.selectedVariantUrl,
+    this.selectedAudioUrl,
+    this.selectedAudioGroupId,
+  });
+}
+
+@visibleForTesting
+class HlsInitMap {
+  final String url;
+  final String? byteRange;
+
+  const HlsInitMap({required this.url, this.byteRange});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HlsInitMap && url == other.url && byteRange == other.byteRange;
+
+  @override
+  int get hashCode => Object.hash(url, byteRange);
+}
+
+@visibleForTesting
+class HlsPlaylistSegment {
+  final String url;
+  final String? keyUrl;
+  final String? explicitIvHex;
+  final int index;
+  final int sequenceNumber;
+  final double duration;
+  final HlsInitMap? initMap;
+  final String? byteRange;
+
+  const HlsPlaylistSegment({
+    required this.url,
+    this.keyUrl,
+    this.explicitIvHex,
+    required this.index,
+    required this.sequenceNumber,
+    required this.duration,
+    this.initMap,
+    this.byteRange,
+  });
+}
+
+@visibleForTesting
+class HlsMediaParseResult {
+  final int mediaSequence;
+  final List<HlsPlaylistSegment> segments;
+
+  const HlsMediaParseResult({
+    required this.mediaSequence,
+    required this.segments,
+  });
+}
+
+Map<String, String> _parseHlsAttributes(String raw) {
+  final attrs = <String, String>{};
+  final pattern = RegExp(r'([A-Z0-9-]+)=("([^"]*)"|[^,]*)');
+  for (final match in pattern.allMatches(raw)) {
+    final key = match.group(1);
+    final value = match.group(3) ?? match.group(2)?.trim() ?? '';
+    if (key != null && key.isNotEmpty) {
+      attrs[key] = value;
+    }
+  }
+  return attrs;
+}
+
+class _MasterVariant {
   final String url;
   final int bandwidth;
   final int height;
   final String name;
+  final String? audioGroupId;
+  final String codecs;
   final String rawInf;
 
-  _VariantInfo({
+  const _MasterVariant({
     required this.url,
     required this.bandwidth,
     required this.height,
     required this.name,
+    required this.audioGroupId,
+    required this.codecs,
     required this.rawInf,
   });
 }
 
-Future<List<_Segment>> _parsePlaylist(
-  String url,
-  Map headers,
-  http.Client client,
-  SendPort port, {
+bool _hasAudioCodec(String codecs) {
+  final lower = codecs.toLowerCase();
+  return lower.contains('mp4a') ||
+      lower.contains('ac-3') ||
+      lower.contains('ec-3') ||
+      lower.contains('opus') ||
+      lower.contains('mp3');
+}
+
+/// Parses an HLS master playlist and resolves both the matching video variant
+/// and any external `#EXT-X-MEDIA:TYPE=AUDIO` rendition URI.
+@visibleForTesting
+HlsMasterParseResult? parseHlsMasterPlaylist(
+  String playlistContent,
+  String baseUrl, {
   String? targetQuality,
-}) async {
-  final bytes = await _fetch(url, headers, client);
-  if (bytes == null) throw Exception("Failed to load m3u8");
+}) {
+  final lines = LineSplitter.split(playlistContent).toList();
+  if (!lines.any((l) => l.trimLeft().startsWith('#EXT-X-STREAM-INF'))) {
+    return null;
+  }
 
-  final lines = LineSplitter.split(utf8.decode(bytes)).toList();
-  final baseUri = Uri.parse(url);
-  final segments = <_Segment>[];
+  final baseUri = Uri.parse(baseUrl);
+  final audioRenditions = <HlsAudioRendition>[];
+  final variants = <_MasterVariant>[];
 
-  if (lines.any((l) => l.contains('#EXT-X-STREAM-INF'))) {
-    final variants = <_VariantInfo>[];
-    for (int i = 0; i < lines.length; i++) {
-      if (lines[i].startsWith('#EXT-X-STREAM-INF') && i + 1 < lines.length) {
-        final next = lines[i + 1].trim();
-        if (next.isNotEmpty && !next.startsWith('#')) {
-          final line = lines[i];
-          final bandwidth =
-              int.tryParse(
-                RegExp(r'BANDWIDTH=(\d+)').firstMatch(line)?.group(1) ?? '',
-              ) ??
-              0;
-          final resMatch = RegExp(r'RESOLUTION=(\d+)x(\d+)').firstMatch(line);
-          final height =
-              resMatch != null ? int.tryParse(resMatch.group(2) ?? '') ?? 0 : 0;
-          final nameMatch =
-              RegExp(r'NAME="?([^",]+)"?').firstMatch(line)?.group(1) ?? '';
-          variants.add(
-            _VariantInfo(
-              url: next,
-              bandwidth: bandwidth,
-              height: height,
-              name: nameMatch,
-              rawInf: line,
+  for (int i = 0; i < lines.length; i++) {
+    final line = lines[i].trim();
+    if (line.startsWith('#EXT-X-MEDIA:')) {
+      final attrs = _parseHlsAttributes(line.substring('#EXT-X-MEDIA:'.length));
+      if (attrs['TYPE']?.toUpperCase() == 'AUDIO') {
+        final uri = attrs['URI']?.trim() ?? '';
+        if (uri.isNotEmpty) {
+          audioRenditions.add(
+            HlsAudioRendition(
+              groupId: attrs['GROUP-ID'] ?? '',
+              name: attrs['NAME'] ?? '',
+              language: attrs['LANGUAGE'] ?? '',
+              uri: baseUri.resolve(uri).toString(),
+              isDefault: attrs['DEFAULT']?.toUpperCase() == 'YES',
+              isAutoSelect: attrs['AUTOSELECT']?.toUpperCase() == 'YES',
             ),
           );
         }
       }
-    }
-
-    if (variants.isNotEmpty) {
-      _VariantInfo selectedVariant = variants.first;
-      final targetHeight =
-          int.tryParse(
-            (targetQuality ?? '').replaceAll(RegExp(r'[^0-9]'), ''),
-          ) ??
-          0;
-
-      if (targetHeight > 0) {
-        final exactHeight =
-            variants.where((v) => v.height == targetHeight).toList();
-        if (exactHeight.isNotEmpty) {
-          selectedVariant = exactHeight.first;
-        } else {
-          final nameMatch =
-              variants
-                  .where(
-                    (v) =>
-                        v.name.contains('$targetHeight') ||
-                        v.rawInf.contains('${targetHeight}p'),
-                  )
-                  .toList();
-          if (nameMatch.isNotEmpty) {
-            selectedVariant = nameMatch.first;
-          } else {
-            final sorted = [...variants];
-            sorted.sort((a, b) {
-              if (a.height > 0 && b.height > 0) {
-                final diffA = (a.height - targetHeight).abs();
-                final diffB = (b.height - targetHeight).abs();
-                return diffA.compareTo(diffB);
-              }
-              return b.bandwidth.compareTo(a.bandwidth);
-            });
-            selectedVariant = sorted.first;
-          }
+    } else if (line.startsWith('#EXT-X-STREAM-INF:')) {
+      String? variantLine;
+      for (int j = i + 1; j < lines.length; j++) {
+        final candidate = lines[j].trim();
+        if (candidate.isEmpty) continue;
+        if (candidate.startsWith('#')) {
+          if (candidate.startsWith('#EXT-X-STREAM-INF')) break;
+          continue;
         }
-      } else {
-        final sorted = [...variants];
-        sorted.sort((a, b) => b.bandwidth.compareTo(a.bandwidth));
-        selectedVariant = sorted.first;
+        variantLine = candidate;
+        break;
       }
-
-      return _parsePlaylist(
-        baseUri.resolve(selectedVariant.url).toString(),
-        headers,
-        client,
-        port,
-        targetQuality: targetQuality,
-      );
+      if (variantLine != null) {
+        final attrs = _parseHlsAttributes(
+          line.substring('#EXT-X-STREAM-INF:'.length),
+        );
+        final bandwidth = int.tryParse(attrs['BANDWIDTH'] ?? '') ?? 0;
+        final resMatch = RegExp(
+          r'(\d+)x(\d+)',
+        ).firstMatch(attrs['RESOLUTION'] ?? '');
+        final height =
+            resMatch != null ? int.tryParse(resMatch.group(2) ?? '') ?? 0 : 0;
+        variants.add(
+          _MasterVariant(
+            url: baseUri.resolve(variantLine).toString(),
+            bandwidth: bandwidth,
+            height: height,
+            name: attrs['NAME'] ?? '',
+            audioGroupId: attrs['AUDIO'],
+            codecs: attrs['CODECS'] ?? '',
+            rawInf: line,
+          ),
+        );
+      }
     }
   }
 
-  Uint8List? key, iv;
-  var pendingDuration = 0.0;
+  if (variants.isEmpty) return null;
+
+  _MasterVariant selectedVariant = variants.first;
+  final targetHeight =
+      int.tryParse(
+        (targetQuality ?? '').replaceAll(RegExp(r'[^0-9]'), ''),
+      ) ??
+      0;
+
+  if (targetHeight > 0) {
+    final exactHeight =
+        variants.where((v) => v.height == targetHeight).toList();
+    if (exactHeight.isNotEmpty) {
+      selectedVariant = exactHeight.first;
+    } else {
+      final nameMatch =
+          variants
+              .where(
+                (v) =>
+                    v.name.contains('$targetHeight') ||
+                    v.rawInf.contains('${targetHeight}p'),
+              )
+              .toList();
+      if (nameMatch.isNotEmpty) {
+        selectedVariant = nameMatch.first;
+      } else {
+        final sorted = [...variants];
+        sorted.sort((a, b) {
+          if (a.height > 0 && b.height > 0) {
+            final diffA = (a.height - targetHeight).abs();
+            final diffB = (b.height - targetHeight).abs();
+            return diffA.compareTo(diffB);
+          }
+          return b.bandwidth.compareTo(a.bandwidth);
+        });
+        selectedVariant = sorted.first;
+      }
+    }
+  } else {
+    final sorted = [...variants];
+    sorted.sort((a, b) => b.bandwidth.compareTo(a.bandwidth));
+    selectedVariant = sorted.first;
+  }
+
+  HlsAudioRendition? selectedAudio;
+  final audioGroupId = selectedVariant.audioGroupId;
+  if (audioGroupId != null && audioGroupId.isNotEmpty) {
+    final groupMatches =
+        audioRenditions.where((r) => r.groupId == audioGroupId).toList();
+    selectedAudio = _pickPreferredRendition(groupMatches);
+  } else if (audioRenditions.isNotEmpty &&
+      !_hasAudioCodec(selectedVariant.codecs)) {
+    selectedAudio = _pickPreferredRendition(audioRenditions);
+  }
+
+  return HlsMasterParseResult(
+    selectedVariantUrl: selectedVariant.url,
+    selectedAudioUrl: selectedAudio?.uri,
+    selectedAudioGroupId: audioGroupId,
+  );
+}
+
+HlsAudioRendition? _pickPreferredRendition(List<HlsAudioRendition> renditions) {
+  if (renditions.isEmpty) return null;
+  for (final r in renditions) {
+    if (r.isDefault) return r;
+  }
+  for (final r in renditions) {
+    if (r.isAutoSelect) return r;
+  }
+  return renditions.first;
+}
+
+/// Parses an HLS media playlist, preserving `#EXT-X-MEDIA-SEQUENCE`,
+/// `#EXT-X-MAP` initialization segments, `#EXT-X-KEY` rotation, and byte ranges.
+@visibleForTesting
+HlsMediaParseResult parseHlsMediaPlaylist(
+  String playlistContent,
+  String baseUrl,
+) {
+  final lines = LineSplitter.split(playlistContent).toList();
+  final baseUri = Uri.parse(baseUrl);
+  final segments = <HlsPlaylistSegment>[];
+
+  int mediaSequence = 0;
+  String? keyUrl;
+  String? ivHex;
+  HlsInitMap? currentMap;
+  String? pendingByteRange;
+  int nextByteRangeOffset = 0;
+  double pendingDuration = 0.0;
+
   for (final line in lines) {
     final trim = line.trim();
     if (trim.isEmpty) continue;
 
-    if (trim.startsWith('#EXTINF:')) {
+    if (trim.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
+      mediaSequence =
+          int.tryParse(trim.substring('#EXT-X-MEDIA-SEQUENCE:'.length).trim()) ??
+          0;
+    } else if (trim.startsWith('#EXTINF:')) {
       pendingDuration =
           double.tryParse(trim.substring(8).split(',').first) ?? 0.0;
-    } else if (trim.startsWith('#EXT-X-KEY')) {
-      final keyUri = RegExp(r'URI="([^"]+)"').firstMatch(trim)?.group(1);
-      final ivHex = RegExp(r'IV=0x([0-9A-Fa-f]+)').firstMatch(trim)?.group(1);
-
-      if (keyUri != null) {
-        key = await _fetch(baseUri.resolve(keyUri).toString(), headers, client);
+    } else if (trim.startsWith('#EXT-X-MAP:')) {
+      final attrs = _parseHlsAttributes(trim.substring('#EXT-X-MAP:'.length));
+      final mapUri = attrs['URI']?.trim() ?? '';
+      if (mapUri.isNotEmpty) {
+        currentMap = HlsInitMap(
+          url: baseUri.resolve(mapUri).toString(),
+          byteRange: attrs['BYTERANGE']?.trim(),
+        );
       }
-      if (ivHex != null) iv = _hexToBytes(ivHex);
+    } else if (trim.startsWith('#EXT-X-KEY:')) {
+      final attrs = _parseHlsAttributes(trim.substring('#EXT-X-KEY:'.length));
+      final method = attrs['METHOD']?.toUpperCase() ?? '';
+      if (method == 'NONE') {
+        keyUrl = null;
+        ivHex = null;
+      } else {
+        final rawKeyUri = attrs['URI']?.trim();
+        if (rawKeyUri != null && rawKeyUri.isNotEmpty) {
+          keyUrl = baseUri.resolve(rawKeyUri).toString();
+        }
+        ivHex = attrs['IV']?.trim();
+      }
+    } else if (trim.startsWith('#EXT-X-BYTERANGE:')) {
+      final rawRange = trim.substring('#EXT-X-BYTERANGE:'.length).trim();
+      final parts = rawRange.split('@');
+      final length = int.tryParse(parts.first);
+      if (length != null) {
+        final offset =
+            parts.length > 1
+                ? int.tryParse(parts[1]) ?? nextByteRangeOffset
+                : nextByteRangeOffset;
+        pendingByteRange = '$length@$offset';
+        nextByteRangeOffset = offset + length;
+      }
     } else if (!trim.startsWith('#')) {
+      final index = segments.length;
       segments.add(
-        _Segment(
-          baseUri.resolve(trim).toString(),
-          key,
-          iv,
-          segments.length,
-          pendingDuration,
+        HlsPlaylistSegment(
+          url: baseUri.resolve(trim).toString(),
+          keyUrl: keyUrl,
+          explicitIvHex: ivHex,
+          index: index,
+          sequenceNumber: mediaSequence + index,
+          duration: pendingDuration,
+          initMap: currentMap,
+          byteRange: pendingByteRange,
         ),
       );
-      pendingDuration = 0;
+      pendingDuration = 0.0;
+      pendingByteRange = null;
     }
   }
 
-  port.send('log:Parsed ${segments.length} segments');
-  return segments;
+  return HlsMediaParseResult(
+    mediaSequence: mediaSequence,
+    segments: segments,
+  );
 }
 
-Future<Uint8List?> _fetch(String url, Map headers, http.Client client) async {
+Future<Uint8List?> _fetchSegmentBytes(
+  String url,
+  Map<String, String> headers,
+  http.Client client, {
+  String? byteRange,
+}) async {
+  if (byteRange == null || byteRange.isEmpty) {
+    return _fetch(url, headers, client);
+  }
+  final parts = byteRange.split('@');
+  final length = int.tryParse(parts.first);
+  final offset = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+  if (length == null || length <= 0) {
+    return _fetch(url, headers, client);
+  }
+
+  final rangeHeaders = <String, String>{
+    ...headers,
+    'Range': 'bytes=$offset-${offset + length - 1}',
+  };
   for (int i = 0; i < 3; i++) {
     try {
       final res = await client
-          .get(Uri.parse(url), headers: headers.cast())
+          .get(Uri.parse(url), headers: rangeHeaders)
+          .timeout(const Duration(seconds: 20));
+      if (res.statusCode == 206) {
+        return res.bodyBytes;
+      }
+      if (res.statusCode == 200) {
+        final full = res.bodyBytes;
+        if (offset < full.length) {
+          final end =
+              (offset + length) <= full.length ? offset + length : full.length;
+          return Uint8List.sublistView(full, offset, end);
+        }
+        return full;
+      }
+    } catch (_) {}
+    if (i < 2) {
+      await Future.delayed(Duration(milliseconds: 250 * (i + 1)));
+    }
+  }
+  return null;
+}
+
+Future<Uint8List?> _fetch(
+  String url,
+  Map<dynamic, dynamic> headers,
+  http.Client client,
+) async {
+  final clean = DownloadService.stripInternalHeaders(headers);
+  for (int i = 0; i < 3; i++) {
+    try {
+      final res = await client
+          .get(Uri.parse(url), headers: clean)
           .timeout(const Duration(seconds: 20));
       if (res.statusCode == 200 || res.statusCode == 206) {
         return res.bodyBytes;
@@ -1034,15 +1853,6 @@ Uint8List _hexToBytes(String hex) {
       (i) => int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16),
     ),
   );
-}
-
-class _Segment {
-  final String url;
-  final Uint8List? key;
-  final Uint8List? iv;
-  final int index;
-  final double duration;
-  _Segment(this.url, this.key, this.iv, this.index, this.duration);
 }
 
 class _Throttler {

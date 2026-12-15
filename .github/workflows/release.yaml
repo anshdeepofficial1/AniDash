@@ -156,6 +156,7 @@ jobs:
             "ANILIST_CLIENT_SECRET": "${{ secrets.ANILIST_CLIENT_SECRET }}",
             "MAL_CLIENT_ID": "${{ secrets.MAL_CLIENT_ID || 'dafce95c66734efefa19650c84178416' }}",
             "MAL_CLIENT_SECRET": "${{ secrets.MAL_CLIENT_SECRET }}",
+            "MAL_REDIRECT_URI": "${{ secrets.MAL_REDIRECT_URI || 'anidash://mal-auth' }}",
             "API_URL": "${{ secrets.API_URL }}",
             "COMMENTUM_API_URL": "${{ secrets.COMMENTUM_API_URL }}",
             "ONESIGNAL_APP_ID": "${{ secrets.ONESIGNAL_APP_ID }}",
@@ -173,6 +174,9 @@ jobs:
           flutter test test/unit/aniskip_result_test.dart
           flutter test test/unit/ai_policy_router_test.dart
           flutter test test/unit/download_progress_test.dart
+          flutter test test/unit/mal_oauth_config_test.dart
+          flutter test test/unit/hls_audio_download_test.dart
+          flutter test test/unit/extension_repo_routing_test.dart
       - name: Build signed Android APK variants
         run: |
           VERSION=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)

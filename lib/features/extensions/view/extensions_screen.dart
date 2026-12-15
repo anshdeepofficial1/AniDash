@@ -164,7 +164,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
             (widget.initialLanguage!.toLowerCase() == 'hi' ||
                 widget.initialLanguage!.toLowerCase() == 'hindi')) ||
         (widget.initialRepo != null &&
-            widget.initialRepo!.contains('index.min.json'));
+            isAniyomiRepositoryUrl(widget.initialRepo!));
 
     if (Platform.isAndroid && isAniyomiTarget) {
       try {
@@ -643,6 +643,17 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                 ),
                           ),
                           ActionChip(
+                            avatar: const LocalizedText('🌐'),
+                            label: const LocalizedText('Yuzono Anime'),
+                            onPressed:
+                                () => _addQuickPreset(
+                                  'https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json',
+                                  ExtensionType.aniyomi,
+                                  ItemType.anime,
+                                  sheetContext,
+                                ),
+                          ),
+                          ActionChip(
                             avatar: const LocalizedText('📖'),
                             label: const LocalizedText('Keiyoushi Manga'),
                             onPressed:
@@ -811,15 +822,15 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
       return <String>{
         'https://raw.githubusercontent.com/msrofficial/anime-repo/repo/index.min.json',
         'https://kohiden.xyz/Kohi-den/extensions/raw/branch/main/index.min.json',
-        ...saved.where((url) => url.contains('index.min.json')),
+        'https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json',
+        ...saved.where(isAniyomiRepositoryUrl),
       }.toList();
     }
     final repos = <String>{
       'https://raw.githubusercontent.com/Mallyd11/mangayomi-anime-extensions/main/anime_index.json',
-      'https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/main/anime_index.json',
     };
     if (saved.isNotEmpty) {
-      repos.addAll(saved.where((url) => !url.contains('index.min.json')));
+      repos.addAll(saved.where((url) => !isAniyomiRepositoryUrl(url)));
     }
     return repos.toList();
   }
@@ -831,14 +842,12 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     if (isAniyomi) {
       return <String>{
         'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json',
-        ...saved.where((url) => url.contains('index.min.json')),
+        ...saved.where(isAniyomiRepositoryUrl),
       }.toList();
     }
-    final repos = <String>{
-      'https://raw.githubusercontent.com/kodjodevf/mangayomi-extensions/main/index.json',
-    };
+    final repos = <String>{};
     if (saved.isNotEmpty) {
-      repos.addAll(saved.where((url) => !url.contains('index.min.json')));
+      repos.addAll(saved.where((url) => !isAniyomiRepositoryUrl(url)));
     }
     return repos.toList();
   }
@@ -1182,7 +1191,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
                                 }
                                 final isManga = selectedType == ItemType.manga;
                                 final isAniyomiRepository =
-                                    url.contains('index.min.json') ||
+                                    isAniyomiRepositoryUrl(url) ||
                                     url.toLowerCase().contains('aniyomi');
                                 if (isAniyomiRepository &&
                                     !Platform.isAndroid) {

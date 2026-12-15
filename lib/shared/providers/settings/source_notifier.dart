@@ -372,18 +372,18 @@ class SourceNotifier extends _$SourceNotifier {
       final savedList = sharedPrefs.getStringList('saved_anime_repos') ?? [];
       final repos =
           <String>{
-            if (!isAniyomi) ...[
-              'https://raw.githubusercontent.com/Mallyd11/mangayomi-anime-extensions/main/anime_index.json',
-              'https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/main/anime_index.json',
-            ] else ...[
+            if (!isAniyomi)
+              'https://raw.githubusercontent.com/Mallyd11/mangayomi-anime-extensions/main/anime_index.json'
+            else ...[
               'https://raw.githubusercontent.com/msrofficial/anime-repo/repo/index.min.json',
               'https://kohiden.xyz/Kohi-den/extensions/raw/branch/main/index.min.json',
+              'https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json',
             ],
             ...savedList.where(
               (url) =>
                   isAniyomi
-                      ? url.contains('index.min.json')
-                      : !url.contains('index.min.json'),
+                      ? isAniyomiRepositoryUrl(url)
+                      : !isAniyomiRepositoryUrl(url),
             ),
           }.toList();
       await manager.fetchAvailableAnimeExtensions(repos);
@@ -391,17 +391,15 @@ class SourceNotifier extends _$SourceNotifier {
     } else if (mediaType == ItemType.manga) {
       final repos =
           <String>{
-            if (!isAniyomi)
-              'https://raw.githubusercontent.com/kodjodevf/mangayomi-extensions/main/index.json'
-            else
+            if (isAniyomi)
               'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json',
             ...?sharedPrefs
                 .getStringList('saved_manga_repos')
                 ?.where(
                   (url) =>
                       isAniyomi
-                          ? url.contains('index.min.json')
-                          : !url.contains('index.min.json'),
+                          ? isAniyomiRepositoryUrl(url)
+                          : !isAniyomiRepositoryUrl(url),
                 ),
           }.toList();
       await manager.fetchAvailableMangaExtensions(repos);

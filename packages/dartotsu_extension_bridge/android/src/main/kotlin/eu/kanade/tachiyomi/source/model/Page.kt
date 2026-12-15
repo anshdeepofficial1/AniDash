@@ -16,6 +16,8 @@ open class Page(
     val number: Int
         get() = index + 1
 
+    var musicKey: String? = null
+
     @Transient
     private val _statusFlow = MutableStateFlow(State.QUEUE)
 

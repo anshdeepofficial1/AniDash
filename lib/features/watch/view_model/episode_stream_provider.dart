@@ -22,6 +22,7 @@ import 'package:ani_dash/features/watch/view_model/aniskip_notifier.dart';
 import 'package:ani_dash/shared/providers/anime_source_provider.dart';
 import 'package:ani_dash/shared/providers/anime_source_health_provider.dart';
 import 'package:ani_dash/core/registery/sources/anime/anime_provider.dart';
+import 'package:ani_dash/core/services/download_service.dart';
 import 'package:ani_dash/core/utils/app_logger.dart';
 import 'package:ani_dash/core/repositories/watch_progress_repository.dart';
 import 'package:ani_dash/data/hive/models/anime_watch_progress_model.dart';
@@ -1020,6 +1021,11 @@ class EpisodeData extends _$EpisodeData {
               ? ep.thumbnail!
               : animeCover;
 
+      final audioTrackUrl =
+          matchedSource.audios
+              ?.firstWhereOrNull((a) => VideoUtils.isValidNetworkUrl(a.url))
+              ?.url;
+
       final item = DownloadItem(
         animeTitle: animeTitle,
         animeId: _epList.mediaId ?? _epList.animeId,
@@ -1038,6 +1044,8 @@ class EpisodeData extends _$EpisodeData {
           'User-Agent':
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
           ...?matchedSource.headers,
+          if (audioTrackUrl != null)
+            DownloadService.externalAudioUrlHeader: audioTrackUrl,
         },
         isAdult: _epList.isAdult,
         audioLanguage: LanguageUtils.formatAudioLanguage(
@@ -1189,6 +1197,11 @@ class EpisodeData extends _$EpisodeData {
                 ? ep.thumbnail!
                 : animeCover;
 
+        final audioTrackUrl =
+            source.audios
+                ?.firstWhereOrNull((a) => VideoUtils.isValidNetworkUrl(a.url))
+                ?.url;
+
         final item = DownloadItem(
           animeTitle: animeTitle,
           animeId: _epList.mediaId ?? _epList.animeId,
@@ -1207,6 +1220,8 @@ class EpisodeData extends _$EpisodeData {
             'User-Agent':
                 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
             ...?source.headers,
+            if (audioTrackUrl != null)
+              DownloadService.externalAudioUrlHeader: audioTrackUrl,
           },
           isAdult: _epList.isAdult,
           audioLanguage: LanguageUtils.formatAudioLanguage(
@@ -1895,6 +1910,11 @@ class EpisodeData extends _$EpisodeData {
                 quality: cleanQ,
                 headers: item.headers ?? extractedHeaders,
                 isDub: isDubSource,
+                audios:
+                    item.audios
+                        ?.where((a) => a.file != null && a.file!.isNotEmpty)
+                        .map((a) => Subtitle(url: a.file, lang: a.label))
+                        .toList(),
               );
             }).toList();
 

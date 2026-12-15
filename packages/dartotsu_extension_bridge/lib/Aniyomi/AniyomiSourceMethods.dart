@@ -49,7 +49,7 @@ class AniyomiSourceMethods implements SourceMethods {
       );
     } catch (e) {
       debugPrint('AniyomiSourceMethods.getDetail error: $e');
-      return media;
+      rethrow;
     }
   }
 
@@ -72,7 +72,7 @@ class AniyomiSourceMethods implements SourceMethods {
       );
     } catch (e) {
       debugPrint('AniyomiSourceMethods.getLatestUpdates error: $e');
-      return Pages(list: []);
+      rethrow;
     }
   }
 
@@ -95,7 +95,7 @@ class AniyomiSourceMethods implements SourceMethods {
       );
     } catch (e) {
       debugPrint('AniyomiSourceMethods.getPopular error: $e');
-      return Pages(list: []);
+      rethrow;
     }
   }
 
@@ -122,7 +122,7 @@ class AniyomiSourceMethods implements SourceMethods {
       return await compute(parseVideos, List<dynamic>.from(result));
     } catch (e) {
       debugPrint('AniyomiSourceMethods.getVideoList error: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -149,7 +149,7 @@ class AniyomiSourceMethods implements SourceMethods {
       return compute(parsePageUrls, List<dynamic>.from(result));
     } catch (e) {
       debugPrint('AniyomiSourceMethods.getPageList error: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -173,7 +173,7 @@ class AniyomiSourceMethods implements SourceMethods {
       );
     } catch (e) {
       debugPrint('AniyomiSourceMethods.search error: $e');
-      return Pages(list: []);
+      rethrow;
     }
   }
 

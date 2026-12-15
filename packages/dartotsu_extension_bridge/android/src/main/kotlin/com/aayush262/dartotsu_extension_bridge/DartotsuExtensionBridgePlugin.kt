@@ -15,10 +15,13 @@ import io.flutter.plugin.common.MethodChannel
 import kotlinx.serialization.json.Json
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.addSingletonFactory
+import uy.kohesive.injekt.api.get
+
 /** DartotsuExtensionBridgePlugin */
-class DartotsuExtensionBridgePlugin : FlutterPlugin {
+class DartotsuExtensionBridgePlugin : FlutterPlugin, ActivityAware {
     private lateinit var context: Context
     private lateinit var aniyomiChannel: MethodChannel
+    private lateinit var aniyomiBridge: AniyomiBridge
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         Log.d("PluginDebug", "Plugin attached to engine")
@@ -26,15 +29,40 @@ class DartotsuExtensionBridgePlugin : FlutterPlugin {
 
         Injekt.addSingletonFactory<Application> { context as Application }
         Injekt.addSingletonFactory { NetworkHelper(context) }
-        Injekt.addSingletonFactory { NetworkHelper(context).client }
+        Injekt.addSingletonFactory { Injekt.get<NetworkHelper>().client }
         Injekt.addSingletonFactory { Json { ignoreUnknownKeys = true ;explicitNulls = false }}
         Injekt.addSingletonFactory { AniyomiExtensionManager(context) }
+        aniyomiBridge = AniyomiBridge(context)
         aniyomiChannel = MethodChannel(binding.binaryMessenger, "aniyomiExtensionBridge")
-        aniyomiChannel.setMethodCallHandler(AniyomiBridge(context))
+        aniyomiChannel.setMethodCallHandler(aniyomiBridge)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         aniyomiChannel.setMethodCallHandler(null)
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        if (::aniyomiBridge.isInitialized) {
+            aniyomiBridge.setActivity(binding.activity)
+        }
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        if (::aniyomiBridge.isInitialized) {
+            aniyomiBridge.setActivity(null)
+        }
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
+        if (::aniyomiBridge.isInitialized) {
+            aniyomiBridge.setActivity(binding.activity)
+        }
+    }
+
+    override fun onDetachedFromActivity() {
+        if (::aniyomiBridge.isInitialized) {
+            aniyomiBridge.setActivity(null)
+        }
     }
 
 }

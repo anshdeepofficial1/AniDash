@@ -2,7 +2,10 @@ package eu.kanade.tachiyomi.animesource
 
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.animesource.model.SAnimeEpisodeUpdate
+import eu.kanade.tachiyomi.animesource.model.SAnimeSeasonUpdate
 import eu.kanade.tachiyomi.animesource.model.SEpisode
+import eu.kanade.tachiyomi.animesource.model.Track
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.util.lang.awaitSingle
 import rx.Observable
@@ -67,6 +70,42 @@ interface AnimeSource {
      * @return the videos for the hoster.
      */
     suspend fun getVideoList(hoster: Hoster): List<Video> = throw IllegalStateException("Not used")
+
+    /**
+     * Get the list of seasons for an anime when [SAnime.fetch_type] is [FetchType.Seasons].
+     *
+     * @since extensions-lib 16
+     */
+    suspend fun getSeasonList(anime: SAnime): List<SAnime> = emptyList()
+
+    /**
+     * Get video preview thumbnails.
+     *
+     * @since extensions-lib 16
+     */
+    suspend fun getVideoThumbnails(video: Video): List<Track> = emptyList()
+
+    /**
+     * Optional season update helper used by extensions-lib 16 sources.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun getAnimeSeasonUpdate(
+        anime: SAnime,
+        seasons: List<SAnime>,
+        manualFetch: Boolean = false,
+        auto: Boolean = true,
+    ): SAnimeSeasonUpdate = SAnimeSeasonUpdate(anime, getSeasonList(anime))
+
+    /**
+     * Optional episode update helper used by extensions-lib 16 sources.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun getAnimeEpisodeUpdate(
+        anime: SAnime,
+        episodes: List<SEpisode>,
+        manualFetch: Boolean = false,
+        auto: Boolean = true,
+    ): SAnimeEpisodeUpdate = SAnimeEpisodeUpdate(anime, getEpisodeList(anime))
 
     /**
      * Get the list of videos a episode has. Pages should be returned

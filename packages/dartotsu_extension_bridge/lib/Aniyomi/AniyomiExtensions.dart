@@ -1,12 +1,13 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:device_apps/device_apps.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:http/http.dart' as http;
-import 'package:install_plugin/install_plugin.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
@@ -77,6 +78,8 @@ class AniyomiExtensions extends Extension {
             final cleanRepo = repo
                 .replaceAll('/index.min.json', '')
                 .replaceAll('index.min.json', '')
+                .replaceAll('/index.pb', '')
+                .replaceAll('index.pb', '')
                 .trimRight();
             final apkName = source.apkName;
             if (apkName != null && apkName.isNotEmpty) {
@@ -138,18 +141,20 @@ class AniyomiExtensions extends Extension {
   static List<Source> _parseSources(List<dynamic> data) {
     return data.map((e) {
       final map = Map<String, dynamic>.from(e);
-      map['apkUrl'] = getAnimeApkUrl(
-        map['iconUrl'] ?? '',
-        map['apkName'] ?? '',
-      );
+      final existingApkUrl = map['apkUrl']?.toString().trim() ?? '';
+      if (existingApkUrl.isEmpty) {
+        map['apkUrl'] = getAnimeApkUrl(
+          map['iconUrl'] ?? '',
+          map['apkName'] ?? '',
+        );
+      }
       map['extensionType'] = 1;
       return Source.fromJson(map);
     }).toList();
   }
 
-  @override
-  Future<void> installSource(Source source) async {
-    String? apkUrl = source.apkUrl;
+  String? _resolveApkUrl(Source source) {
+    String? apkUrl = source.apkUrl?.trim();
     if (apkUrl == null || apkUrl.isEmpty) {
       if (source.repo != null &&
           source.apkName != null &&
@@ -157,11 +162,44 @@ class AniyomiExtensions extends Extension {
         final cleanRepo = source.repo!
             .replaceAll('/index.min.json', '')
             .replaceAll('index.min.json', '')
+            .replaceAll('/index.pb', '')
+            .replaceAll('index.pb', '')
             .trimRight();
         apkUrl = '$cleanRepo/apk/${source.apkName}';
         source.apkUrl = apkUrl;
       }
     }
+    return apkUrl;
+  }
+
+  Future<bool> _ensureInstallPermission() async {
+    final canInstall =
+        await platform.invokeMethod<bool>('canInstallPackages') ?? true;
+    if (canInstall) return true;
+
+    final completer = Completer<void>();
+    final observer = _ResumeLifecycleObserver(() {
+      if (!completer.isCompleted) completer.complete();
+    });
+    WidgetsBinding.instance.addObserver(observer);
+    try {
+      await platform.invokeMethod('openInstallPermission');
+      await completer.future.timeout(
+        const Duration(seconds: 90),
+        onTimeout: () {},
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    } finally {
+      WidgetsBinding.instance.removeObserver(observer);
+    }
+    return await platform.invokeMethod<bool>('canInstallPackages') ?? false;
+  }
+
+  Future<void> _installOrUpdateApk(
+    Source source, {
+    required bool isUpdate,
+  }) async {
+    final apkUrl = _resolveApkUrl(source);
     if (apkUrl == null || apkUrl.isEmpty) {
       return Future.error('Source APK URL is required for installation.');
     }
@@ -174,16 +212,28 @@ class AniyomiExtensions extends Extension {
               : apkName.replaceAll('.apk', '');
 
       final tempDir = await getTemporaryDirectory();
-      final apkFileName = apkName.endsWith('.apk') ? apkName : '$apkName.apk';
+      final apkFileName =
+          isUpdate
+              ? '$packageName.apk'
+              : (apkName.endsWith('.apk') ? apkName : '$apkName.apk');
       final apkFile = File(path.join(tempDir.path, apkFileName));
       await _downloadVerifiedApk(source, apkFile);
 
-      final result = await InstallPlugin.installApk(
-        apkFile.path,
-        appId: packageName,
-      );
+      final hasPermission = await _ensureInstallPermission();
+      if (!hasPermission) {
+        throw Exception(
+          'Please enable "Install unknown apps" permission for AniDash and try again.',
+        );
+      }
 
-      // Keep APK temporarily on disk so the system PackageInstaller can read it
+      final rawResult = await platform.invokeMethod('installApk', {
+        'filePath': apkFile.path,
+        'packageName': packageName,
+      });
+      final result =
+          rawResult is Map ? Map<String, dynamic>.from(rawResult) : const {};
+
+      // Keep APK temporarily on disk in case the system installer is still committing
       Future.delayed(const Duration(minutes: 5), () async {
         try {
           if (await apkFile.exists()) {
@@ -197,8 +247,11 @@ class AniyomiExtensions extends Extension {
           'Installation failed: ${result['errorMessage'] ?? 'Unknown error'}',
         );
       }
-      final rx = getAvailableRx(source.itemType!);
-      rx.value = rx.value.where((s) => s.id != source.id).toList();
+
+      if (!isUpdate && source.itemType != null) {
+        final rx = getAvailableRx(source.itemType!);
+        rx.value = rx.value.where((s) => s.id != source.id).toList();
+      }
       switch (source.itemType) {
         case ItemType.anime:
           await getInstalledAnimeExtensions();
@@ -211,14 +264,20 @@ class AniyomiExtensions extends Extension {
         default:
           throw Exception('Unsupported item type: ${source.itemType}');
       }
-      debugPrint('Successfully initiated install for package: $packageName');
+      debugPrint(
+        'Successfully ${isUpdate ? 'updated' : 'installed'} package: $packageName',
+      );
     } catch (e) {
       if (kDebugMode) {
-        print('Error installing source: $e');
+        print('Error ${isUpdate ? 'updating' : 'installing'} source: $e');
       }
       rethrow;
     }
   }
+
+  @override
+  Future<void> installSource(Source source) =>
+      _installOrUpdateApk(source, isUpdate: false);
 
   @override
   Future<void> uninstallSource(Source source) async {
@@ -271,74 +330,8 @@ class AniyomiExtensions extends Extension {
   }
 
   @override
-  Future<void> updateSource(Source source) async {
-    String? apkUrl = source.apkUrl;
-    if (apkUrl == null || apkUrl.isEmpty) {
-      if (source.repo != null &&
-          source.apkName != null &&
-          source.apkName!.isNotEmpty) {
-        final cleanRepo = source.repo!
-            .replaceAll('/index.min.json', '')
-            .replaceAll('index.min.json', '')
-            .trimRight();
-        apkUrl = '$cleanRepo/apk/${source.apkName}';
-        source.apkUrl = apkUrl;
-      }
-    }
-    if (apkUrl == null || apkUrl.isEmpty) {
-      return Future.error('Source APK URL is required for installation.');
-    }
-
-    try {
-      final apkName = apkUrl.split('/').last;
-      final packageName =
-          source.id?.trim().isNotEmpty == true
-              ? source.id!
-              : apkName.replaceAll('.apk', '');
-
-      final tempDir = await getTemporaryDirectory();
-      final apkFileName = '$packageName.apk';
-      final apkFile = File(path.join(tempDir.path, apkFileName));
-
-      await _downloadVerifiedApk(source, apkFile);
-
-      final result = await InstallPlugin.installApk(
-        apkFile.path,
-        appId: packageName,
-      );
-      if (result['isSuccess'] != true) {
-        debugPrint(
-          'Installation failed: ${result['errorMessage'] ?? 'Unknown error'}',
-        );
-      }
-      Future.delayed(const Duration(minutes: 5), () async {
-        try {
-          if (await apkFile.exists()) {
-            await apkFile.delete();
-          }
-        } catch (_) {}
-      });
-
-      switch (source.itemType) {
-        case ItemType.anime:
-          getInstalledAnimeExtensions(); // because it also update extension on kotlin side
-          break;
-        case ItemType.manga:
-          getInstalledMangaExtensions();
-          break;
-        case ItemType.novel:
-          break;
-        default:
-          throw Exception('Unsupported item type: ${source.itemType}');
-      }
-      debugPrint('Successfully update package: $packageName');
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error installing source: $e');
-      }
-      rethrow;
-    }
-  }
+  Future<void> updateSource(Source source) =>
+      _installOrUpdateApk(source, isUpdate: true);
 
   Future<void> _downloadVerifiedApk(Source source, File destination) async {
     final expected = source.apkSha256?.trim().toLowerCase();
@@ -469,5 +462,22 @@ class AniyomiExtensions extends Extension {
 
     final cleanedUrl = baseUrl.substring(0, lastSlash);
     return '$cleanedUrl/$apkName';
+  }
+}
+
+class _ResumeLifecycleObserver with WidgetsBindingObserver {
+  final VoidCallback onResume;
+  bool _sawPaused = false;
+
+  _ResumeLifecycleObserver(this.onResume);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _sawPaused = true;
+    } else if (state == AppLifecycleState.resumed && _sawPaused) {
+      onResume();
+    }
   }
 }

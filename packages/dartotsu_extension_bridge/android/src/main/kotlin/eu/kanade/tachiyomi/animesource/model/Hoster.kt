@@ -6,11 +6,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-open class Hoster(
+open class Hoster @JvmOverloads constructor(
     val hosterUrl: String = "",
     val hosterName: String = "",
     val videoList: List<Video>? = null,
     val internalData: String = "",
+    val lazy: Boolean = false,
 ) {
     @Transient
     @Volatile
@@ -23,13 +24,15 @@ open class Hoster(
         ERROR,
     }
 
+    @JvmOverloads
     fun copy(
         hosterUrl: String = this.hosterUrl,
         hosterName: String = this.hosterName,
         videoList: List<Video>? = this.videoList,
         internalData: String = this.internalData,
+        lazy: Boolean = this.lazy,
     ): Hoster {
-        return Hoster(hosterUrl, hosterName, videoList, internalData)
+        return Hoster(hosterUrl, hosterName, videoList, internalData, lazy)
     }
 
     companion object {

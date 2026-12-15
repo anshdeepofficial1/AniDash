@@ -82,6 +82,7 @@ class Source {
   bool isDub;
   String? quality;
   Map<String, String>? headers;
+  List<Subtitle>? audios;
 
   Source({
     this.url,
@@ -90,6 +91,7 @@ class Source {
     this.isDub = false,
     this.quality,
     this.headers = const {},
+    this.audios,
   });
 
   Source.fromJson(Map<String, dynamic> json)
@@ -98,5 +100,7 @@ class Source {
         isM3U8 = json['isM3U8'] ?? false,
         isDub = json['isDub'] ?? false,
         quality = json['quality'] ?? 'Default',
-        headers = json['headers'] ?? const {};
+        headers = (json['headers'] as Map<dynamic, dynamic>?)
+                ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
+            const {};
 }

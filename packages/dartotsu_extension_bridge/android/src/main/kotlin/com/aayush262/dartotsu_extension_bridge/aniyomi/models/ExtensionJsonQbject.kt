@@ -35,8 +35,8 @@ data class ExtensionSourceJsonObject(
     val baseUrl: String,
 )
 
-private fun ExtensionJsonObject.extractLibVersion(): Double {
-    return version.substringBeforeLast('.').toDouble()
+private fun ExtensionJsonObject.extractLibVersion(isManga: Boolean): Double {
+    return ExtensionLoader.parseLibVersion(version, isManga = isManga) ?: 0.0
 }
 
 private fun List<ExtensionSourceJsonObject>.toAnimeExtensionSources(): List<AvailableAnimeSources> {
@@ -51,18 +51,20 @@ private fun List<ExtensionSourceJsonObject>.toAnimeExtensionSources(): List<Avai
 }
 
 fun List<ExtensionJsonObject>.toAnimeExtensions(repository: String): List<AnimeExtension.Available> {
+    val repoBase = repository.removeSuffix("/index.min.json").removeSuffix("/index.pb").trimEnd('/')
     return this
         .filter {
-            val libVersion = it.extractLibVersion()
+            val libVersion = it.extractLibVersion(isManga = false)
             libVersion >= ExtensionLoader.ANIME_LIB_VERSION_MIN && libVersion <= ExtensionLoader.ANIME_LIB_VERSION_MAX
         }
         .map {
+            val libVersion = it.extractLibVersion(isManga = false)
             AnimeExtension.Available(
                 name = it.name.substringAfter("Aniyomi: "),
                 pkgName = it.pkg,
                 versionName = it.version,
                 versionCode = it.code,
-                libVersion = it.extractLibVersion(),
+                libVersion = libVersion,
                 lang = it.lang,
                 isNsfw = it.nsfw == 1,
                 hasReadme = it.hasReadme == 1,
@@ -70,7 +72,8 @@ fun List<ExtensionJsonObject>.toAnimeExtensions(repository: String): List<AnimeE
                 sources = it.sources?.toAnimeExtensionSources().orEmpty(),
                 apkName = it.apk,
                 repository = repository,
-                iconUrl = "${repository.removeSuffix("/index.min.json")}/icon/${it.pkg}.png",
+                iconUrl = "$repoBase/icon/${it.pkg}.png",
+                apkUrl = "$repoBase/apk/${it.apk}",
             )
         }
 }
@@ -85,18 +88,20 @@ private fun List<ExtensionSourceJsonObject>.toMangaExtensionSources(): List<Avai
     }
 }
 fun List<ExtensionJsonObject>.toMangaExtensions(repository: String): List<MangaExtension.Available> {
+    val repoBase = repository.removeSuffix("/index.min.json").removeSuffix("/index.pb").trimEnd('/')
     return this
         .filter {
-            val libVersion = it.extractLibVersion()
+            val libVersion = it.extractLibVersion(isManga = true)
             libVersion >= ExtensionLoader.MANGA_LIB_VERSION_MIN && libVersion <= ExtensionLoader.MANGA_LIB_VERSION_MAX
         }
         .map {
+            val libVersion = it.extractLibVersion(isManga = true)
             MangaExtension.Available(
                 name = it.name.substringAfter("Tachiyomi: "),
                 pkgName = it.pkg,
                 versionName = it.version,
                 versionCode = it.code,
-                libVersion = it.extractLibVersion(),
+                libVersion = libVersion,
                 lang = it.lang,
                 isNsfw = it.nsfw == 1,
                 hasReadme = it.hasReadme == 1,
@@ -104,7 +109,8 @@ fun List<ExtensionJsonObject>.toMangaExtensions(repository: String): List<MangaE
                 sources = it.sources?.toMangaExtensionSources().orEmpty(),
                 apkName = it.apk,
                 repository = repository,
-                iconUrl = "${repository.removeSuffix("/index.min.json")}/icon/${it.pkg}.png",
+                iconUrl = "$repoBase/icon/${it.pkg}.png",
+                apkUrl = "$repoBase/apk/${it.apk}",
             )
         }
 }

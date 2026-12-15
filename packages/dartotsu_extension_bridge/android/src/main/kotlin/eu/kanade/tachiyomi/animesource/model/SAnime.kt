@@ -25,6 +25,14 @@ interface SAnime : Serializable {
 
     var initialized: Boolean
 
+    var fetch_type: FetchType
+        get() = FetchType.Episodes
+        set(_) {}
+
+    var season_number: Double
+        get() = -1.0
+        set(_) {}
+
     fun getGenres(): List<String>? {
         if (genre.isNullOrBlank()) return null
         return genre?.split(", ")?.map { it.trim() }?.filterNot { it.isBlank() }?.distinct()
@@ -55,6 +63,12 @@ interface SAnime : Serializable {
 
         update_strategy = other.update_strategy
 
+        fetch_type = other.fetch_type
+
+        if (other.season_number >= 0.0) {
+            season_number = other.season_number
+        }
+
         if (!initialized) {
             initialized = other.initialized
         }
@@ -71,6 +85,8 @@ interface SAnime : Serializable {
         it.thumbnail_url = thumbnail_url
         it.update_strategy = update_strategy
         it.initialized = initialized
+        it.fetch_type = fetch_type
+        it.season_number = season_number
     }
 
     companion object {
