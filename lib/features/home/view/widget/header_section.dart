@@ -96,6 +96,11 @@ class HeaderSection extends ConsumerWidget {
                 const SizedBox(width: 6),
                 const AskNiaButton(compact: true),
                 const SizedBox(width: 8),
+                _ActionButton(
+                  icon: Iconsax.search_normal,
+                  onTap: () => showSearchModal(context, 'search_home'),
+                ),
+                const SizedBox(width: 8),
                 const _NewsActionBadge(),
                 const SizedBox(width: 8),
                 const _NotificationInboxButton(),

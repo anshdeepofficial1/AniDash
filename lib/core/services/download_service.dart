@@ -334,10 +334,17 @@ class DownloadService {
       final rootDir = Directory(rootPath);
       if (!await rootDir.exists()) return 0;
 
-      await for (final entity in rootDir.list(recursive: true, followLinks: false)) {
-        if (entity is Directory && p.basename(entity.path).startsWith('.temp_')) {
+      await for (final entity in rootDir.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is Directory &&
+            p.basename(entity.path).startsWith('.temp_')) {
           try {
-            await for (final file in entity.list(recursive: true, followLinks: false)) {
+            await for (final file in entity.list(
+              recursive: true,
+              followLinks: false,
+            )) {
               if (file is File) {
                 freedBytes += await file.length();
               }
@@ -450,7 +457,12 @@ class DownloadService {
     }
 
     try {
-      final outputFile = File(completedItem.filePath);
+      // The worker initially uses a `.ts` name for HLS downloads. Once a
+      // separate audio rendition is present, the native muxer writes an MP4
+      // container. Keep the extension aligned with the actual container so
+      // ExoPlayer can infer the correct extractor for offline playback.
+      final muxedPath = p.setExtension(completedItem.filePath, '.mp4');
+      final outputFile = File(muxedPath);
       await outputFile.parent.create(recursive: true);
 
       if (Platform.isAndroid) {
@@ -459,7 +471,7 @@ class DownloadService {
           <String, String>{
             'videoPath': videoPath,
             'audioPath': audioPath,
-            'outputPath': completedItem.filePath,
+            'outputPath': muxedPath,
           },
         );
         if (muxed != true || !await outputFile.exists()) {
@@ -476,7 +488,7 @@ class DownloadService {
           'copy',
           '-movflags',
           '+faststart',
-          completedItem.filePath,
+          muxedPath,
         ]);
         if (ffmpeg.exitCode != 0 || !await outputFile.exists()) {
           throw Exception(
@@ -494,6 +506,7 @@ class DownloadService {
 
       final finalSize = await outputFile.length();
       final finalizedItem = completedItem.copyWith(
+        filePath: muxedPath,
         state: DownloadStatus.downloaded,
         size: finalSize,
         downloadedBytes: finalSize,
@@ -663,8 +676,18 @@ Future<void> _downloadWorker(_TaskConfig task) async {
       try {
         result =
             isM3U8
-                ? await _processM3U8(task, cleanHeaders, client, () => isCancelled)
-                : await _processFile(task, cleanHeaders, client, () => isCancelled);
+                ? await _processM3U8(
+                  task,
+                  cleanHeaders,
+                  client,
+                  () => isCancelled,
+                )
+                : await _processFile(
+                  task,
+                  cleanHeaders,
+                  client,
+                  () => isCancelled,
+                );
         break;
       } catch (error) {
         lastError = error;
@@ -1318,10 +1341,14 @@ Future<void> _downloadAudioTrack({
 
       if (!decidedMode) {
         decidedMode = true;
-        final preview = utf8.decode(
-          chunk.length > 64 ? chunk.sublist(0, 64) : chunk,
-          allowMalformed: true,
-        ).replaceFirst('\ufeff', '').trimLeft();
+        final preview =
+            utf8
+                .decode(
+                  chunk.length > 64 ? chunk.sublist(0, 64) : chunk,
+                  allowMalformed: true,
+                )
+                .replaceFirst('\ufeff', '')
+                .trimLeft();
         if (preview.startsWith('#EXTM3U')) {
           playlistBuffer = BytesBuilder()..add(chunk);
           continue;
@@ -1603,9 +1630,7 @@ HlsMasterParseResult? parseHlsMasterPlaylist(
 
   _MasterVariant selectedVariant = variants.first;
   final targetHeight =
-      int.tryParse(
-        (targetQuality ?? '').replaceAll(RegExp(r'[^0-9]'), ''),
-      ) ??
+      int.tryParse((targetQuality ?? '').replaceAll(RegExp(r'[^0-9]'), '')) ??
       0;
 
   if (targetHeight > 0) {
@@ -1697,7 +1722,9 @@ HlsMediaParseResult parseHlsMediaPlaylist(
 
     if (trim.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
       mediaSequence =
-          int.tryParse(trim.substring('#EXT-X-MEDIA-SEQUENCE:'.length).trim()) ??
+          int.tryParse(
+            trim.substring('#EXT-X-MEDIA-SEQUENCE:'.length).trim(),
+          ) ??
           0;
     } else if (trim.startsWith('#EXTINF:')) {
       pendingDuration =
@@ -1755,10 +1782,7 @@ HlsMediaParseResult parseHlsMediaPlaylist(
     }
   }
 
-  return HlsMediaParseResult(
-    mediaSequence: mediaSequence,
-    segments: segments,
-  );
+  return HlsMediaParseResult(mediaSequence: mediaSequence, segments: segments);
 }
 
 Future<Uint8List?> _fetchSegmentBytes(

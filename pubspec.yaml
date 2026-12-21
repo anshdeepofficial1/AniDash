@@ -7,7 +7,7 @@ description: >
 
 publish_to: "none"
 
-version: 4.2.0+4020000
+version: 4.2.1+4021000
 
 environment:
   sdk: ">=3.7.0 <4.0.0"
