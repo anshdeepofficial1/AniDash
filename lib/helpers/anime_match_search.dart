@@ -32,7 +32,15 @@ Future<BaseAnimeModel?> providerAnimeMatchSearch({
     // Check saved source preference
     final restoredAnime = await ref
         .read(animeMatchServiceProvider)
-        .restoreSource(animeMedia.id.toString(), showSnackbar: showSnackbar);
+        .restoreSource(
+          animeMedia.id.toString(),
+          showSnackbar: showSnackbar,
+          expectedTitles: [
+            animeMedia.title.english,
+            animeMedia.title.romaji,
+            animeMedia.title.userPreferred,
+          ],
+        );
 
     if (restoredAnime != null && withAnimeMatch) {
       AppLogger.d('Navigating to watch screen...');

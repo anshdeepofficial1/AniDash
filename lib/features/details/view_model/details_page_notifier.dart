@@ -564,7 +564,15 @@ class DetailsPageNotifier extends _$DetailsPageNotifier {
                 ? null
                 : await ref
                     .read(animeMatchServiceProvider)
-                    .restoreSource(animeId, showSnackbar: false);
+                    .restoreSource(
+                      animeId,
+                      showSnackbar: false,
+                      expectedTitles: [
+                        mediaTitle.english,
+                        mediaTitle.romaji,
+                        mediaTitle.userPreferred,
+                      ],
+                    );
 
         if (!ref.mounted || lookupGeneration != _episodeLookupGeneration) {
           return;

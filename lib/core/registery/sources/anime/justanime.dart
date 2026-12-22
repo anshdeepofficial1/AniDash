@@ -645,6 +645,13 @@ class JustAnimeProvider extends AnimeProvider {
     var failedCount = 0;
     Intro? discoveredIntro;
     Intro? discoveredOutro;
+    // First well-formed response whose stream probe failed. The probe runs
+    // from Dart's plain HTTP stack, which some CDNs treat differently from the
+    // player (cookies, TLS fingerprint, HEAD/Range handling), so a failed probe
+    // is not proof that the stream is dead. It is only used when every
+    // endpoint failed, instead of reporting "no playable source" for a stream
+    // the player could have opened.
+    BaseSourcesModel? unverifiedFallback;
 
     void spawnNext() {
       if (isDone || nextIndex >= endpoints.length) return;
@@ -659,6 +666,11 @@ class JustAnimeProvider extends AnimeProvider {
                 parsedModel == null
                     ? null
                     : await _keepPlayableStreams(parsedModel);
+            if (parsedModel != null &&
+                model == null &&
+                parsedModel.sources.isNotEmpty) {
+              unverifiedFallback ??= parsedModel;
+            }
             if (model != null) {
               if (model.intro != null && discoveredIntro == null) {
                 discoveredIntro = model.intro;
@@ -715,7 +727,7 @@ class JustAnimeProvider extends AnimeProvider {
     }
 
     var resolvedModel = await completer.future.timeout(
-      const Duration(seconds: 10),
+      const Duration(seconds: 14),
       onTimeout: () => null,
     );
     hedgeTimer?.cancel();
@@ -732,6 +744,17 @@ class JustAnimeProvider extends AnimeProvider {
         );
       }
       return resolvedModel;
+    }
+
+    final lastResort = unverifiedFallback;
+    if (lastResort != null && lastResort.sources.isNotEmpty) {
+      return BaseSourcesModel(
+        sources: lastResort.sources,
+        tracks: lastResort.tracks,
+        headers: lastResort.headers,
+        intro: lastResort.intro ?? discoveredIntro,
+        outro: lastResort.outro ?? discoveredOutro,
+      );
     }
 
     throw Exception(

@@ -233,7 +233,12 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
     try {
       final restored = await ref
           .read(animeMatchServiceProvider)
-          .restoreSource(mediaId, showSnackbar: false, verify: false);
+          .restoreSource(
+            mediaId,
+            showSnackbar: false,
+            verify: false,
+            expectedTitles: [animeName],
+          );
       if (restored?.id?.isNotEmpty == true) {
         resolvedAnimeId = restored!.id;
       }
@@ -262,6 +267,18 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
       final useExtensions = ref.read(experimentalProvider).useExtensions;
       final currentKey = ref.read(selectedProviderKeyProvider);
       final activeSource = ref.read(sourceProvider).activeAnimeSource;
+      // Keep the real title of the matched source entry. Overwriting it with
+      // the AniList title hid which season/part entry the id pointed at.
+      final existingPreference = repo.getSourcePreference(mediaId);
+      final existingTitle = existingPreference?.matchedAnimeTitle?.trim();
+      final matchedTitleToSave =
+          (existingPreference != null &&
+                  existingPreference.matchedAnimeId == resolvedAnimeId &&
+                  existingTitle != null &&
+                  existingTitle.isNotEmpty &&
+                  existingTitle.toLowerCase() != 'unknown')
+              ? existingTitle
+              : animeName;
       if (useExtensions && activeSource != null) {
         repo.saveSourcePreference(
           mediaId,
@@ -271,7 +288,7 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
             sourceId: activeSource.id?.toString(),
             sourceType: 'aniyomi',
             matchedAnimeId: resolvedAnimeId,
-            matchedAnimeTitle: animeName,
+            matchedAnimeTitle: matchedTitleToSave,
           ),
         );
       } else if (currentKey != null) {
@@ -283,7 +300,7 @@ class WatchController extends _$WatchController with WidgetsBindingObserver {
             sourceId: currentKey,
             sourceType: 'legacy',
             matchedAnimeId: resolvedAnimeId ?? mediaId,
-            matchedAnimeTitle: animeName,
+            matchedAnimeTitle: matchedTitleToSave,
           ),
         );
       }

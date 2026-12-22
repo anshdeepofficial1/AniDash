@@ -1425,10 +1425,10 @@ class EpisodeData extends _$EpisodeData {
             epModel,
             server: state.selectedServer,
             generation: activeGeneration,
-          ).timeout(const Duration(seconds: 18));
+          ).timeout(const Duration(seconds: 22));
         } on TimeoutException {
           AppLogger.w(
-            'Selected source did not resolve Episode $epNum within 18s; trying fallback',
+            'Selected source did not resolve Episode $epNum within 22s; trying fallback',
           );
           data = null;
         }
@@ -1845,7 +1845,7 @@ class EpisodeData extends _$EpisodeData {
           );
           final res = await provider
               .getSources(effectiveAnimeId, targetEpId, server?.id, category)
-              .timeout(const Duration(seconds: 12));
+              .timeout(const Duration(seconds: 16));
           if (res.sources.isNotEmpty) {
             state = state.copyWith(sourceNotice: 'Connected to JUSTANIME');
             return saveAndReturn(res);
@@ -1862,9 +1862,14 @@ class EpisodeData extends _$EpisodeData {
     // straight to getVideoList makes the extension report an empty source
     // list (and the UI falls back to "Needs selection").  Resolve the URL
     // lazily only when the mapped episode does not contain one.
-    final epTargetUrl = await _resolveExtensionEpisodeUrl(ep);
-    if (!_isNativeProvider &&
-        _exp.useExtensions &&
+    //
+    // Built-in providers never use extension URLs. Searching the active
+    // extension for them only burned several seconds (and its own timeouts)
+    // before the real fallback providers were even tried.
+    final usingExtensionRoute = !_isNativeProvider && _exp.useExtensions;
+    final epTargetUrl =
+        usingExtensionRoute ? await _resolveExtensionEpisodeUrl(ep) : null;
+    if (usingExtensionRoute &&
         epTargetUrl != null &&
         epTargetUrl.isNotEmpty) {
       final extName =
@@ -2211,6 +2216,19 @@ class EpisodeData extends _$EpisodeData {
               if (altEpsList != null) {
                 _animeEpisodesCache[episodeCacheKey] = altEpsList;
               }
+            }
+            // A catalogue entry that lists far more episodes than the list
+            // the user is looking at is a different season / the whole
+            // franchise with absolute numbering. Episode N there is another
+            // episode entirely, so never stream from it.
+            final listedCount = _epList.episodes.length;
+            final altCount = altEpsList?.length ?? 0;
+            if (listedCount > 0 && altCount > (listedCount * 1.5).ceil() + 2) {
+              AppLogger.w(
+                'Skipping $altKey: it lists $altCount episodes while this '
+                'title has $listedCount (probably another season or part)',
+              );
+              return null;
             }
             final targetEp = altEpsList?.firstWhereOrNull(
               (e) => e.number == ep.number,

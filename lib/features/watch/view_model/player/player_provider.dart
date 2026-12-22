@@ -127,6 +127,13 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
   Duration _lastObservedPosition = Duration.zero;
   Duration _lastObservedBuffer = Duration.zero;
   int _stallTickCount = 0;
+  // Automatic in-place recovery of a stream that died mid-playback.
+  int _autoRecoverAttempts = 0;
+  DateTime? _lastAutoRecoverAt;
+  bool _isAutoRecovering = false;
+  // Set once recovery is exhausted so a stale "playing" value from the dead
+  // native player cannot wipe the error and leave a frozen frame.
+  bool _fatalPlaybackError = false;
 
   String? get activeMediaId => _activeMediaId;
   int? get activeEpisode => _activeEpisode;
@@ -193,6 +200,7 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
       case BetterPlayerEventType.play:
         _startupTimer?.cancel();
         _startupTimer = null;
+        _fatalPlaybackError = false;
         state = state.copyWith(
           isPlaying: true,
           isOpening: false,
@@ -202,6 +210,7 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
       case BetterPlayerEventType.progress:
         _startupTimer?.cancel();
         _startupTimer = null;
+        _fatalPlaybackError = false;
         state = state.copyWith(isOpening: false, clearPlaybackError: true);
       case BetterPlayerEventType.bufferingStart:
         state = state.copyWith(isBuffering: true);
@@ -218,15 +227,21 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
       case BetterPlayerEventType.exception:
         _startupTimer?.cancel();
         AppLogger.w("Playback exception encountered at ${state.position}");
-        // Try gentle play resumption without resetting data source or rewinding position
-        betterPlayerController.play();
-        if (state.position == Duration.zero) {
+        if (_isAutoRecovering) break;
+        final startedPlaying =
+            state.position > Duration.zero ||
+            _lastStablePosition > Duration.zero;
+        if (!startedPlaying) {
           state = state.copyWith(
             isOpening: false,
             isBuffering: false,
             playbackError:
                 "This server could not play the episode. Try another server.",
           );
+        } else {
+          // The native player is finished after a fatal error, so play() alone
+          // leaves a frozen frame. Reopen the same stream where it stopped.
+          unawaited(_recoverOrFail());
         }
       default:
         break;
@@ -311,7 +326,8 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
       isSeeking: (target != null) ? true : false,
       isOpening: (pos > Duration.zero || isActivelyPlaying) ? false : null,
       subtitle: subtitle,
-      clearPlaybackError: pos > Duration.zero || isActivelyPlaying,
+      clearPlaybackError:
+          !_fatalPlaybackError && (pos > Duration.zero || isActivelyPlaying),
     );
   }
 
@@ -341,6 +357,8 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
     } else {
       effectiveStartAt = Duration.zero;
     }
+    _fatalPlaybackError = false;
+    if (!_isAutoRecovering) _autoRecoverAttempts = 0;
     _activeMediaId = mediaId;
     _activeEpisode = episode;
     _lastStablePosition = effectiveStartAt;
@@ -477,11 +495,16 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
           "Playback still stalled at $pos. Performing soft buffer refresh...",
         );
         betterPlayerController.seekTo(pos);
-      } else if (_stallTickCount >= 20) {
+      } else if (_stallTickCount == 12) {
+        AppLogger.w("Playback stuck at $pos. Reopening the stream...");
+        unawaited(_tryAutoRecover('stall'));
+      } else if (_stallTickCount >= 28) {
         _stallTickCount = 0;
         AppLogger.w("Prolonged stall at $pos. Notifying playback issue...");
+        _fatalPlaybackError = true;
         state = state.copyWith(
           isBuffering: false,
+          isPlaying: false,
           playbackError:
               "Playback stalled on this server. Tap retry or switch server.",
         );
@@ -492,6 +515,72 @@ class PlayerStateNotifier extends _$PlayerStateNotifier {
 
     _lastObservedPosition = pos;
     _lastObservedBuffer = buffer;
+  }
+
+  Future<void> _recoverOrFail() async {
+    final last = _lastAutoRecoverAt;
+    // A single failure reports the exception repeatedly; handle it once.
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(seconds: 3)) {
+      return;
+    }
+    final recovered = await _tryAutoRecover('exception');
+    if (!recovered && !_isAutoRecovering) {
+      _fatalPlaybackError = true;
+      state = state.copyWith(
+        isOpening: false,
+        isBuffering: false,
+        isPlaying: false,
+        playbackError:
+            "Playback failed on this server. Tap retry or switch server.",
+      );
+    }
+  }
+
+  /// Reopens the current stream at the last stable position, at most three
+  /// times in a row (the budget refills after two quiet minutes).
+  Future<bool> _tryAutoRecover(String reason) async {
+    final url = _lastUrl;
+    if (url == null || _isAutoRecovering) return false;
+    final now = DateTime.now();
+    final last = _lastAutoRecoverAt;
+    if (last != null && now.difference(last) > const Duration(minutes: 2)) {
+      _autoRecoverAttempts = 0;
+    }
+    if (_autoRecoverAttempts >= 3) return false;
+    _autoRecoverAttempts++;
+    _lastAutoRecoverAt = now;
+    _isAutoRecovering = true;
+    final generation = _openGeneration;
+    final resumeAt =
+        _lastStablePosition > Duration.zero
+            ? _lastStablePosition
+            : state.position;
+    AppLogger.w(
+      'Auto-recovering playback ($reason) at $resumeAt, '
+      'attempt $_autoRecoverAttempts/3',
+    );
+    state = state.copyWith(isBuffering: true);
+    try {
+      await Future<void>.delayed(
+        Duration(milliseconds: 400 * _autoRecoverAttempts),
+      );
+      if (generation != _openGeneration) return false;
+      await open(
+        url,
+        resumeAt,
+        headers: _lastHeaders,
+        isHls: _lastIsHls,
+        mediaId: _activeMediaId,
+        episode: _activeEpisode,
+      );
+      return true;
+    } catch (e) {
+      AppLogger.w('Auto-recovery failed: $e');
+      return false;
+    } finally {
+      _isAutoRecovering = false;
+    }
   }
 
   Future<void> retry() async {

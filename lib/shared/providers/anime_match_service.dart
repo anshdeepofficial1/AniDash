@@ -142,9 +142,16 @@ class AnimeMatchService {
     ];
     final titles = <String>[];
     final seen = <String>{};
+    // Every shortened search variant remembers the complete title it came
+    // from. The variant only decides what to *search for*; the complete title
+    // still decides which season / part is acceptable. Without this a bare
+    // "Dr. Stone" probe matched Season 1 with a perfect score even though the
+    // user opened "Dr. Stone: Science Future Part 2", so the wrong (older)
+    // episodes were played.
+    final guardByTitle = <String, String>{};
 
     const blockedKeywords = {'anime', 'loading', 'unknown', 'null'};
-    void addTitle(String? t) {
+    void addTitle(String? t, {String? guard}) {
       if (t == null) return;
       final trimmed = t.trim();
       if (trimmed.isEmpty) return;
@@ -152,6 +159,9 @@ class AnimeMatchService {
       if (blockedKeywords.contains(lower)) return;
       if (seen.add(lower)) {
         titles.add(trimmed);
+        if (guard != null && guard.trim().isNotEmpty) {
+          guardByTitle[lower] = guard.trim();
+        }
       }
     }
 
@@ -162,13 +172,13 @@ class AnimeMatchService {
       // 1. Colon-separated prefix (e.g. "Demon Slayer: Kimetsu no Yaiba" -> "Demon Slayer")
       if (raw.contains(':')) {
         final prefix = raw.split(':').first.trim();
-        if (prefix.length >= 3) addTitle(prefix);
+        if (prefix.length >= 3) addTitle(prefix, guard: raw);
       }
 
       // 2. Dash-separated prefix (e.g. "Naruto Shippuden - The Movie" -> "Naruto Shippuden")
       if (raw.contains(' - ') || raw.contains(' – ')) {
         final prefix = raw.split(RegExp(r'\s*[-–]\s*')).first.trim();
-        if (prefix.length >= 3) addTitle(prefix);
+        if (prefix.length >= 3) addTitle(prefix, guard: raw);
       }
 
       // 3. Remove parentheses / brackets: e.g. "Attack on Titan (TV)" -> "Attack on Titan"
@@ -178,7 +188,7 @@ class AnimeMatchService {
               .replaceAll(RegExp(r'\s*\[[^\]]*\]'), '')
               .trim();
       if (withoutParens.isNotEmpty && withoutParens.length >= 3) {
-        addTitle(withoutParens);
+        addTitle(withoutParens, guard: raw);
       }
 
       // Extension catalogues often keep the franchise title and put the
@@ -204,7 +214,7 @@ class AnimeMatchService {
               .replaceAll(RegExp(r'\s+'), ' ')
               .trim();
       if (baseTitle.length >= 3 && baseTitle.split(' ').length > 1) {
-        addTitle(baseTitle);
+        addTitle(baseTitle, guard: raw);
       }
     }
 
@@ -293,6 +303,7 @@ class AnimeMatchService {
           title: title,
           nameSelector: (r) => r.name,
           idSelector: (r) => r.id,
+          guardTitle: guardByTitle[title.toLowerCase()],
         );
 
         if (matches.isNotEmpty) {
@@ -495,6 +506,71 @@ class AnimeMatchService {
   /// resteres the source (legacy or extension) and returns the matched anime.
   /// Returns null if restoration fails or is disabled.
   Future<BaseAnimeModel?> restoreSource(
+    String animeId, {
+    bool showSnackbar = false,
+    bool verify = true,
+    List<String?> expectedTitles = const [],
+  }) async {
+    final repo = _ref.read(sourcePreferenceRepositoryProvider);
+    final savedBefore = repo.getSourcePreference(animeId);
+    final restored = await _restoreSourceUnchecked(
+      animeId,
+      showSnackbar: showSnackbar,
+      verify: verify,
+    );
+    if (restored == null || savedBefore == null) return restored;
+
+    // Matches saved by older versions could point at the wrong season or
+    // cour (a bare franchise title used to win over the "Part 2" entry), so
+    // every later visit replayed the old episodes. The saved source (provider
+    // or extension) is kept - it was applied above - but the matched entry is
+    // dropped and re-resolved by the corrected matcher.
+    if (_isStaleSavedMatch(animeId, savedBefore, expectedTitles, repo)) {
+      AppLogger.w(
+        'Auto-Restore: Discarding unverified saved match '
+        '"${savedBefore.matchedAnimeTitle}" for a season/part title',
+      );
+      try {
+        await repo.clearSourcePreference(animeId);
+      } catch (_) {}
+      return null;
+    }
+    return restored;
+  }
+
+  bool _isStaleSavedMatch(
+    String animeId,
+    IsarSourcePreference saved,
+    List<String?> expectedTitles,
+    SourcePreferenceRepository repo,
+  ) {
+    final expected =
+        expectedTitles
+            .whereType<String>()
+            .map((title) => title.trim())
+            .where((title) => title.isNotEmpty)
+            .toList();
+    // Only titles that name a season or part can be mis-matched this way.
+    if (expected.isEmpty || !expected.any(titleHasSeasonMarker)) return false;
+    // Anything saved after this fix (automatic or manual) is trusted.
+    if (repo.isTrustedSourceMatch(animeId)) return false;
+
+    final savedTitle = saved.matchedAnimeTitle?.trim() ?? '';
+    final lowerSaved = savedTitle.toLowerCase();
+    // Playback used to overwrite the saved title with the AniList title, so
+    // such a record says nothing about which source entry it points to.
+    final uninformative =
+        lowerSaved.isEmpty ||
+        lowerSaved == 'none' ||
+        lowerSaved == 'unknown' ||
+        expected.any((title) => title.toLowerCase() == lowerSaved);
+    if (uninformative) return true;
+    return expected.any(
+      (title) => !titlesAreSeasonCompatible(title, savedTitle),
+    );
+  }
+
+  Future<BaseAnimeModel?> _restoreSourceUnchecked(
     String animeId, {
     bool showSnackbar = false,
     bool verify = true,

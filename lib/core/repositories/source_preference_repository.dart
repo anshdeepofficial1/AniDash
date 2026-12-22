@@ -13,6 +13,31 @@ final sourcePreferenceRepositoryProvider = Provider<SourcePreferenceRepository>(
 class SourcePreferenceRepository {
   SourcePreferenceRepository();
 
+  // Saved matches written before the season/part matcher fix may point at the
+  // wrong cour. Matches saved by this version (automatic or chosen by hand)
+  // are recorded here and trusted; older ones are re-validated once.
+  static const _trustedMatchesKey = 'trusted_source_matches_v1';
+
+  bool isTrustedSourceMatch(String animeId) {
+    try {
+      return sharedPrefs.getStringList(_trustedMatchesKey)?.contains(animeId) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _markTrustedSourceMatch(String animeId) async {
+    try {
+      final trusted = <String>[...?sharedPrefs.getStringList(_trustedMatchesKey)];
+      if (trusted.contains(animeId)) return;
+      trusted.add(animeId);
+      await sharedPrefs.setStringList(_trustedMatchesKey, trusted);
+    } catch (e) {
+      AppLogger.w('Could not record trusted source match: $e');
+    }
+  }
+
   // --- Source Selection ---
 
   Future<void> saveSourcePreference(
@@ -44,6 +69,7 @@ class SourcePreferenceRepository {
       await isar.writeTxn(() async {
         await isar.isarSourcePreferences.put(updatedEntry);
       });
+      await _markTrustedSourceMatch(animeId);
       AppLogger.d('Saved source preference for ID: $animeId');
     } catch (e, st) {
       AppLogger.e('Failed to save source preference', e, st);
