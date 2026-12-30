@@ -79,6 +79,31 @@ export function parseValidScopes(raw: string | null | undefined): AiScope[] {
   return parsed.length > 0 ? [...new Set(parsed)] : [...DEFAULT_READ_SCOPES];
 }
 
+/** A missing registration scope means the client can request any supported scope.
+ * This is an advertisement, not a grant. A missing authorization scope offers the
+ * registered capabilities; only the user-selected scopes are issued as tokens.
+ */
+export function registeredClientScopes(raw: string | null | undefined): AiScope[] | null {
+  if (!raw?.trim()) return [...ALL_SUPPORTED_SCOPES];
+  const requested = [...new Set(raw.trim().split(/\s+/))];
+  return requested.every(s => (ALL_SUPPORTED_SCOPES as readonly string[]).includes(s))
+    ? requested as AiScope[] : null;
+}
+
+export function requestedAuthorizationScopes(raw: string | null | undefined, registered: string): AiScope[] | null {
+  const allowed = registered.trim() ? registeredClientScopes(registered) : [...DEFAULT_READ_SCOPES];
+  if (!allowed) return null;
+  if (!raw?.trim()) return allowed;
+  const requested = registeredClientScopes(raw);
+  return requested && requested.every(s => allowed.includes(s)) ? requested : null;
+}
+
+/** The app preferences are a ceiling, never an automatic grant of write access. */
+export function scopeEnabledInApp(scope: AiScope, permissions?: Record<string, boolean>): boolean {
+  if (scope === 'offline_access') return true;
+  return isWriteScope(scope) ? permissions?.[scope] === true : permissions?.[scope] !== false;
+}
+
 /**
  * Resolves the exact scopes granted on POST /oauth/authorize.
  * Never grants scopes outside `requestedScopes` and never auto-grants write scopes.
@@ -96,7 +121,7 @@ export function resolveApprovedScopes(params: {
   if (rawList !== null) {
     const out = rawList
       .map((s) => s.trim() as AiScope)
-      .filter((s) => requestedSet.has(s));
+      .filter((s) => requestedSet.has(s) && (!params.userDefaultPermissions || scopeEnabledInApp(s, params.userDefaultPermissions)));
     return [...new Set(out)];
   }
 
@@ -134,7 +159,8 @@ export async function registerOAuthClient(
   }
 
   const clientId = `anidash_${generateOpaqueToken(16)}`;
-  const scopeList = parseValidScopes(typeof body.scope === 'string' ? body.scope : undefined);
+  const scopeList = registeredClientScopes(typeof body.scope === 'string' ? body.scope : undefined);
+  if (!scopeList) return { status: 400, payload: { error: 'invalid_scope', error_description: 'Registration requested unsupported scopes.' } };
   const record: OAuthClientRecord = {
     client_id: clientId,
     client_name: clientName,
@@ -195,7 +221,8 @@ export async function issueAuthorizationCode(params: {
 
   const rawCode = generateOpaqueToken(32);
   const codeHash = await sha256Hex(rawCode);
-  const scopes = parseValidScopes(params.scope ?? client.scope);
+  const scopes = params.scope?.trim() ? requestedAuthorizationScopes(params.scope, client.scope) : DEFAULT_READ_SCOPES.filter(s => requestedAuthorizationScopes(undefined, client.scope)?.includes(s));
+  if (!scopes?.length) return { ok: false, error: 'invalid_scope', description: 'No approved registered scopes.' };
   await store.saveAuthCode({
     code_hash: codeHash,
     user_id: userId,
@@ -351,7 +378,8 @@ export async function handleTokenRequest(
     }
 
     const conn = await store.getConnection(existing.connection_id);
-    if (!conn || conn.revoked_at !== null) {
+    const prefs = await store.getUserPreferences(existing.user_id);
+    if (!conn || conn.revoked_at !== null || prefs?.ai_connect_enabled !== true) {
       return {
         status: 400,
         payload: { error: 'invalid_grant', error_description: 'Connection has been revoked.' },
@@ -441,13 +469,17 @@ export async function authenticateBearerToken(
     return null;
   }
 
+  const prefs = await store.getUserPreferences(token.user_id);
+  if (prefs?.ai_connect_enabled !== true) return null;
+  const scopes = token.scopes.filter(s => conn.scopes.includes(s) && scopeEnabledInApp(s, prefs.default_ai_permissions));
+  if (!scopes.length) return null;
   await store.touchConnection(conn.id, new Date().toISOString());
 
   return {
     userId: token.user_id,
     connectionId: token.connection_id,
     clientId: token.client_id,
-    scopes: conn.scopes,
+    scopes,
     resource: token.resource,
   };
 }

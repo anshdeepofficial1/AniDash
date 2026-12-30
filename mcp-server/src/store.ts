@@ -72,6 +72,7 @@ export interface DataStore {
   saveAuthCode(record: OAuthAuthCodeRecord): Promise<void>;
   consumeAuthCode(codeHash: string): Promise<OAuthAuthCodeRecord | null>;
   saveConsentTicket(ticket: ConsentTicketRecord): Promise<void>;
+  peekConsentTicket(ticketHash: string, cookieHash: string): Promise<ConsentTicketRecord | null>;
   consumeConsentTicket(
     ticketHash: string,
     cookieHash: string,
@@ -408,6 +409,12 @@ export class SupabaseDataStore implements DataStore {
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(ticket),
     });
+  }
+
+  async peekConsentTicket(ticketHash: string, cookieHash: string): Promise<ConsentTicketRecord | null> {
+    const now = new Date().toISOString();
+    const { data } = await this.request<ConsentTicketRecord[]>(`oauth_consent_tickets?ticket_hash=eq.${encodeURIComponent(ticketHash)}&cookie_hash=eq.${encodeURIComponent(cookieHash)}&consumed_at=is.null&expires_at=gt.${encodeURIComponent(now)}&limit=1`);
+    return data[0] ?? null;
   }
 
   async consumeConsentTicket(
@@ -816,6 +823,11 @@ export class InMemoryDataStore implements DataStore {
 
   async saveConsentTicket(ticket: ConsentTicketRecord): Promise<void> {
     this.consentTickets.set(ticket.ticket_hash, ticket);
+  }
+
+  async peekConsentTicket(ticketHash: string, cookieHash: string): Promise<ConsentTicketRecord | null> {
+    const found = this.consentTickets.get(ticketHash);
+    return found && found.cookie_hash === cookieHash && !found.consumed_at && Date.parse(found.expires_at) > Date.now() ? found : null;
   }
 
   async consumeConsentTicket(

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   issueAuthorizationCode,
   parseValidScopes,
@@ -14,7 +14,7 @@ import {
 } from '../src/security';
 import { InMemoryDataStore } from '../src/store';
 import { ALL_TOOL_NAMES } from '../src/tools/registerTools';
-import { AiScope, DEFAULT_READ_SCOPES, Env } from '../src/types';
+import { AiScope, ALL_SUPPORTED_SCOPES, ALL_WRITE_SCOPES, DEFAULT_READ_SCOPES, Env } from '../src/types';
 
 const TEST_ENV: Env = {
   PUBLIC_BASE_URL: 'https://mcp.anshdeepofficial1.tech',
@@ -201,6 +201,7 @@ function seedTwoUsers(store: InMemoryDataStore) {
     spoiler_shield_overrides: {},
     story_watch_mode: 'canon',
     ai_connect_enabled: true,
+    default_ai_permissions: Object.fromEntries(ALL_WRITE_SCOPES.map(scope => [scope, true])),
     preferred_genres: ['Action', 'Adventure'],
     preferred_languages: ['ja', 'hi'],
     total_watch_time_sec: 7200,
@@ -844,8 +845,39 @@ describe('AniDash Universal MCP Server v2.0', () => {
       consentEnv,
     );
     const html = await authGet.text();
-    expect(html).toContain('value="read_watch_progress" checked');
-    expect(html).toContain('value="write_watchlists">'); // Unchecked by default!
+    expect(html).toContain('value="read_watch_progress" data-requested="true" checked');
+    expect(html).toContain('value="write_watchlists" data-requested="true" disabled>'); // Unchecked by default!
     expect(html).toContain('badge write');
+    expect(html).toContain('value="write_preferences" data-requested="false" disabled');
+    const ticket = html.match(/action:'review',ticket:'([^']+)'/)?.[1];
+    expect(ticket).toBeTruthy();
+    const cookie = authGet.headers.get('set-cookie')!.split(';')[0]!;
+    const post = (user: string, body: object) => handler.fetch(new Request(
+      'https://mcp.anshdeepofficial1.tech/oauth/authorize',
+      { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://mcp.anshdeepofficial1.tech', Cookie: cookie, Authorization: 'Bearer ' + user }, body: JSON.stringify({ticket, ...body}) }
+    ), consentEnv);
+    vi.stubGlobal('fetch', vi.fn(async (_url, options) => new Response(JSON.stringify({
+      id: String(options.headers.Authorization).replace('Bearer ', '')
+    }), {status: 200})));
+    try {
+      expect(await (await post('user-a', {action:'review'})).json()).toEqual({allowed_scopes: ['read_watch_progress','write_watchlists']});
+      expect(await (await post('user-b', {action:'review'})).json()).toEqual({allowed_scopes: ['read_watch_progress']});
+      const decision = await post('user-a', {approve:true, approved_scopes:['read_watch_progress','write_watchlists','write_preferences']});
+      expect(decision.status).toBe(200);
+      const {code} = await decision.json() as {code: string};
+      const exchange = await handler.fetch(new Request('https://mcp.anshdeepofficial1.tech/oauth/token', {
+        method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({grant_type:'authorization_code',code,client_id:reg.client_id,redirect_uri:'https://claude.ai/api/mcp/auth_callback',code_verifier:'c'.repeat(48)})
+      }), consentEnv);
+      expect(exchange.status).toBe(200);
+      const token = await exchange.json() as {scope:string};
+      expect(token.scope.split(' ').sort()).toEqual(['read_watch_progress','write_watchlists']);
+    } finally { vi.unstubAllGlobals(); }
+    const implicit = await handler.fetch(new Request('https://mcp.anshdeepofficial1.tech/oauth/register', {
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_name:'ChatGPT',redirect_uris:['https://chatgpt.com/connector/oauth/callback']})
+    }), consentEnv);
+    expect(implicit.status).toBe(201);
+    const registered = await implicit.json() as {scope:string};
+    expect(registered.scope.split(' ').sort()).toEqual([...ALL_SUPPORTED_SCOPES].sort());
   });
 });

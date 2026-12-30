@@ -9,7 +9,8 @@ import {
   getPublicBaseUrl,
   handleTokenRequest,
   issueAuthorizationCode,
-  parseValidScopes,
+  requestedAuthorizationScopes,
+  scopeEnabledInApp,
   protectedResourceMetadata,
   registerOAuthClient,
   resolveApprovedScopes,
@@ -24,7 +25,7 @@ import {
 } from './security';
 import { DataStore, SupabaseDataStore } from './store';
 import { registerAniDashTools } from './tools/registerTools';
-import { Env, isWriteScope } from './types';
+import { ALL_SUPPORTED_SCOPES, Env, isWriteScope } from './types';
 
 function corsHeaders(origin: string | null): Record<string, string> {
   return {
@@ -187,11 +188,13 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
           return jsonResponse({ error: 'invalid_client' }, 400, baseCors);
         }
 
-        const scopes = parseValidScopes(requestedScope || client.scope);
-        const scopeItems = scopes.map((s) => ({
+        const scopes = requestedAuthorizationScopes(requestedScope, client.scope);
+        if (!scopes?.length) return jsonResponse({ error: 'invalid_scope', error_description: 'The client requested scopes outside its registration. Reconnect to request updated permissions.' }, 400, baseCors);
+        const scopeItems = ALL_SUPPORTED_SCOPES.map((s) => ({
           scope: s,
           label: SCOPE_LABELS[s],
           isWrite: isWriteScope(s),
+          requested: scopes.includes(s),
         }));
         const scopeLabels = scopeItems.map((i) => i.label);
         const ticket = generateOpaqueToken(36);
@@ -243,10 +246,21 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
           ticket?: unknown;
           approve?: unknown;
           approved_scopes?: unknown;
+          action?: unknown;
         };
         const rawTicket = typeof body.ticket === 'string' ? body.ticket : '';
-        if (!rawTicket || typeof body.approve !== 'boolean') {
+        if (!rawTicket || (body.action !== 'review' && typeof body.approve !== 'boolean')) {
           return jsonResponse({ error: 'invalid_request' }, 400, baseCors);
+        }
+
+        if (body.action === 'review') {
+          const ticket = await deps.store.peekConsentTicket(await sha256Hex(rawTicket), await sha256Hex(cookieNonce));
+          if (!ticket) return jsonResponse({ error: 'invalid_grant' }, 400, baseCors);
+          const userId = await verifySupabaseUserJwt(env, request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '');
+          if (!userId) return jsonResponse({ error: 'access_denied' }, 401, baseCors);
+          const prefs = await deps.store.getUserPreferences(userId);
+          if (prefs?.ai_connect_enabled !== true) return jsonResponse({ error: 'ai_connect_disabled' }, 403, baseCors);
+          return jsonResponse({ allowed_scopes: ticket.scopes.filter(s => scopeEnabledInApp(s, prefs.default_ai_permissions)) }, 200, baseCors);
         }
 
         const consumed = await deps.store.consumeConsentTicket(
@@ -286,15 +300,15 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
         }
 
         const approvedScopes = resolveApprovedScopes({
-          requestedScopes: consumed.scopes,
-          approvedScopesInput: body.approved_scopes,
+          requestedScopes: consumed.scopes.filter(s => scopeEnabledInApp(s, prefs.default_ai_permissions)),
+          approvedScopesInput: Array.isArray(body.approved_scopes) ? body.approved_scopes : [],
           userDefaultPermissions: prefs.default_ai_permissions,
         });
         if (approvedScopes.length === 0) {
           return jsonResponse(
             {
               error: 'access_denied',
-              error_description: 'At least one permission must be approved.',
+              error_description: 'Select at least one permission enabled in AniDash settings.',
             },
             400,
             baseCors,

@@ -2,6 +2,7 @@ export interface ConsentScopeItem {
   scope: string;
   label: string;
   isWrite: boolean;
+  requested?: boolean;
 }
 
 export function consentPage(
