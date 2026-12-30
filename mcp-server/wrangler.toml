@@ -2,6 +2,8 @@ name = "anidash-mcp-server"
 main = "src/worker.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
+# Keep dashboard-managed Supabase runtime credentials on Git builds.
+keep_vars = true
 
 # Custom domain (configure in Cloudflare Dashboard when authorized — NOT deployed yet)
 # routes = [{ pattern = "mcp.anshdeepofficial1.tech/anidash*", custom_domain = false }]
