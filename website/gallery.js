@@ -17,15 +17,33 @@
   let active = -1;
   let returnFocus;
   filters.hidden = false;
+  const buttons = [...filters.querySelectorAll('[data-filter]')];
+  const filterNames = new Set(buttons.map(item => item.dataset.filter));
+  function filterGallery(filter) {
+    if (!filterNames.has(filter)) filter = 'all';
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === filter)));
+    sections.forEach(section => {
+      const category = section.dataset.category;
+      section.hidden = filter !== 'all' && category !== filter && !(filter === 'android' && category !== 'go');
+    });
+    visible = links.filter(link => !link.closest('.shot-section').hidden);
+    count.textContent = visible.length + (visible.length === 1 ? ' screenshot' : ' screenshots');
+  }
+  function applyHash() {
+    if (dialog.open) dialog.close();
+    filterGallery(location.hash.slice(1));
+  }
   filters.addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
     if (!button) return;
     const filter = button.dataset.filter;
-    filters.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    sections.forEach(section => { section.hidden = filter !== 'all' && section.dataset.category !== filter; });
-    visible = links.filter(link => !link.closest('.shot-section').hidden);
-    count.textContent = visible.length + (visible.length === 1 ? ' screenshot' : ' screenshots');
+    filterGallery(filter);
+    const url = new URL(location.href);
+    url.hash = filter === 'all' ? '' : filter;
+    history.replaceState(null, '', url);
   });
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
   function render(index) {
     if (index < 0 || index >= visible.length) return;
     active = index;
@@ -33,6 +51,7 @@
     const photo = link.querySelector('img');
     image.src = link.href;
     image.alt = photo.alt;
+    dialog.scrollTop = 0;
     title.textContent = link.dataset.title;
     detail.textContent = link.dataset.description;
     position.textContent = (index + 1) + ' of ' + visible.length;

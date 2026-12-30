@@ -12,6 +12,29 @@
   import IosSvg from '$lib/components/ui/icons/iOSSVG.svelte'
   import ShowcaseCard from '$lib/components/ui/cards/anidash-showcase.svelte'
   import EpisodeList from '$lib/components/ui/episodelist/anidash-library.svelte'
+
+  const tour = [
+    { id: 'search', title: 'Search', label: 'Find the right season',
+      description: 'Search a title, then narrow the results by year, genre, format or score. Season labels help you tell a sequel from a special.',
+      alt: 'Search filters and results for Frieren, including seasons and specials' },
+    { id: 'details', title: 'Episodes', label: 'Go straight to your episode',
+      description: 'Check the synopsis, add the series to a list and switch between grid and list views. For a long series, choose an arc or enter an episode number.',
+      alt: 'Frieren series page with a synopsis, Add to list, episode grid and number jump' },
+    { id: 'calendar', title: 'Schedule', label: 'See what airs tonight',
+      description: 'Choose a date for episode times in your time zone. Select My List to see only shows you follow, or Today to return to the current day.',
+      alt: 'Monthly calendar beside the selected day’s episode times' },
+    { id: 'manga', title: 'Manga', label: 'Keep a reading list',
+      description: 'Browse manga, manhwa and manhua. Save titles to My Manga or open your own CBZ chapters in page or scrolling mode on this browser.',
+      alt: 'Manga catalog with search, My Manga and rows of trending and popular titles' }
+  ] as const
+  let selected = $state(0)
+  let screen = $derived(tour[selected] ?? tour[0])
+  let viewer: HTMLDialogElement | undefined = $state()
+  function zoom(event: MouseEvent) {
+    if (!viewer?.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    viewer.showModal()
+  }
 </script>
 
 <Hero />
@@ -19,6 +42,44 @@
 <div class='w-full max-w-screen-xl mx-auto relative'>
   <Video />
 </div>
+
+<div class="w-full max-w-screen-xl mx-auto border-b border-gradient">
+  <section id="anidash-go" class="mx-6 my-5 py-14 text-center" aria-labelledby="go-title">
+    <h2 id="go-title" class="font-bold text-white text-5xl max-sm:text-3xl leading-tight">AniDash Go on your laptop.</h2>
+    <p class="text-muted-foreground text-sm max-w-2xl mx-auto mt-5">Open AniDash Go in your browser to watch anime, track your list and read manga. Connect AniList or MyAnimeList to sync episode counts with Android.</p>
+
+    <div class="go-choices" role="group" aria-label="Desktop screenshots">
+      {#each tour as item, i}
+        <button type="button" aria-pressed={selected === i} aria-controls="go-preview" onclick={() => selected = i}>{item.title}</button>
+      {/each}
+    </div>
+    <figure id="go-preview" class="max-w-5xl mx-auto">
+      <figcaption class="mb-6" aria-live="polite" aria-atomic="true">
+        <h3 class="font-bold text-xl">{screen.label}</h3>
+        <p class="text-muted-foreground text-sm max-w-xl mx-auto mt-2">{screen.description}</p>
+      </figcaption>
+      <a class="go-shot" href={'/assets/screenshots/go-' + screen.id + '.svg'} onclick={zoom} aria-label={'Enlarge ' + screen.title + ' screenshot'}>
+        <img src={'/assets/screenshots/go-' + screen.id + '.svg'} alt={screen.alt} width="1590" height="954" loading="lazy" />
+        <span aria-hidden="true">↗</span>
+      </a>
+    </figure>
+    <div class="flex flex-wrap justify-center gap-4 mt-6">
+      <Button href="https://anidashgo.vercel.app/" size="lg">Open AniDash Go</Button>
+      <Button href="/watch" variant="secondary" size="lg">Browser guide</Button>
+      <Button href="/screens#go" variant="secondary" size="lg">All web screenshots</Button>
+    </div>
+    <dialog bind:this={viewer} class="go-viewer" aria-label="Desktop screenshot">
+      <form method="dialog">
+        <span>AniDash Go · {screen.title}</span>
+        <button aria-label="Close screenshot">✕</button>
+      </form>
+      {#if viewer}
+        <img src={'/assets/screenshots/go-' + screen.id + '.svg'} alt={screen.alt} width="1590" height="954" />
+      {/if}
+    </dialog>
+  </section>
+</div>
+
 
 <div class='relative'>
   <div class='glow size-[800px] top-0 right-0 absolute pointer-events-none' />
@@ -164,7 +225,7 @@
 <style>
   @media(max-width:640px){.glow{display:none}}
   .glow {
-    background-image: radial-gradient(circle farthest-side,rgba(255,0,182,.15),hsla(0,0%,100%,0));
+    background-image: radial-gradient(circle farthest-side,rgba(255,255,255,.075),hsla(0,0%,100%,0));
   }
   .glow.left-0 {
     transform: translate(-70%, -20%);
@@ -179,5 +240,23 @@
   .platform-grid {
     grid-template-columns: 4rem 4rem 4rem;
     grid-template-rows: 4rem 4rem;
+  }
+
+  .go-choices { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:28px auto 24px }
+  .go-choices button,.go-viewer button { background:#171717; border:1px solid #343434; color:#e5e5e5; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:700; line-height:20px }
+  .go-choices button:hover,.go-viewer button:hover { background:#303030 }
+  .go-choices button[aria-pressed="true"] { background:#fafafa; border-color:#fafafa; color:#0a0a0a }
+  .go-shot { position:relative; display:block; overflow:hidden; border-radius:10px; border:1px solid #333; cursor:zoom-in }
+  .go-shot:hover { border-color:#777 }
+  .go-shot span { position:absolute; right:12px; bottom:12px; padding:5px 10px; background:#111d; color:white; border:1px solid #ffffff35; border-radius:6px }
+  .go-shot img { width:100%; aspect-ratio:5/3; height:auto }
+  .go-viewer { position:fixed; margin:auto; max-width:96vw; max-height:95dvh; border:1px solid #444; border-radius:12px; color:white; background:#111111; padding:12px }
+  .go-viewer::backdrop { background:#000d; backdrop-filter:blur(8px) }
+  .go-viewer img { width:auto; max-height:calc(95dvh - 85px); object-fit:contain; border-radius:8px }
+  .go-viewer form { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 0 8px 4px; font-weight:700 }
+  @media(max-width:600px) {
+    .go-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .go-choices button { padding:10px 4px }
+    .go-shot span { bottom:5px; right:5px; padding:3px 7px; font-size:13px }
   }
 </style>

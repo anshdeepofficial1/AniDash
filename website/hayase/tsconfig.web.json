@@ -1,5 +1,5 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
     "target": "ESNext",
     "module": "esnext",
@@ -17,7 +17,6 @@
     "sourceMap": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
     "emitDeclarationOnly": false,
     "noImplicitAny": true,
     "strictNullChecks": true,
@@ -27,7 +26,7 @@
     "declaration": true,
     "alwaysStrict": true,
     "strict": true,
-    "noEmit": false,
+    "noEmit": true,
     "outDir": "./dist",
     "maxNodeModuleJsDepth": 3,
     "allowSyntheticDefaultImports": true,
@@ -39,9 +38,6 @@
         "tadaOutputLocation": "./src/lib/modules/anilist/graphql-env.d.ts",
         "tadaTurboLocation": "./src/lib/modules/anilist/graphql-turbo.d.ts"
       }
-    ],
-    "typeRoots": [
-      "./src/types"
     ]
   },
   "typeAcquisition": {
@@ -54,7 +50,7 @@
     "src/**/*.d.ts",
     "src/**/*.json",
     "src/**/*.svelte",
-    "functions/**/*.js",
+    "functions/**/*.js"
   ],
   "exclude": [
     "../node_modules/**"
