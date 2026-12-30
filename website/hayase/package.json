@@ -20,7 +20,7 @@
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.8",
     "@sveltejs/kit": "^2.21.0",
-    "@sveltejs/vite-plugin-svelte": "^4.0.4",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "autoprefixer": "^10.4.21",
     "bits-ui": "^0.22.0",
     "cmdk-sv": "^0.0.19",
@@ -32,7 +32,7 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "vaul-svelte": "^0.3.2",
-    "vite": "^5.4.11"
+    "vite": "^8.4.6"
   },
   "type": "module",
   "dependencies": {
