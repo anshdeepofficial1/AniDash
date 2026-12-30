@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You have been verified · AniDash</title><meta name="robots" content="noindex"><style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#101119;color:#f5f3fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui;padding:24px}
+main{max-width:440px;width:100%;background:#1d1e2d;border:1px solid #3c3b52;border-radius:28px;padding:34px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.logo{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;display:block}
+.badge{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:#1f3d28;color:#9df0a5;font-size:26px;font-weight:800}
+h1{font-size:1.55rem;margin:0 0 8px;line-height:1.2;font-weight:800}
+p{color:#b8bbcf;margin:0 0 18px;font-size:.96rem}
+.countdown{display:inline-block;padding:6px 14px;border-radius:999px;background:#2b2941;color:#c4b5fd;font-weight:700;font-size:.9rem;margin-bottom:20px}
+.btn{display:block;width:100%;padding:14px 22px;border-radius:999px;background:#c4b5fd;color:#21183a;text-decoration:none;font-weight:800;font-size:1rem}
+.sub{display:block;color:#b8bbcf;font-weight:500;margin-top:14px;font-size:.88rem;text-decoration:none}
+</style></head><body><main>
+<img class="logo" src="/assets/anidash_logo.png" alt="AniDash">
+<div class="badge">✓</div>
+<h1>You have been verified</h1>
+<p>Your AniDash Cloud account is ready. Returning to the app automatically…</p>
+<div class="countdown" id="timer">Opening AniDash in 3s…</div>
+<a class="btn" id="openBtn" href="anidash://verified">Open AniDash</a>
+<a class="sub" href="/">Back to AniDash website</a>
+</main>
+<script>
+'use strict';
+(function(){
+  var target = 'anidash://verified';
+  var params = new URLSearchParams(window.location.search || '');
+  if (window.location.hash && window.location.hash.length > 1) {
+    var hashParams = new URLSearchParams(window.location.hash.slice(1));
+    hashParams.forEach(function(val, key){
+      if (!params.has(key)) params.set(key, val);
+    });
+  }
+  var combined = params.toString();
+  if (combined) {
+    target += '?' + combined;
+  }
+  var btn = document.getElementById('openBtn');
+  var timerEl = document.getElementById('timer');
+  btn.setAttribute('href', target);
+
+  var left = 3;
+  var iv = setInterval(function(){
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(iv);
+      timerEl.textContent = 'Opening AniDash now…';
+      window.location.href = target;
+      return;
+    }
+    timerEl.textContent = 'Opening AniDash in ' + left + 's…';
+  }, 1000);
+})();
+</script>
+</body></html>
