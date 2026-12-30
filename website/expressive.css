@@ -41,3 +41,38 @@ h1,h2,h3{letter-spacing:normal;font-weight:700}
 .feature-image:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#0a0a0a,transparent 30%,transparent 70%,#0a0a0a)}
 .footer{border-image:linear-gradient(90deg,#0000 14%,#38393c,#0000 86%) 1}.footer-grid{display:grid;grid-template-columns:4fr 3fr 3fr 2fr;gap:24px;font-size:12px}.footer-links{display:flex;flex-direction:column;gap:3px;justify-self:end;align-items:flex-start}.footer-links strong{color:white;margin-bottom:10px}.footer-extra{display:flex;flex-wrap:wrap;gap:20px}.footer .footnote{font-size:12px;border:0}
 @media(max-width:760px){.nav{gap:16px}.navlinks{display:none}.mobile-nav{margin-left:auto}.pagehead{padding:36px 0 20px}.pagehead h1{font-size:30px}.feature-grid{grid-template-columns:1fr}.feature-row:nth-child(n){grid-column:1;height:440px;min-height:0}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.footer-links{justify-self:start}.footer-extra{gap:12px}}
+
+/* Responsive full screenshot gallery, following the site's dark editorial layout. */
+.shot-gallery{padding-bottom:56px}
+.shot-gallery [hidden]{display:none!important}
+.shot-filters{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:64px;padding:14px 0;z-index:12;background:#000e;backdrop-filter:blur(12px);border-bottom:1px solid #27272a}
+.shot-filter,.shot-control{font:inherit;border:1px solid #34343a;background:#101012;color:#dedee3;border-radius:7px;padding:8px 13px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.shot-filter:hover,.shot-control:hover{background:#27272a}
+.shot-filter[aria-pressed=true]{background:#fafafa;color:#080808;border-color:#fafafa}
+.shot-count{color:#a1a1aa;font-size:13px;margin:12px 0 20px}
+.shot-section{padding:24px 0 35px;border-bottom:1px solid #27272a}
+.shot-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.shot-heading h2{font-size:clamp(1.4rem,3vw,2rem);margin:0}
+.shot-heading span{font-size:12px;color:#a1a1aa;white-space:nowrap}
+.shot-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.shot-item{margin:0;min-width:0}.shot-item.shot-landscape{grid-column:span 2}
+.shot-link{display:block;position:relative;overflow:hidden;background:#0a0a0a;border:1px solid #27272a;border-radius:12px;transition:border-color .2s,transform .2s}
+.shot-link:hover{border-color:#777;transform:translateY(-2px)}
+.shot-link img{display:block;width:100%;height:auto;object-fit:contain}
+.shot-zoom{position:absolute;right:8px;bottom:8px;padding:4px 8px;background:#111d;color:#fff;border:1px solid #ffffff35;border-radius:6px}
+.shot-item figcaption{margin-top:11px;overflow-wrap:anywhere}
+.shot-item figcaption strong{font-size:14px;color:#f5f5f5}
+.shot-item figcaption p{font-size:12px;line-height:1.5;color:#a1a1aa;margin:5px 0 0}
+.shot-dialog{position:fixed;inset:0;margin:auto;background:#101012;color:#fafafa;border:1px solid #3f3f46;border-radius:14px;width:min(900px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:16px;overflow:auto;box-shadow:0 20px 80px #000a}
+.shot-dialog::backdrop{background:#000d;backdrop-filter:blur(8px)}
+.shot-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.shot-dialog-head h2{font-size:19px;margin:0}
+.shot-dialog-head p,#shot-dialog-description{font-size:13px;color:#a1a1aa;margin:5px 0 12px}
+.shot-dialog-body{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:10px}
+.shot-dialog-body img{display:block;margin:auto;max-height:64dvh;max-width:100%;height:auto;width:auto;object-fit:contain;border-radius:8px}
+.shot-control{padding:7px;font-size:20px;line-height:1.2;min-width:36px}
+.shot-control:disabled{opacity:.35;cursor:default}
+#shot-original{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1050px){.shot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.shot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.shot-filters{position:static;gap:6px}.shot-filter{font-size:12px;padding:7px 10px}.shot-dialog-body{grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}.shot-dialog-body img{max-height:58dvh}.shot-control{min-width:32px}}
+@media(prefers-reduced-motion:reduce){.shot-link{transition:none}.shot-link:hover{transform:none}}

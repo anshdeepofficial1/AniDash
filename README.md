@@ -46,6 +46,8 @@
 
 <sub>Download counters reflect exact GitHub release asset downloads. Live statistics refresh every 6 hours and on new releases.</sub>
 
+<p><strong><a href="https://anidashweb.vercel.app/">Official website</a> · <a href="https://github.com/anshdeepofficial1/AniDash/releases/latest">Download AniDash</a> · <a href="https://anidashweb.vercel.app/screens">Full screenshot gallery</a> · <a href="https://anidashgo.vercel.app/">AniDash Go</a></strong></p>
+
 </div>
 
 ---
@@ -73,27 +75,27 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 ## Screenshots
 
-> Captured from the latest **AniDash v5.6.3** Android build (`1080×2400`). Appearance adapts to your selected theme, color palette, card layout, and motion settings.
+A quick look at AniDash’s Material 3 Expressive interface. These screenshots were captured on v5.6.3; the current Android release is [v6.0.0](https://github.com/anshdeepofficial1/AniDash/releases/tag/v6.0.0).
+
+<table>
+  <tr>
+    <td align="center" width="20%"><a href="screenshots/mobile/home.jpg"><img src="screenshots/mobile/home.jpg" alt="Home & Spotlight" width="145" /></a><br /><strong>Home</strong></td>
+    <td align="center" width="20%"><a href="screenshots/mobile/discover.jpg"><img src="screenshots/mobile/discover.jpg" alt="Discover & Search Hub" width="145" /></a><br /><strong>Discover</strong></td>
+    <td align="center" width="20%"><a href="screenshots/mobile/player.jpg"><img src="screenshots/mobile/player.jpg" alt="Video Player & Up Next" width="145" /></a><br /><strong>Player</strong></td>
+    <td align="center" width="20%"><a href="screenshots/mobile/library.jpg"><img src="screenshots/mobile/library.jpg" alt="Your Library (Local & Cloud)" width="145" /></a><br /><strong>Library</strong></td>
+    <td align="center" width="20%"><a href="screenshots/mobile/ai-connect.jpg"><img src="screenshots/mobile/ai-connect.jpg" alt="AI Connect & Cloud Watch Sync" width="145" /></a><br /><strong>AI Connect</strong></td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Show more — 28 additional screenshots</strong></summary>
 
 ### Home & Discovery
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/home.jpg" alt="Home & Spotlight" width="100%" /><br />
-      <strong>Home &amp; Spotlight</strong><br />
-      <sub>Full-bleed spotlight hero with quick hub icons and floating translucent navigation.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/home-continue.jpg" alt="Continue Watching & Quick Pickers" width="100%" /><br />
-      <strong>Continue Watching &amp; Pickers</strong><br />
-      <sub>Pick up where you left off, plus Can't Decide and Short on Time cards.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/home-shelves.jpg" alt="Trending, Popular & Most Favorite" width="100%" /><br />
-      <strong>Trending &amp; Popular Shelves</strong><br />
-      <sub>Ranked Trending Anime, Popular Anime, Most Favorite, and Most Watched rows.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/home-continue.jpg"><img src="screenshots/mobile/home-continue.jpg" alt="Continue Watching & Quick Pickers" width="190" /></a><br /><strong>Continue Watching &amp; Pickers</strong><br /><sub>Pick up where you left off, plus Can't Decide and Short on Time cards.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/home-shelves.jpg"><img src="screenshots/mobile/home-shelves.jpg" alt="Trending, Popular & Most Favorite" width="190" /></a><br /><strong>Trending &amp; Popular Shelves</strong><br /><sub>Ranked Trending Anime, Popular Anime, Most Favorite, and Most Watched rows.</sub></td>
   </tr>
 </table>
 
@@ -101,38 +103,13 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/discover.jpg" alt="Discover & Search Hub" width="100%" /><br />
-      <strong>Discover &amp; Search Hub</strong><br />
-      <sub>Quick tiles for Manga, News, History, and Offline alongside mood &amp; genre cards.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/search-results.jpg" alt="Instant Search Results" width="100%" /><br />
-      <strong>Instant Search Results</strong><br />
-      <sub>Best-match highlight banner with crisp poster grid for series, specials, and movies.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/genre-action.jpg" alt="Browse by Genre (Action)" width="100%" /><br />
-      <strong>Browse by Genre (Action)</strong><br />
-      <sub>One-tap genre filtering with ratings, episode counts, and season badges.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/search-results.jpg"><img src="screenshots/mobile/search-results.jpg" alt="Instant Search Results" width="190" /></a><br /><strong>Instant Search Results</strong><br /><sub>Best-match highlight banner with crisp poster grid for series, specials, and movies.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/genre-action.jpg"><img src="screenshots/mobile/genre-action.jpg" alt="Browse by Genre (Action)" width="190" /></a><br /><strong>Browse by Genre (Action)</strong><br /><sub>One-tap genre filtering with ratings, episode counts, and season badges.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/cant-decide.jpg"><img src="screenshots/mobile/cant-decide.jpg" alt="Can't Decide Random Picker" width="190" /></a><br /><strong>Can't Decide?</strong><br /><sub>Shuffle between movies, series, or anything and jump straight into playback.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/cant-decide.jpg" alt="Can't Decide Random Picker" width="100%" /><br />
-      <strong>Can't Decide?</strong><br />
-      <sub>Shuffle between movies, series, or anything and jump straight into playback.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/short-on-time.jpg" alt="Short on Time Duration Finder" width="100%" /><br />
-      <strong>Short on Time?</strong><br />
-      <sub>Expressive tick slider finds episodes that fit the minutes you have available.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/history.jpg" alt="Continue Watching History" width="100%" /><br />
-      <strong>Watch History</strong><br />
-      <sub>Searchable Continue Watching history with episode progress and last-watched date.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/short-on-time.jpg"><img src="screenshots/mobile/short-on-time.jpg" alt="Short on Time Duration Finder" width="190" /></a><br /><strong>Short on Time?</strong><br /><sub>Expressive tick slider finds episodes that fit the minutes you have available.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/history.jpg"><img src="screenshots/mobile/history.jpg" alt="Continue Watching History" width="190" /></a><br /><strong>Watch History</strong><br /><sub>Searchable Continue Watching history with episode progress and last-watched date.</sub></td>
   </tr>
 </table>
 
@@ -140,28 +117,12 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/details.jpg" alt="Anime Details & Next Episode" width="76%" /><br />
-      <strong>Anime Details &amp; Next Episode</strong><br />
-      <sub>Blended hero backdrop, wavy Keep Watching button, quick actions, and airing countdown.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/details-more.jpg" alt="Synopsis, Achievements & Tags" width="76%" /><br />
-      <strong>Synopsis, Achievements &amp; Tags</strong><br />
-      <sub>Detailed overview, studio achievements, and expandable genre &amp; theme tags.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/details.jpg"><img src="screenshots/mobile/details.jpg" alt="Anime Details & Next Episode" width="190" /></a><br /><strong>Anime Details &amp; Next Episode</strong><br /><sub>Blended hero backdrop, wavy Keep Watching button, quick actions, and airing countdown.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/details-more.jpg"><img src="screenshots/mobile/details-more.jpg" alt="Synopsis, Achievements & Tags" width="190" /></a><br /><strong>Synopsis, Achievements &amp; Tags</strong><br /><sub>Detailed overview, studio achievements, and expandable genre &amp; theme tags.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/episodes.jpg"><img src="screenshots/mobile/episodes.jpg" alt="Arc-Wise Episodes & Resume" width="190" /></a><br /><strong>Arc-Wise Episodes &amp; Resume</strong><br /><sub>Properly separated story arcs, watched badges, episode search/jump, and Continue EP banner.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/episodes.jpg" alt="Arc-Wise Episodes & Resume" width="76%" /><br />
-      <strong>Arc-Wise Episodes &amp; Resume</strong><br />
-      <sub>Properly separated story arcs, watched badges, episode search/jump, and Continue EP banner.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/characters.jpg" alt="Expressive Characters & Cast" width="76%" /><br />
-      <strong>Characters &amp; Cast</strong><br />
-      <sub>Searchable main and supporting cast displayed in Material 3 expressive portrait shapes.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/characters.jpg"><img src="screenshots/mobile/characters.jpg" alt="Expressive Characters & Cast" width="190" /></a><br /><strong>Characters &amp; Cast</strong><br /><sub>Searchable main and supporting cast displayed in Material 3 expressive portrait shapes.</sub></td>
   </tr>
 </table>
 
@@ -169,56 +130,20 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/player.jpg" alt="Video Player & Up Next" width="76%" /><br />
-      <strong>Portrait Player &amp; Up Next</strong><br />
-      <sub>Borderless playback with cover art, quick actions, horizontal Up Next rail, and episode chat.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/player-controls.jpg" alt="Wavy Progress Bar & Controls" width="76%" /><br />
-      <strong>Wavy Progress Bar &amp; Controls</strong><br />
-      <sub>Frosted pill controls, wavy scrubber, Audio/Server switchers, and 10s skip pills.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/player-episodes.jpg" alt="Swipeable Episodes Sheet" width="76%" /><br />
-      <strong>Swipeable Episodes Sheet</strong><br />
-      <sub>Bottom-up sheet with arc filter chips and left-to-right swipeable episode cards.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/player-settings.jpg" alt="Playback Controls & Speed Sheet" width="76%" /><br />
-      <strong>Playback Controls &amp; Speed</strong><br />
-      <sub>Speed chips, quality, audio track, server selector, subtitle styling, and smart skip toggles.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/player-controls.jpg"><img src="screenshots/mobile/player-controls.jpg" alt="Wavy Progress Bar & Controls" width="190" /></a><br /><strong>Wavy Progress Bar &amp; Controls</strong><br /><sub>Frosted pill controls, wavy scrubber, Audio/Server switchers, and 10s skip pills.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/player-episodes.jpg"><img src="screenshots/mobile/player-episodes.jpg" alt="Swipeable Episodes Sheet" width="190" /></a><br /><strong>Swipeable Episodes Sheet</strong><br /><sub>Bottom-up sheet with arc filter chips and left-to-right swipeable episode cards.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/player-settings.jpg"><img src="screenshots/mobile/player-settings.jpg" alt="Playback Controls & Speed Sheet" width="190" /></a><br /><strong>Playback Controls &amp; Speed</strong><br /><sub>Speed chips, quality, audio track, server selector, subtitle styling, and smart skip toggles.</sub></td>
   </tr>
 </table>
 
-<p align="center">
-  <img src="screenshots/mobile/player-fullscreen.jpg" alt="Fullscreen Landscape Player" width="92%" /><br />
-  <strong>Fullscreen Landscape Player</strong><br />
-  <sub>Immersive landscape controls with wavy seekbar, lock/rotate, subtitle, audio, server, and episode access.</sub>
-</p>
+<p align="center"><a href="screenshots/mobile/player-fullscreen.jpg"><img src="screenshots/mobile/player-fullscreen.jpg" alt="Fullscreen Landscape Player" width="720" /></a><br /><strong>Fullscreen Landscape Player</strong><br /><sub>Immersive landscape controls with wavy seekbar, lock/rotate, subtitle, audio, server, and episode access.</sub></p>
 
 ### Downloads & Your Library
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/downloads.jpg" alt="Offline Downloads Manager" width="100%" /><br />
-      <strong>Offline Downloads</strong><br />
-      <sub>Episodes grouped into anime folders with wavy progress bars, audio badges, and pause/cancel controls.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/download-options.jpg" alt="Download Quality, Audio & Subtitle Picker" width="100%" /><br />
-      <strong>Download Options Sheet</strong><br />
-      <sub>Choose server, SUB/DUB audio, subtitle tracks, resolution (360p–1080p), and default preferences.</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="screenshots/mobile/library.jpg" alt="Your Library (Local & Cloud)" width="100%" /><br />
-      <strong>Your Library</strong><br />
-      <sub>Clean Local/Cloud badge with accurate Watching, Completed, and Plan to Watch counters.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/downloads.jpg"><img src="screenshots/mobile/downloads.jpg" alt="Offline Downloads Manager" width="190" /></a><br /><strong>Offline Downloads</strong><br /><sub>Episodes grouped into anime folders with wavy progress bars, audio badges, and pause/cancel controls.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/download-options.jpg"><img src="screenshots/mobile/download-options.jpg" alt="Download Quality, Audio & Subtitle Picker" width="190" /></a><br /><strong>Download Options Sheet</strong><br /><sub>Choose server, SUB/DUB audio, subtitle tracks, resolution (360p–1080p), and default preferences.</sub></td>
   </tr>
 </table>
 
@@ -226,28 +151,12 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/manga.jpg" alt="Manga Reader Hub" width="76%" /><br />
-      <strong>Manga Reader Hub</strong><br />
-      <sub>Dedicated Manga tab with source selector, spotlight carousel, popular series, and latest updates.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/news.jpg" alt="Anime News" width="76%" /><br />
-      <strong>Anime News</strong><br />
-      <sub>Filter stories from Anime News Network and MyAnimeList right inside the app.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/manga.jpg"><img src="screenshots/mobile/manga.jpg" alt="Manga Reader Hub" width="190" /></a><br /><strong>Manga Reader Hub</strong><br /><sub>Dedicated Manga tab with source selector, spotlight carousel, popular series, and latest updates.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/news.jpg"><img src="screenshots/mobile/news.jpg" alt="Anime News" width="190" /></a><br /><strong>Anime News</strong><br /><sub>Filter stories from Anime News Network and MyAnimeList right inside the app.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/notifications.jpg"><img src="screenshots/mobile/notifications.jpg" alt="Release & Update Notifications" width="190" /></a><br /><strong>Notifications Inbox</strong><br /><sub>Stay up to date with Continue Watching alerts, episode releases, and news updates.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/notifications.jpg" alt="Release & Update Notifications" width="76%" /><br />
-      <strong>Notifications Inbox</strong><br />
-      <sub>Stay up to date with Continue Watching alerts, episode releases, and news updates.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/stats.jpg" alt="Account, Trackers & Watch Stats" width="76%" /><br />
-      <strong>Account &amp; Watch Stats</strong><br />
-      <sub>Track local titles, logged episodes, hours watched, AniList/MAL trackers, and AI Connect sync.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/stats.jpg"><img src="screenshots/mobile/stats.jpg" alt="Account, Trackers & Watch Stats" width="190" /></a><br /><strong>Account &amp; Watch Stats</strong><br /><sub>Track local titles, logged episodes, hours watched, AniList/MAL trackers, and AI Connect sync.</sub></td>
   </tr>
 </table>
 
@@ -255,16 +164,8 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/extensions.jpg" alt="Extensions (Hindi & Multi-Language)" width="76%" /><br />
-      <strong>Extensions Manager</strong><br />
-      <sub>Real extension icons grouped by Hindi &amp; Multi-Language with repo tags and quick catalog browsing.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/extensions-repos.jpg" alt="Organized Extension Repositories" width="76%" /><br />
-      <strong>Source Repositories</strong><br />
-      <sub>Organized packs for Built-in Anime, AniYomi Anime/Manga, Cloudstream catalog, and Novels catalog.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/extensions.jpg"><img src="screenshots/mobile/extensions.jpg" alt="Extensions (Hindi & Multi-Language)" width="190" /></a><br /><strong>Extensions Manager</strong><br /><sub>Real extension icons grouped by Hindi &amp; Multi-Language with repo tags and quick catalog browsing.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/extensions-repos.jpg"><img src="screenshots/mobile/extensions-repos.jpg" alt="Organized Extension Repositories" width="190" /></a><br /><strong>Source Repositories</strong><br /><sub>Organized packs for Built-in Anime, AniYomi Anime/Manga, Cloudstream catalog, and Novels catalog.</sub></td>
   </tr>
 </table>
 
@@ -272,16 +173,7 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/ai-connect.jpg" alt="AI Connect & Cloud Watch Sync" width="76%" /><br />
-      <strong>AI Connect &amp; Cloud Sync</strong><br />
-      <sub>Automatic background bidirectional sync with manual Sync &amp; Pull fallback and Spoiler Shield status.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/ai-connect-assistants.jpg" alt="ChatGPT, Claude, Gemini & MCP Setup" width="76%" /><br />
-      <strong>AI Assistant Integrations</strong><br />
-      <sub>Guided Custom MCP setup for ChatGPT, Claude, Gemini, and other assistants with granular permissions.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/ai-connect-assistants.jpg"><img src="screenshots/mobile/ai-connect-assistants.jpg" alt="ChatGPT, Claude, Gemini & MCP Setup" width="190" /></a><br /><strong>AI Assistant Integrations</strong><br /><sub>Guided Custom MCP setup for ChatGPT, Claude, Gemini, and other assistants with granular permissions.</sub></td>
   </tr>
 </table>
 
@@ -289,30 +181,18 @@ You can use AniDash right away in **Local mode** without creating an account —
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/settings.jpg" alt="Settings Bento Hub" width="76%" /><br />
-      <strong>Settings Hub</strong><br />
-      <sub>Expressive bento dashboard covering Look &amp; feel, Home &amp; UI, Playback, Extensions, Downloads, and AI Connect.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/themes.jpg" alt="Theme Settings & Adaptive Logo" width="76%" /><br />
-      <strong>Theme Settings</strong><br />
-      <sub>Live theme preview, adaptive app logo, Dark/Light/System modes, navigation blur, and color schemes.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/settings.jpg"><img src="screenshots/mobile/settings.jpg" alt="Settings Bento Hub" width="190" /></a><br /><strong>Settings Hub</strong><br /><sub>Expressive bento dashboard covering Look &amp; feel, Home &amp; UI, Playback, Extensions, Downloads, and AI Connect.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/themes.jpg"><img src="screenshots/mobile/themes.jpg" alt="Theme Settings & Adaptive Logo" width="190" /></a><br /><strong>Theme Settings</strong><br /><sub>Live theme preview, adaptive app logo, Dark/Light/System modes, navigation blur, and color schemes.</sub></td>
+    <td align="center" width="33%"><a href="screenshots/mobile/ui-card-styles.jpg"><img src="screenshots/mobile/ui-card-styles.jpg" alt="UI Settings, Motion & Card Styles" width="190" /></a><br /><strong>UI &amp; Motion Settings</strong><br /><sub>Switch between Full, Balanced, Battery Saver, and Reduced Motion plus 10+ card &amp; episode layouts.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/ui-card-styles.jpg" alt="UI Settings, Motion & Card Styles" width="76%" /><br />
-      <strong>UI &amp; Motion Settings</strong><br />
-      <sub>Switch between Full, Balanced, Battery Saver, and Reduced Motion plus 10+ card &amp; episode layouts.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/mobile/player-progress-styles.jpg" alt="Player Progress Bar Styles" width="76%" /><br />
-      <strong>Player Progress Bar Styles</strong><br />
-      <sub>Tune seek duration, overlay timeouts, and customize the player progress bar with a live preview.</sub>
-    </td>
+    <td align="center" width="33%"><a href="screenshots/mobile/player-progress-styles.jpg"><img src="screenshots/mobile/player-progress-styles.jpg" alt="Player Progress Bar Styles" width="190" /></a><br /><strong>Player Progress Bar Styles</strong><br /><sub>Tune seek duration, overlay timeouts, and customize the player progress bar with a live preview.</sub></td>
   </tr>
 </table>
+
+</details>
+
+[Browse all 33 screenshots on the website](https://anidashweb.vercel.app/screens)
 
 ---
 
@@ -334,14 +214,35 @@ Add AniDash directly in Obtainium for automatic update alerts using the badge ab
 ### GitHub APK
 
 1. Open the **[latest AniDash release](https://github.com/anshdeepofficial1/AniDash/releases/latest)**.
-2. Download the newest file ending in `.apk`.
+2. Choose the APK for your device. Use the Universal build if you are unsure.
 3. Open the downloaded file on your Android device.
 4. If prompted, allow installation from your browser or file manager.
 5. Install and launch AniDash.
 
+**Android v6.0.0 release packages**
+
+| Build | Best for |
+| --- | --- |
+| [Universal](https://github.com/anshdeepofficial1/AniDash/releases/download/v6.0.0/AniDash-v6.0.0-Universal.apk) | Any supported Android architecture |
+| [arm64-v8a](https://github.com/anshdeepofficial1/AniDash/releases/download/v6.0.0/AniDash-v6.0.0-arm64-v8a.apk) | Most modern Android phones |
+| [armeabi-v7a](https://github.com/anshdeepofficial1/AniDash/releases/download/v6.0.0/AniDash-v6.0.0-armeabi-v7a.apk) | Older 32-bit Android devices |
+| [x86_64](https://github.com/anshdeepofficial1/AniDash/releases/download/v6.0.0/AniDash-v6.0.0-x86_64.apk) | Compatible Intel devices and emulators |
+
 When updating, install the newer APK over the existing app (without uninstalling first) to keep your local watch history and settings intact.
 
 ---
+
+## AI Connect
+
+Connect a supported AI assistant to your own anime library, watch history and progress. Sign in to AniDash Cloud, enable AI Connect, and sync your data before connecting.
+
+| Custom MCP setting | Value |
+| --- | --- |
+| Name | AniDash |
+| Server URL | `https://anidash-mcp-server.mirrornetflix506-f44.workers.dev/anidash` |
+| Authentication | OAuth |
+
+Follow the setup guide in the app for your assistant. Availability depends on the assistant and account plan. Read access and optional write permissions can be managed separately in AniDash.
 
 ## Useful Notes
 
@@ -387,7 +288,7 @@ AniDash is a client application that connects to metadata APIs and user-selected
 
 ## License
 
-AniDash is licensed under the [Apache License 2.0](LICENSE.md).
+AniDash's app source is licensed under the [Apache License 2.0](LICENSE.md). The website has its [separate license](website/hayase/LICENSE).
 
 ---
 

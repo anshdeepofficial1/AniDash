@@ -13,7 +13,7 @@
 <div class='relative play-container group px-5' bind:this={container} on:mousemove={followMouse} style:--left={left+'px'} style:--top={top+'px'} role='presentation'>
   <div class='viewport relative aspect-[2/1] overflow-hidden rounded-t-lg'>
     <div class='showcase-screens' aria-label='AniDash native app screenshots'>
-      {#each ['manga','discover','home','library','downloads'] as screen, i}
+      {#each ['details','discover','home','player','library'] as screen, i}
         <img src={'/assets/screenshots/'+screen+'.jpg'} alt={'AniDash '+screen+' screen'} class:central={i===2} class:outer={i===0||i===4} loading='eager' />
       {/each}
     </div>
