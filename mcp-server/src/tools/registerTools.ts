@@ -50,6 +50,32 @@ const WRITE_EXTERNAL_PREVIEW = {
   openWorldHint: true,
 } as const;
 
+async function fullWatchlist(store:DataStore, userId:string) {
+  const first=await store.getWatchlist(userId,{limit:100,offset:0});
+  const items=[...first.items];
+  // Bounded pagination; report incomplete coverage instead of claiming exact totals.
+  for(let offset=100;offset<Math.min(first.total,2000);offset+=100){
+    const page=await store.getWatchlist(userId,{limit:100,offset});
+    items.push(...page.items);
+    if(page.items.length<100)break;
+  }
+  return {items,total:first.total};
+}
+
+function reconcileWatchlist(items:WatchlistItemRecord[], progress:Awaited<ReturnType<DataStore['getWatchProgress']>>) {
+  const byId=new Map<string,typeof progress>();
+  for(const row of progress){
+    const rows=byId.get(row.anime_id)??[];
+    rows.push(row);byId.set(row.anime_id,rows);
+  }
+  return items.map(item=>{
+    const rows=byId.get(item.anime_id)??[];
+    return {...item,mal_id:item.mal_id??rows.find(r=>r.mal_id!==null)?.mal_id??null,
+      total_episodes:item.total_episodes||Math.max(0,...rows.map(r=>r.total_episodes)),
+      episodes_completed:Math.max(item.episodes_completed,...rows.map(r=>r.last_completed_episode))};
+  });
+}
+
 function okResponse(payload: unknown) {
   const safe = sanitizeToolPayload(payload);
   return {
@@ -149,11 +175,12 @@ function computePeriodStats(
   return {
     window_days: days,
     since: cutoffIso,
-    episodes_watched: completedNonFiller.length,
-    episodes_skipped: skipped.length,
-    watch_time_seconds: totalSec,
-    watch_time_minutes: Math.round(totalSec / 60),
-    watch_time_hours: Number((totalSec / 3600).toFixed(2)),
+    history_availability:history.length?'recorded_events':'no_synced_events',
+    episodes_watched: history.length?completedNonFiller.length:null,
+    episodes_skipped: history.length?skipped.length:null,
+    watch_time_seconds: history.length?totalSec:null,
+    watch_time_minutes: history.length?Math.round(totalSec / 60):null,
+    watch_time_hours: history.length?Number((totalSec / 3600).toFixed(2)):null,
   };
 }
 
@@ -316,11 +343,13 @@ export function registerAniDashTools(
     READ_ONLY_LOCAL,
     async () =>
       guard('get_user_library', 'read_watchlists', async () => {
-        const [wl, favs, cols] = await Promise.all([
-          store.getWatchlist(auth.userId, { limit: 100, offset: 0 }),
+        const [wl, favs, cols, progress] = await Promise.all([
+          fullWatchlist(store,auth.userId),
           store.getFavorites(auth.userId, { limit: 100, offset: 0 }),
           store.getCollections(auth.userId),
+          hasRequiredScope(auth,'read_watch_progress')?store.getWatchProgress(auth.userId):Promise.resolve([]),
         ]);
+        const items=reconcileWatchlist(wl.items,progress);
         const counts = {
           watching: 0,
           planning: 0,
@@ -329,7 +358,7 @@ export function registerAniDashTools(
           dropped: 0,
           rewatching: 0,
         };
-        for (const item of wl.items) {
+        for (const item of items) {
           counts[item.list_status] = (counts[item.list_status] ?? 0) + 1;
         }
         return {
@@ -339,7 +368,10 @@ export function registerAniDashTools(
           favorites_count: favs.total,
           custom_collections_count: cols.length,
           collections: cols.map((c) => ({ id: c.id, name: c.name, count: c.items?.length ?? 0 })),
-          items: wl.items,
+          items: items.slice(0,100),
+          entries_counted:items.length,
+          counts_complete:items.length===wl.total,
+          total_recorded_non_movie_episodes:items.filter(i=>i.anime_format.toUpperCase()!=='MOVIE').reduce((n,i)=>n+i.episodes_completed,0),
         };
       }),
   );
@@ -402,12 +434,14 @@ export function registerAniDashTools(
     async ({ anime_id, limit, offset }) =>
       guard('get_watch_progress', 'read_watch_progress', async () => {
         const rows = await store.getWatchProgress(auth.userId, anime_id);
+        const library=hasRequiredScope(auth,'read_watchlists')?await fullWatchlist(store,auth.userId):{items:[]};
+        const byId=new Map(library.items.map(i=>[i.anime_id,i]));
         return {
           status: 'ok',
           total: rows.length,
           limit,
           offset,
-          items: rows.slice(offset, offset + limit),
+          items: rows.slice(offset, offset + limit).map(r=>({...r,mal_id:r.mal_id??byId.get(r.anime_id)?.mal_id??null,total_episodes:r.total_episodes||byId.get(r.anime_id)?.total_episodes||0})),
           ...(rows.length === 0
             ? { note: 'No watch progress records are synced to AniDash Cloud yet.' }
             : {}),
@@ -715,21 +749,23 @@ export function registerAniDashTools(
     'get_anime_arcs',
     'Get verified story arcs with future arc names redacted under Spoiler Shield.',
     { anime_id: z.string().min(1) },
-    READ_ONLY_LOCAL,
+    READ_ONLY_EXTERNAL,
     async ({ anime_id }) =>
       guard('get_anime_arcs', null, async () => {
-        const [rows, skipped, prefs] = await Promise.all([
+        const [rows, skipped, prefs, arcData] = await Promise.all([
           store.getWatchProgress(auth.userId, anime_id),
           store.getSkippedFillers(auth.userId, anime_id),
           store.getUserPreferences(auth.userId),
+          metadata.getArcs&&Number.isSafeInteger(Number(anime_id))&&Number(anime_id)>0?metadata.getArcs(Number(anime_id)):Promise.resolve(null),
         ]);
         const boundary = computeSpoilerBoundary({
           animeId: anime_id,
           progressRows: rows,
           skippedFillers: skipped,
           preferences: prefs,
+          arcs:arcData??undefined,
         });
-        const arcs: Array<{ title: string; start_episode: number; end_episode: number }> = [];
+        const arcs=arcData??[];
         if (arcs.length === 0) {
           return {
             status: 'unknown',
@@ -738,7 +774,7 @@ export function registerAniDashTools(
             message: 'Verified server-side arc boundaries are not available for this anime from the connected metadata source.',
           };
         }
-        return { status: 'ok', anime_id, spoiler_boundary: boundary, arcs: applySpoilerFilterToArcs(arcs, boundary) };
+        return { status: 'ok', anime_id, source:'FillerLists (CC BY-SA 4.0, https://fillerlists.com/data)', spoiler_boundary: boundary, arcs: applySpoilerFilterToArcs(arcs, boundary) };
       }),
   );
 
@@ -751,6 +787,7 @@ export function registerAniDashTools(
       guard('get_season_information', null, async () => {
         const res = await metadata.getAnimeDetails(anilist_id);
         if (!res.ok) return { status: 'unavailable', error_code: res.error_code, anilist_id, message: res.message };
+        if(res.data.relations_verified===false) return {status:'unavailable',anilist_id,source:res.source,message:'Basic metadata is available, but season relations are not verified.'};
         const seasons = res.data.relations.filter((r) =>
           ['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY', 'ALTERNATIVE'].includes(r.relation_type),
         );
@@ -761,6 +798,8 @@ export function registerAniDashTools(
           format: res.data.format,
           episodes: res.data.episodes,
           related_seasons: seasons,
+          source:res.source,
+          relation_coverage:res.data.relations_partial?'partial':'verified_provider',
         };
       }),
   );
@@ -776,7 +815,8 @@ export function registerAniDashTools(
     async ({ anime_id, mal_id }) =>
       guard('get_filler_episodes', null, async () => {
         const userSkipped = await store.getSkippedFillers(auth.userId, anime_id);
-        const episodes = await metadata.getEpisodes(mal_id ?? null, null);
+        const numericId=Number(anime_id);
+        const episodes = await metadata.getEpisodes(mal_id ?? null, Number.isSafeInteger(numericId)&&numericId>0?numericId:null);
         if (!episodes) {
           return {
             status: 'unknown',
@@ -786,8 +826,11 @@ export function registerAniDashTools(
           };
         }
         return {
-          status: 'ok',
+          status: episodes.every(e=>e.is_filler!==null)?'ok':episodes.some(e=>e.is_filler!==null)?'partial':'unknown',
           anime_id,
+          classification_sources:[...new Set(episodes.map(e=>e.classification_source).filter(Boolean))],
+          verified_episode_count:episodes.filter(e=>e.is_filler!==null).length,
+          total_metadata_episodes:episodes.length,
           verified_filler_episodes: episodes.filter((e) => e.is_filler === true).map((e) => e.episode_number),
           user_skipped_fillers: userSkipped.map((s) => s.episode_number),
         };
@@ -838,12 +881,15 @@ export function registerAniDashTools(
       guard('get_movie_watch_order', null, async () => {
         const res = await metadata.getAnimeDetails(anilist_id);
         if (!res.ok) return { status: 'unavailable', error_code: res.error_code, anilist_id, message: res.message };
+        if(res.data.relations_verified===false) return {status:'unavailable',anilist_id,source:res.source,message:'Basic metadata is available, but movie relations are not verified.'};
         const movies = res.data.relations.filter((r) => r.format === 'MOVIE');
         return {
           status: 'ok',
           anilist_id,
           title: res.data.title,
           movies,
+          source:res.source,
+          relation_coverage:res.data.relations_partial?'partial':'verified_provider',
           placement_note:
             movies.length > 0
               ? 'Exact episode insertion points are only reported when verified.'
@@ -863,7 +909,7 @@ export function registerAniDashTools(
         if (!schedule) {
           return { status: 'unavailable', message: 'Release schedule is temporarily unavailable.' };
         }
-        return { status: 'ok', window: day ?? 'upcoming_week', count: schedule.length, schedule };
+        return { status: schedule.some(s=>s.coverage==='partial')?'partial':'ok', window: day ?? 'upcoming_week', count: schedule.length, schedule, ...(schedule.some(s=>s.coverage==='partial')?{note:'Partial sample of currently airing titles; not a complete release calendar.'}:{}) };
       }),
   );
 
@@ -896,12 +942,14 @@ export function registerAniDashTools(
     READ_ONLY_LOCAL,
     async () =>
       guard('get_watch_statistics', 'read_statistics', async () => {
-        const [watchlist, history, skipped, prefs] = await Promise.all([
-          store.getWatchlist(auth.userId, { limit: 100, offset: 0 }),
+        const [watchlist, history, skipped, prefs, progress] = await Promise.all([
+          fullWatchlist(store,auth.userId),
           store.getWatchHistory(auth.userId, { limit: 100, offset: 0 }),
           store.getSkippedFillers(auth.userId),
           store.getUserPreferences(auth.userId),
+          store.getWatchProgress(auth.userId),
         ]);
+        watchlist.items=reconcileWatchlist(watchlist.items,progress);
         const watchedNonFiller = history.items.filter(
           (h) => (h.status === 'watched' || h.status === 'manually_marked') && !h.is_filler,
         );
@@ -919,9 +967,13 @@ export function registerAniDashTools(
           rewatching: watchlist.items.filter((i) => i.list_status === 'rewatching').length,
           planning: watchlist.items.filter((i) => i.list_status === 'planning').length,
           skipped_fillers_count: skipped.length,
-          recent_non_filler_episodes_watched: watchedNonFiller.length,
-          total_watch_time_seconds: prefs ? prefs.total_watch_time_sec : null,
-          total_watch_time_hours: prefs ? Number((prefs.total_watch_time_sec / 3600).toFixed(2)) : null,
+          recent_non_filler_episodes_watched: history.total===0?null:watchedNonFiller.length,
+          recorded_non_movie_episodes_completed:watchlist.items.filter(i=>i.anime_format.toUpperCase()!=='MOVIE').reduce((n,i)=>n+i.episodes_completed,0),
+          recorded_episode_count_basis:'library progress; not individually verified watch events',
+          library_counts_complete:watchlist.items.length===watchlist.total,
+          watch_history_records:history.total,
+          total_watch_time_seconds: prefs&&prefs.total_watch_time_sec>0 ? prefs.total_watch_time_sec : null,
+          total_watch_time_hours: prefs&&prefs.total_watch_time_sec>0 ? Number((prefs.total_watch_time_sec / 3600).toFixed(2)) : null,
         };
       }),
   );
@@ -934,8 +986,8 @@ export function registerAniDashTools(
     async () =>
       guard('get_total_watch_time', 'read_statistics', async () => {
         const prefs = await store.getUserPreferences(auth.userId);
-        if (!prefs) {
-          return { status: 'unavailable', message: 'Watch time has not been synced yet.' };
+        if (!prefs || prefs.total_watch_time_sec<=0) {
+          return { status: 'unavailable', message: 'Verified watch time has not been synced yet.' };
         }
         const totalSec = prefs.total_watch_time_sec;
         return {
@@ -998,8 +1050,8 @@ export function registerAniDashTools(
         return {
           status: 'ok',
           ...computePeriodStats(items, 365),
-          lifetime_watch_time_seconds: prefs ? prefs.total_watch_time_sec : null,
-          lifetime_watch_time_hours: prefs ? Number((prefs.total_watch_time_sec / 3600).toFixed(2)) : null,
+          lifetime_watch_time_seconds: prefs&&prefs.total_watch_time_sec>0 ? prefs.total_watch_time_sec : null,
+          lifetime_watch_time_hours: prefs&&prefs.total_watch_time_sec>0 ? Number((prefs.total_watch_time_sec / 3600).toFixed(2)) : null,
         };
       }),
   );
@@ -1181,6 +1233,9 @@ export function registerAniDashTools(
         let unmatchedCount = 0;
         let conflictCount = 0;
 
+        const knownByMal=new Map([...existingById.values()].filter(i=>i.mal_id!==null).map(i=>[i.mal_id,i]));
+        const queryKeys=[...new Set(items.filter(i=>!i.anilist_id&&!(i.mal_id&&knownByMal.has(i.mal_id))).map(i=>i.title))].slice(0,5);
+        const resolved=new Map(await Promise.all(queryKeys.map(async title=>[title,await metadata.searchAnime(title,5)] as const)));
         for (const item of items) {
           let matchType: 'exact' | 'ambiguous' | 'unmatched' | 'metadata_error' = 'unmatched';
           let candidates: Array<{
@@ -1190,10 +1245,16 @@ export function registerAniDashTools(
             format: string | null;
             episodes: number | null;
           }> = [];
-          let canonicalId: string | null = item.anilist_id ? String(item.anilist_id) : null;
+          const known=item.mal_id?knownByMal.get(item.mal_id):undefined;
+          let canonicalId: string | null = item.anilist_id ? String(item.anilist_id) : known?.anime_id??null;
 
           if (!canonicalId) {
-            const search = await metadata.searchAnime(item.title, 5);
+            const search = resolved.get(item.title);
+            if(!search){
+              unmatchedCount++;
+              preview.push({input_title:item.title,match_status:'metadata_error',error_code:'batch_limit',proposed_action:'retry_in_next_batch'});
+              continue;
+            }
             if (!search.ok) {
               matchType = 'metadata_error';
               unmatchedCount++;
@@ -1214,13 +1275,14 @@ export function registerAniDashTools(
               format: m.format,
               episodes: m.episodes,
             }));
-            const exact = search.data.find((m) => {
+            const exactMatches = search.data.filter((m) => {
               const titleMatches =
                 normalizeTitle(m.title) === wanted ||
                 (m.english_title ? normalizeTitle(m.english_title) === wanted : false);
               if (!titleMatches) return false;
               return wantedFormat ? (m.format?.toUpperCase() === wantedFormat) : true;
             });
+            const exact=exactMatches.length===1?exactMatches[0]:undefined;
             if (exact && (exact.anilist_id || exact.mal_id)) {
               matchType = 'exact';
               canonicalId = exact.anilist_id ? String(exact.anilist_id) : `mal_${exact.mal_id}`;
@@ -1241,7 +1303,7 @@ export function registerAniDashTools(
             const candidate = candidates.find(c => String(c.anilist_id) === canonicalId || `mal_${c.mal_id}` === canonicalId);
             approvedItems.push({
               anime_id: canonicalId, anime_title: item.title,
-              anilist_id: item.anilist_id ?? candidate?.anilist_id ?? undefined,
+              anilist_id: item.anilist_id ?? candidate?.anilist_id ?? known?.anilist_id ?? undefined,
               mal_id: item.mal_id ?? candidate?.mal_id ?? undefined,
               anime_format: item.format ?? candidate?.format ?? 'TV',
               season_number: item.season_number,

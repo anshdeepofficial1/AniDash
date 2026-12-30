@@ -104,6 +104,7 @@ export interface EpisodeInfoItem {
   aired_at: string | null;
   is_filler: boolean | null;
   is_mixed: boolean | null;
+  classification_source?: string;
 }
 
 export function applySpoilerFilterToEpisode(
@@ -124,6 +125,7 @@ export function applySpoilerFilterToEpisode(
     aired_at: episode.aired_at,
     is_filler: episode.is_filler,
     is_mixed: episode.is_mixed,
+    classification_source:episode.classification_source,
     spoiler_redacted: true,
   };
 }

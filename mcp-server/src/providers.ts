@@ -1,6 +1,6 @@
 import { EpisodeInfoItem } from './spoiler';
 import { Env } from './types';
-import { withTimeout } from './security';
+
 
 export interface AnimeSummary {
   anilist_id: number | null;
@@ -16,9 +16,12 @@ export interface AnimeSummary {
   description: string | null;
   cover_image: string | null;
   next_airing_episode: { episode: number; airing_at: string } | null;
+  relations_verified?: boolean;
+  relations_partial?: boolean;
   relations: Array<{
     relation_type: string;
-    anilist_id: number;
+    anilist_id: number | null;
+    kitsu_id?: number;
     title: string;
     format: string | null;
     episodes: number | null;
@@ -39,9 +42,22 @@ export interface MetadataProvider {
   searchAnime(query: string, limit: number): Promise<MetadataResult<AnimeSummary[]>>;
   getAnimeDetails(anilistId: number): Promise<MetadataResult<AnimeSummary>>;
   getEpisodes(malId: number | null, anilistId: number | null): Promise<EpisodeInfoItem[] | null>;
-  getReleaseSchedule(day?: string): Promise<Array<{ anilist_id: number; title: string; episode: number; airing_at: string }> | null>;
+  getArcs?(anilistId:number):Promise<Array<{title:string;start_episode:number;end_episode:number}>|null>;
+  getReleaseSchedule(day?: string): Promise<ScheduleItem[] | null>;
 }
 
+type ScheduleItem = { anilist_id:number;title:string;episode:number;airing_at:string;source?:string;coverage?:'partial' };
+interface ZipData {
+  titles?:Record<string,string>;
+  mappings?:{anilist_id?:number;mal_id?:number;kitsu_id?:number;type?:string;thetvdb_id?:number};
+  episodeCount?:number;
+  images?:Array<{coverType?:string;url?:string}>;
+  episodes?:Record<string,{title?:{en?:string};summary?:string;image?:string;airDateUtc?:string}>;
+}
+interface KitsuEntry {
+ id?:string;
+ attributes?: {canonicalTitle?:string;titles?:{en?:string;ja_jp?:string};subtype?:string;status?:string;episodeCount?:number;averageRating?:string;synopsis?:string;posterImage?:{large?:string;medium?:string}};
+}
 const ANIDASH_UA = 'AniDash-AI-Connect/2.0 (+https://anidashweb.vercel.app)';
 
 const ANILIST_SEARCH_QUERY = `
@@ -100,52 +116,117 @@ export class PublicAnimeMetadataProvider implements MetadataProvider {
     this.jikanUrl = (env.JIKAN_API_URL ?? 'https://api.jikan.moe/v4').replace(/\/+$/, '');
     this.anizipUrl = (env.ANIZIP_API_URL ?? 'https://api.ani.zip').replace(/\/+$/, '');
     this.kitsuUrl = (env.KITSU_API_URL ?? 'https://kitsu.io/api/edge').replace(/\/+$/, '');
-    this.timeoutMs = Number(env.REQUEST_TIMEOUT_MS ?? 8000);
+    this.timeoutMs = Math.min(4000, Math.max(500, Number(env.REQUEST_TIMEOUT_MS ?? 10000) / 2.5 || 4000));
   }
 
-  private async postAnilist<T>(
-    query: string,
-    variables: Record<string, unknown>,
-  ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
-    const attempt = async (): Promise<{ ok: true; data: T } | { ok: false; status?: number; error: string }> => {
-      try {
-        const res = await withTimeout(
-          fetch(this.anilistUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-              'User-Agent': ANIDASH_UA,
-            },
-            body: JSON.stringify({ query, variables }),
-          }),
-          this.timeoutMs,
-          'AniList query',
-        );
-        if (!res.ok) {
-          return { ok: false, status: res.status, error: `anilist:http_${res.status}` };
-        }
-        const json = (await res.json()) as { data?: T; errors?: Array<{ message?: string }> };
-        if (json.errors && json.errors.length > 0 && !json.data) {
-          return { ok: false, error: `anilist:graphql_${json.errors[0]?.message ?? 'error'}` };
-        }
-        if (!json.data) {
-          return { ok: false, error: 'anilist:empty_data' };
-        }
-        return { ok: true, data: json.data };
-      } catch (err) {
-        return { ok: false, error: `anilist:${err instanceof Error ? err.message : 'network_error'}` };
-      }
-    };
+  private async json<T>(url: string, init: RequestInit = {}, label = 'metadata'): Promise<T> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const res = await fetch(url, { ...init, signal: controller.signal, headers: {
+        Accept: 'application/json', 'User-Agent': ANIDASH_UA, ...init.headers
+      }});
+      if (!res.ok) throw new Error(label + ':http_' + res.status);
+      return await res.json() as T;
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error(label + ':timeout');
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
 
-    const first = await attempt();
-    if (first.ok) return first;
-    if (first.status === 429) {
-      const retry = await attempt();
-      if (retry.ok) return retry;
-      return { ok: false, error: retry.error };
+  private async postAnilist<T>(query: string, variables: Record<string, unknown>):
+    Promise<{ok:true;data:T}|{ok:false;error:string}> {
+    try {
+      const response = await this.json<{data?:T;errors?:unknown[]}>(this.anilistUrl, {
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})
+      }, 'anilist');
+      if (!response.data || response.errors?.length) return {ok:false,error:'anilist:invalid_response'};
+      return {ok:true,data:response.data};
+    } catch (err) { return {ok:false,error:err instanceof Error ? err.message : 'anilist:network_error'}; }
+  }
+
+  private async mapping(idType: 'anilist_id'|'mal_id'|'kitsu_id', id:number):Promise<ZipData|null> {
+    try {
+      const z = await this.json<ZipData>(`${this.anizipUrl}/mappings?${idType}=${id}`,{},'ani_zip');
+      return z.mappings?.[idType] === id ? z : null;
+    } catch { return null; }
+  }
+
+  private async fillerData(zip:ZipData|null):Promise<Array<{n:number;type:string;arc?:string}>|null>{
+    const tvdb=Number(zip?.mappings?.thetvdb_id);
+    if(!zip||zip.mappings?.type!=='TV'||!Number.isSafeInteger(tvdb)||tvdb<=0)return null;
+    const norm=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+    // Match both a stable external ID and a title to avoid classifying split seasons as another series.
+    try{
+      const list=await this.json<{shows?:Array<{show:string;name:string;ids?:{tvdb?:number}}> }>(`https://fillerlists.com/api/v1/shows?tvdb=${tvdb}`,{},'fillerlists');
+      const names=Object.values(zip.titles??{}).map(norm).filter(Boolean);
+      const matches=(list.shows??[]).filter(show=>Number(show.ids?.tvdb)===tvdb&&names.includes(norm(show.name)));
+      if(matches.length!==1||!matches[0]||!/^[a-z0-9-]+$/.test(matches[0].show))return null;
+      const show=matches[0].show;
+      const result=await this.json<{show?:string;ids?:{tvdb?:number};episodes?:Array<{n:number;type:string;arc?:string}>}>(`https://fillerlists.com/data/${show}.json`,{},'fillerlists');
+      if(result.show!==show||Number(result.ids?.tvdb)!==tvdb||!Array.isArray(result.episodes))return null;
+      return result.episodes.filter(e=>Number.isSafeInteger(e.n)&&e.n>0&&['canon','mixed','anime-canon','filler'].includes(e.type));
+    }catch{return null;}
+  }
+
+  async getArcs(anilistId:number):Promise<Array<{title:string;start_episode:number;end_episode:number}>|null>{
+    const data=await this.fillerData(await this.mapping('anilist_id',anilistId));
+    if(!data)return null;
+    const arcs:Array<{title:string;start_episode:number;end_episode:number}>=[];
+    for(const episode of [...data].sort((a,b)=>a.n-b.n)){
+      if(!episode.arc)continue;
+      const last=arcs[arcs.length-1];
+      if(last&&last.title===episode.arc&&last.end_episode===episode.n-1)last.end_episode=episode.n;
+      else arcs.push({title:episode.arc,start_episode:episode.n,end_episode:episode.n});
     }
-    return { ok: false, error: first.error };
+    return arcs.length?arcs:null;
+  }
+
+  private mapZip(z:ZipData):AnimeSummary {
+    return {
+      anilist_id:z.mappings?.anilist_id ?? null,mal_id:z.mappings?.mal_id ?? null,
+      title:z.titles?.en ?? z.titles?.['x-jat'] ?? z.titles?.ja ?? 'Unknown Anime',
+      english_title:z.titles?.en ?? null,native_title:z.titles?.ja ?? null,
+      format:z.mappings?.type ?? null,status:null,episodes:typeof z.episodeCount==='number' ? z.episodeCount : null,
+      average_score:null,genres:[],description:null,cover_image:z.images?.find(x=>x.coverType==='Poster')?.url ?? null,
+      next_airing_episode:null,relations:[],recommendations:[],relations_verified:false,
+    };
+  }
+
+  private async kitsuRelations(id:number):Promise<{relations:AnimeSummary['relations'];partial:boolean}|null>{
+    try{
+      type Rel={attributes?:{role?:string};relationships?:{destination?:{data?:{type?:string;id?:string}}}};
+      const r=await this.json<{data?:Rel[];included?:Array<KitsuEntry&{type?:string}>;links?:{next?:string}}>(
+        `${this.kitsuUrl}/anime/${id}/media-relationships?include=destination&page[limit]=20`,{headers:{Accept:'application/vnd.api+json'}},'kitsu_relations');
+      if(!Array.isArray(r.data))return null;
+      const included=new Map((r.included??[]).filter(x=>x.type==='anime').map(x=>[x.id,x]));
+      const relations:AnimeSummary['relations']=[];
+      for(const row of r.data){
+        const dest=row.relationships?.destination?.data;
+        if(dest?.type!=='anime')continue;
+        const entry=included.get(dest.id);
+        if(!entry||!row.attributes?.role)continue;
+        const item=this.mapKitsu(entry);
+        const kitsuId=Number(dest.id);
+        if(!Number.isSafeInteger(kitsuId)||kitsuId<=0)continue;
+        relations.push({relation_type:row.attributes.role.replace(/-/g,'_').toUpperCase(),anilist_id:null,kitsu_id:kitsuId,title:item.title,format:item.format,episodes:item.episodes});
+      }
+      return {relations,partial:Boolean(r.links?.next)||r.data.some(row=>row.relationships?.destination?.data?.type==='anime'&&!included.has(row.relationships.destination.data.id))};
+    }catch{return null;}
+  }
+
+  private mapKitsu(entry:KitsuEntry):AnimeSummary {
+    const a = entry.attributes ?? {};
+    const rating = Number(a.averageRating);
+    return {
+      anilist_id:null,mal_id:null,title:a.titles?.en ?? a.canonicalTitle ?? 'Unknown Anime',
+      english_title:a.titles?.en ?? null,native_title:a.titles?.ja_jp ?? null,
+      format:a.subtype?.toUpperCase() ?? null,status:a.status?.toUpperCase() ?? null,
+      episodes:typeof a.episodeCount==='number' ? a.episodeCount : null,
+      average_score:a.averageRating && Number.isFinite(rating) ? Math.round(rating) : null,
+      genres:[],description:a.synopsis ?? null,cover_image:a.posterImage?.large ?? a.posterImage?.medium ?? null,
+      next_airing_episode:null,relations:[],recommendations:[],relations_verified:false,
+    };
   }
 
   private mapMedia(m: Record<string, unknown>): AnimeSummary {
@@ -171,6 +252,7 @@ export class PublicAnimeMetadataProvider implements MetadataProvider {
       next_airing_episode: nextAir
         ? { episode: nextAir.episode, airing_at: new Date(nextAir.airingAt * 1000).toISOString() }
         : null,
+      relations_verified: true,
       relations: relationsEdges.map((edge) => {
         const nt = (edge.node.title ?? {}) as Record<string, string | null>;
         return {
@@ -223,217 +305,92 @@ export class PublicAnimeMetadataProvider implements MetadataProvider {
     };
   }
 
-  async searchAnime(query: string, limit: number): Promise<MetadataResult<AnimeSummary[]>> {
-    const capped = Math.min(Math.max(limit, 1), 25);
-    const errors: string[] = [];
-
-    // 1. Primary: AniList GraphQL
-    const ani = await this.postAnilist<{ Page?: { media?: Array<Record<string, unknown>> } }>(
-      ANILIST_SEARCH_QUERY,
-      { search: query, perPage: capped },
-    );
-    if (ani.ok) {
-      const list = (ani.data.Page?.media ?? []).map((m) => this.mapMedia(m));
-      return { ok: true, data: list, source: 'anilist' };
+  async searchAnime(query:string,limit:number):Promise<MetadataResult<AnimeSummary[]>> {
+    const capped=Math.min(Math.max(limit,1),20);
+    const [ani,jikan,kitsu]=await Promise.allSettled([
+      this.postAnilist<{Page?:{media?:Array<Record<string,unknown>>}}>(ANILIST_SEARCH_QUERY,{search:query,perPage:capped}),
+      this.json<{data?:Array<Record<string,unknown>>}>(`${this.jikanUrl}/anime?q=${encodeURIComponent(query)}&limit=${capped}&sfw=true`,{},'jikan'),
+      this.json<{data?:KitsuEntry[]}>(`${this.kitsuUrl}/anime?filter[text]=${encodeURIComponent(query)}&page[limit]=${capped}`,{headers:{Accept:'application/vnd.api+json'}},'kitsu')
+    ]);
+    if(ani.status==='fulfilled' && ani.value.ok && Array.isArray(ani.value.data.Page?.media)) {
+      const data=ani.value.data.Page.media.map(m=>this.mapMedia(m));
+      if(data.length) return {ok:true,data,source:'anilist'};
+      if(jikan.status!=='fulfilled' && kitsu.status!=='fulfilled') return {ok:true,data,source:'anilist'};
     }
-    errors.push(ani.error);
-
-    // 2. Fallback: Jikan v4 (MAL)
-    try {
-      const res = await withTimeout(
-        fetch(`${this.jikanUrl}/anime?q=${encodeURIComponent(query)}&limit=${capped}&sfw`, {
-          headers: { Accept: 'application/json', 'User-Agent': ANIDASH_UA },
-        }),
-        this.timeoutMs,
-        'Jikan search',
-      );
-      if (res.ok) {
-        const json = (await res.json()) as { data?: Array<Record<string, unknown>> };
-        return {
-          ok: true,
-          data: (json.data ?? []).map((item) => this.mapJikanAnime(item)),
-          source: 'jikan',
-        };
-      }
-      errors.push(`jikan:http_${res.status}`);
-    } catch (err) {
-      errors.push(`jikan:${err instanceof Error ? err.message : 'network_error'}`);
+    const candidates = jikan.status==='fulfilled' && Array.isArray(jikan.value.data) && jikan.value.data.length
+      ? jikan.value.data.map(x=>({item:this.mapJikanAnime(x),id:Number(x.mal_id),type:'mal_id' as const}))
+      : kitsu.status==='fulfilled' && Array.isArray(kitsu.value.data)
+      ? kitsu.value.data.map(x=>({item:this.mapKitsu(x),id:Number(x.id),type:'kitsu_id' as const}))
+      : [];
+    if(candidates.length){
+      // Limit secondary mapping work; only verified cross-provider IDs are populated.
+      const data=await Promise.all(candidates.map(async ({item,id,type},index)=>{
+        const zip=index<5 && Number.isSafeInteger(id) && id>0 ? await this.mapping(type,id):null;
+        return zip ? {...item,anilist_id:zip.mappings?.anilist_id??null,mal_id:zip.mappings?.mal_id??item.mal_id,format:zip.mappings?.type??item.format} : item;
+      }));
+      return {ok:true,data,source:candidates[0]?.type==='mal_id'?'jikan':'kitsu'};
     }
-
-    // 3. Fallback: Kitsu Edge API
-    try {
-      const res = await withTimeout(
-        fetch(`${this.kitsuUrl}/anime?filter[text]=${encodeURIComponent(query)}&page[limit]=${capped}`, {
-          headers: { Accept: 'application/vnd.api+json', 'User-Agent': ANIDASH_UA },
-        }),
-        this.timeoutMs,
-        'Kitsu search',
-      );
-      if (res.ok) {
-        const json = (await res.json()) as {
-          data?: Array<{
-            attributes?: {
-              canonicalTitle?: string;
-              titles?: { en?: string; ja_jp?: string };
-              subtype?: string;
-              status?: string;
-              episodeCount?: number | null;
-              averageRating?: string | null;
-              synopsis?: string | null;
-              posterImage?: { large?: string; medium?: string };
-            };
-          }>;
-        };
-        const mapped: AnimeSummary[] = (json.data ?? []).map((entry) => {
-          const a = entry.attributes ?? {};
-          const rating = a.averageRating ? Math.round(Number(a.averageRating)) : null;
-          return {
-            anilist_id: null,
-            mal_id: null,
-            title: a.titles?.en ?? a.canonicalTitle ?? 'Unknown Anime',
-            english_title: a.titles?.en ?? null,
-            native_title: a.titles?.ja_jp ?? null,
-            format: a.subtype ? a.subtype.toUpperCase() : null,
-            status: a.status ? a.status.toUpperCase() : null,
-            episodes: typeof a.episodeCount === 'number' ? a.episodeCount : null,
-            average_score: rating !== null && Number.isFinite(rating) ? rating : null,
-            genres: [],
-            description: a.synopsis ?? null,
-            cover_image: a.posterImage?.large ?? a.posterImage?.medium ?? null,
-            next_airing_episode: null,
-            relations: [],
-            recommendations: [],
-          };
-        });
-        return { ok: true, data: mapped, source: 'kitsu' };
-      }
-      errors.push(`kitsu:http_${res.status}`);
-    } catch (err) {
-      errors.push(`kitsu:${err instanceof Error ? err.message : 'network_error'}`);
-    }
-
-    return {
-      ok: false,
-      error_code: 'metadata_upstream_error',
-      message: 'All configured anime metadata providers failed or timed out. This is an upstream error, not an empty search result.',
-      upstream_errors: errors,
-    };
+    if((ani.status==='fulfilled'&&ani.value.ok&&Array.isArray(ani.value.data.Page?.media)) ||
+       (jikan.status==='fulfilled'&&Array.isArray(jikan.value.data)) ||
+       (kitsu.status==='fulfilled'&&Array.isArray(kitsu.value.data)))
+      return {ok:true,data:[],source:'available_provider'};
+    return {ok:false,error_code:'metadata_upstream_error',message:'All metadata providers failed or timed out.',upstream_errors:[
+      ani.status==='fulfilled'&&!ani.value.ok?ani.value.error:'anilist:unavailable',
+      jikan.status==='rejected'?String(jikan.reason):'jikan:invalid_response',
+      kitsu.status==='rejected'?String(kitsu.reason):'kitsu:invalid_response'
+    ]};
   }
 
-  async getAnimeDetails(anilistId: number): Promise<MetadataResult<AnimeSummary>> {
-    const errors: string[] = [];
-    const ani = await this.postAnilist<{ Media?: Record<string, unknown> }>(
-      ANILIST_DETAILS_QUERY,
-      { id: anilistId },
-    );
-    if (ani.ok) {
-      if (!ani.data.Media) {
-        return {
-          ok: false,
-          error_code: 'not_found',
-          message: `No anime found for AniList ID ${anilistId}.`,
-          upstream_errors: [],
-        };
+  async getAnimeDetails(anilistId:number):Promise<MetadataResult<AnimeSummary>> {
+    const [ani,zip]=await Promise.all([
+      this.postAnilist<{Media?:Record<string,unknown>}>(ANILIST_DETAILS_QUERY,{id:anilistId}),
+      this.mapping('anilist_id',anilistId)
+    ]);
+    if(ani.ok&&ani.data.Media) return {ok:true,data:this.mapMedia(ani.data.Media),source:'anilist'};
+    if(zip){
+      const base=this.mapZip(zip);
+      const kitsuId=zip.mappings?.kitsu_id;
+      if(kitsuId){
+        try{
+          const [result,relations]=await Promise.all([this.json<{data?:KitsuEntry}>(`${this.kitsuUrl}/anime/${kitsuId}`,{headers:{Accept:'application/vnd.api+json'}},'kitsu'),this.kitsuRelations(kitsuId)]);
+          if(result.data && Number(result.data.id)===kitsuId){
+            const enriched=this.mapKitsu(result.data);
+            return {ok:true,data:{...enriched,anilist_id:base.anilist_id,mal_id:base.mal_id,format:base.format??enriched.format,episodes:enriched.episodes??base.episodes,cover_image:enriched.cover_image??base.cover_image,relations:relations?.relations??[],relations_verified:relations!==null,relations_partial:relations?.partial??true},source:'ani_zip+kitsu'};
+          }
+        }catch{}
       }
-      return { ok: true, data: this.mapMedia(ani.data.Media), source: 'anilist' };
+      return {ok:true,data:base,source:'ani_zip'};
     }
-    errors.push(ani.error);
-
-    return {
-      ok: false,
-      error_code: 'metadata_upstream_error',
-      message: 'Anime metadata provider failed or timed out.',
-      upstream_errors: errors,
-    };
+    return {ok:false,error_code:ani.ok?'not_found':'metadata_upstream_error',message:'Verified anime metadata is unavailable.',upstream_errors:[ani.ok?'anilist:not_found':ani.error,'ani_zip:unavailable']};
   }
 
-  async getEpisodes(malId: number | null, anilistId: number | null): Promise<EpisodeInfoItem[] | null> {
-    if (malId !== null) {
-      try {
-        const res = await withTimeout(
-          fetch(`${this.jikanUrl}/anime/${malId}/episodes`, {
-            headers: { Accept: 'application/json', 'User-Agent': ANIDASH_UA },
-          }),
-          this.timeoutMs,
-          'Jikan episodes',
-        );
-        if (res.ok) {
-          const json = (await res.json()) as {
-            data?: Array<{
-              mal_id: number;
-              title?: string | null;
-              aired?: string | null;
-              filler?: boolean;
-              recap?: boolean;
-            }>;
-          };
-          if (Array.isArray(json.data) && json.data.length > 0) {
-            return json.data.map((ep) => ({
-              episode_number: ep.mal_id,
-              title: ep.title ?? null,
-              synopsis: null,
-              thumbnail_url: null,
-              aired_at: ep.aired ?? null,
-              is_filler: typeof ep.filler === 'boolean' ? ep.filler : null,
-              is_mixed: null,
-            }));
-          }
-        }
-      } catch {
-        // Fallback to Ani-Zip below.
-      }
+  async getEpisodes(malId:number|null,anilistId:number|null):Promise<EpisodeInfoItem[]|null> {
+    const zip = anilistId!==null ? await this.mapping('anilist_id',anilistId) : malId!==null ? await this.mapping('mal_id',malId) : null;
+    const items:EpisodeInfoItem[]=[];
+    for(const [key,ep] of Object.entries(zip?.episodes??{})){
+      const num=Number(key);
+      if(!Number.isSafeInteger(num)||num<=0)continue;
+      items.push({episode_number:num,title:ep.title?.en??null,synopsis:ep.summary??null,thumbnail_url:ep.image??null,aired_at:ep.airDateUtc??null,is_filler:null,is_mixed:null});
     }
-
-    if (anilistId !== null) {
-      try {
-        const res = await withTimeout(
-          fetch(`${this.anizipUrl}/mappings?anilist_id=${anilistId}`, {
-            headers: { Accept: 'application/json', 'User-Agent': ANIDASH_UA },
-          }),
-          this.timeoutMs,
-          'Ani-Zip mappings',
-        );
-        if (res.ok) {
-          const json = (await res.json()) as {
-            episodes?: Record<
-              string,
-              {
-                episode?: string;
-                title?: { en?: string };
-                summary?: string;
-                image?: string;
-                airDateUtc?: string;
-              }
-            >;
-          };
-          const eps = json.episodes ?? {};
-          const items: EpisodeInfoItem[] = [];
-          for (const [key, ep] of Object.entries(eps)) {
-            const num = Number(key);
-            if (!Number.isInteger(num) || num <= 0) continue;
-            items.push({
-              episode_number: num,
-              title: ep.title?.en ?? null,
-              synopsis: ep.summary ?? null,
-              thumbnail_url: ep.image ?? null,
-              aired_at: ep.airDateUtc ?? null,
-              is_filler: null,
-              is_mixed: null,
-            });
-          }
-          if (items.length > 0) {
-            return items.sort((a, b) => a.episode_number - b.episode_number);
-          }
-        }
-      } catch {
-        // Explicitly return null (unavailable) rather than fabricating episodes.
-      }
+    const verifiedMal=zip?.mappings?.mal_id??malId;
+    const [classifications,jikan]=await Promise.all([
+      this.fillerData(zip),
+      verifiedMal!==null?this.json<{data?:Array<{mal_id:number;title?:string;aired?:string;filler?:boolean}>}>(`${this.jikanUrl}/anime/${verifiedMal}/episodes`,{},'jikan').catch(()=>null):Promise.resolve(null)
+    ]);
+    const byNumber=new Map(items.map(x=>[x.episode_number,x]));
+    for(const e of jikan?.data??[]){
+      if(!Number.isSafeInteger(e.mal_id)||e.mal_id<=0)continue;
+      const old=byNumber.get(e.mal_id);
+      byNumber.set(e.mal_id,{episode_number:e.mal_id,title:old?.title??e.title??null,synopsis:old?.synopsis??null,thumbnail_url:old?.thumbnail_url??null,aired_at:old?.aired_at??e.aired??null,is_filler:typeof e.filler==='boolean'?e.filler:null,is_mixed:null,classification_source:typeof e.filler==='boolean'?'Jikan':undefined});
     }
-
-    return null;
+    for(const e of classifications??[]){
+      const old=byNumber.get(e.n)??{episode_number:e.n,title:null,synopsis:null,thumbnail_url:null,aired_at:null,is_filler:null,is_mixed:null};
+      byNumber.set(e.n,{...old,is_filler:e.type==='filler',is_mixed:e.type==='mixed',classification_source:'FillerLists (CC BY-SA 4.0, https://fillerlists.com/data)'});
+    }
+    return byNumber.size?[...byNumber.values()].sort((a,b)=>a.episode_number-b.episode_number):null;
   }
 
-  async getReleaseSchedule(day?: string): Promise<Array<{ anilist_id: number; title: string; episode: number; airing_at: string }> | null> {
+  async getReleaseSchedule(day?: string): Promise<ScheduleItem[] | null> {
     const nowSec = Math.floor(Date.now() / 1000);
     const windowDays = day ? 1 : 7;
     const ani = await this.postAnilist<{
@@ -445,9 +402,29 @@ export class PublicAnimeMetadataProvider implements MetadataProvider {
         }>;
       };
     }>(ANILIST_SCHEDULE_QUERY, { from: nowSec, to: nowSec + windowDays * 86400 });
-    if (!ani.ok) return null;
-    const list = ani.data.Page?.airingSchedules;
-    if (!list) return null;
+    if (!ani.ok || !ani.data.Page?.airingSchedules) {
+      // Fallback is an explicitly partial sample of currently airing titles.
+      // Only include exact verified episode timestamps, never extrapolated schedules.
+      try{
+        const current=await this.json<{data?:KitsuEntry[]}>(`${this.kitsuUrl}/anime?filter[status]=current&page[limit]=5`,{headers:{Accept:'application/vnd.api+json'}},'kitsu_airing');
+        const rows=await Promise.all((current.data??[]).slice(0,5).map(async e=>{
+          const id=Number(e.id);
+          if(!Number.isSafeInteger(id)||id<=0)return [];
+          const zip=await this.mapping('kitsu_id',id);
+          if(!zip?.mappings?.anilist_id)return [];
+          const result:ScheduleItem[]=[];
+          for(const [key,episode] of Object.entries(zip.episodes??{})){
+            const n=Number(key),time=Date.parse(episode.airDateUtc??'');
+            if(Number.isSafeInteger(n)&&n>0&&Number.isFinite(time)&&time>=nowSec*1000&&time<(nowSec+windowDays*86400)*1000)
+              result.push({anilist_id:zip.mappings.anilist_id,title:this.mapZip(zip).title,episode:n,airing_at:new Date(time).toISOString(),source:'kitsu+ani_zip',coverage:'partial'});
+          }
+          return result;
+        }));
+        const combined=rows.flat().sort((a,b)=>a.airing_at.localeCompare(b.airing_at));
+        return combined.length?combined:null;
+      }catch{return null;}
+    }
+    const list = ani.data.Page.airingSchedules;
     return list
       .filter((item) => item.media && !item.media.isAdult)
       .map((item) => ({

@@ -73,7 +73,7 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
 
       const mcpPath = getMcpPath(env);
       const publicBase = getPublicBaseUrl(env);
-      const timeoutMs = Number(env.REQUEST_TIMEOUT_MS ?? 10_000);
+      const timeoutMs = Math.max(15_000, Math.min(20_000, Number(env.REQUEST_TIMEOUT_MS ?? 10_000) || 10_000));
 
       if (request.method === 'GET' && (path === '/privacy' || path === '/terms')) {
         return Response.redirect(`https://anidashweb.vercel.app${path}`, 302);
@@ -94,7 +94,7 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
           {
             status: depsFactory || (env.ANIDASH_GUARD && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && (env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY)) ? 'ok' : 'not_configured',
             service: 'anidash-mcp-server',
-            version: '2.0.0',
+            version: '2.1.0',
             transport: 'streamable-http',
             mcp_endpoint: `${publicBase}${mcpPath}`,
           },
@@ -405,7 +405,7 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
         // Stateless per-request MCP server & transport (Cloudflare Workers best practice)
         const server = new McpServer({
           name: 'anidash-ai-connect',
-          version: '2.0.0',
+          version: '2.1.0',
         });
         registerAniDashTools(server, {
           store: deps.store,
