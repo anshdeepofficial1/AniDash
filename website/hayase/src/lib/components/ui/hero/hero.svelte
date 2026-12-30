@@ -1,5 +1,5 @@
 <script lang='ts'>
-  import { Button } from '../button'
+  import { Button } from '../button/index.ts'
 </script>
 
 <div class='flex relative justify-center items-center hero flex-col px-6'>

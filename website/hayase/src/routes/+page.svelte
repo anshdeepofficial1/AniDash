@@ -2,15 +2,15 @@
   import Rocket from 'lucide-svelte/icons/rocket'
   import ListChecks from 'lucide-svelte/icons/list-checks'
   import Link from 'lucide-svelte/icons/link'
-  import { Button } from '$lib/components/ui/button'
-  import { Hero } from '$lib/components/ui/hero'
-  import { Video } from '$lib/components/ui/video'
+  import { Button } from '$lib/components/ui/button/index.ts'
+  import Hero from '$lib/components/ui/hero/hero.svelte'
+  import Video from '$lib/components/ui/video/video.svelte'
   import WindowsSvg from '$lib/components/ui/icons/WindowsSVG.svelte'
   import MacOssvg from '$lib/components/ui/icons/MacOSSVG.svelte'
   import LinuxSvg from '$lib/components/ui/icons/LinuxSVG.svelte'
   import AndroidSvg from '$lib/components/ui/icons/AndroidSVG.svelte'
   import IosSvg from '$lib/components/ui/icons/iOSSVG.svelte'
-  import { FeatureCard as Card } from '$lib/components/ui/features'
+  import Card from '$lib/components/ui/features/card.svelte'
 </script>
 <Hero />
 <div class='w-full max-w-screen-xl mx-auto relative'><Video /></div>

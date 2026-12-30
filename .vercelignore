@@ -25,3 +25,9 @@ windows/
 !website/assets/**
 !website/.well-known/
 !website/.well-known/**
+
+# Hayase-derived SvelteKit website component sources must be included.
+!website/hayase/
+!website/hayase/src/
+!website/hayase/src/lib/
+!website/hayase/src/lib/**
