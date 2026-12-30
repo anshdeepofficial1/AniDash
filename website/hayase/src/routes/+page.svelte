@@ -225,7 +225,7 @@
 <style>
   @media(max-width:640px){.glow{display:none}}
   .glow {
-    background-image: radial-gradient(circle farthest-side,rgba(255,0,182,.15),hsla(0,0%,100%,0));
+    background-image: radial-gradient(circle farthest-side,rgba(255,255,255,.075),hsla(0,0%,100%,0));
   }
   .glow.left-0 {
     transform: translate(-70%, -20%);
@@ -243,14 +243,14 @@
   }
 
   .go-choices { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:28px auto 24px }
-  .go-choices button,.go-viewer button { background:#171717; border:1px solid #343434; color:#e4e4e7; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:700; line-height:20px }
+  .go-choices button,.go-viewer button { background:#171717; border:1px solid #343434; color:#e5e5e5; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:700; line-height:20px }
   .go-choices button:hover,.go-viewer button:hover { background:#303030 }
   .go-choices button[aria-pressed="true"] { background:#fafafa; border-color:#fafafa; color:#0a0a0a }
   .go-shot { position:relative; display:block; overflow:hidden; border-radius:10px; border:1px solid #333; cursor:zoom-in }
   .go-shot:hover { border-color:#777 }
   .go-shot span { position:absolute; right:12px; bottom:12px; padding:5px 10px; background:#111d; color:white; border:1px solid #ffffff35; border-radius:6px }
   .go-shot img { width:100%; aspect-ratio:5/3; height:auto }
-  .go-viewer { position:fixed; margin:auto; max-width:96vw; max-height:95dvh; border:1px solid #444; border-radius:12px; color:white; background:#101012; padding:12px }
+  .go-viewer { position:fixed; margin:auto; max-width:96vw; max-height:95dvh; border:1px solid #444; border-radius:12px; color:white; background:#111111; padding:12px }
   .go-viewer::backdrop { background:#000d; backdrop-filter:blur(8px) }
   .go-viewer img { width:auto; max-height:calc(95dvh - 85px); object-fit:contain; border-radius:8px }
   .go-viewer form { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 0 8px 4px; font-weight:700 }
