@@ -18,7 +18,6 @@ import {
 import { consentPage } from './consent.mjs';
 import { MetadataProvider, PublicAnimeMetadataProvider } from './providers';
 import {
-  SlidingWindowRateLimiter,
   generateOpaqueToken,
   sha256Hex,
   withTimeout,
@@ -55,11 +54,10 @@ function jsonResponse(
 export interface ServerDeps {
   store: DataStore;
   metadata: MetadataProvider;
-  rateLimiter: SlidingWindowRateLimiter;
+  rateLimiter: { allow(key: string): { allowed: boolean; retryAfterSec: number } | Promise<{ allowed: boolean; retryAfterSec: number }> };
 }
 
 export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
-  let defaultLimiter: SlidingWindowRateLimiter | null = null;
 
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -76,6 +74,9 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
       const publicBase = getPublicBaseUrl(env);
       const timeoutMs = Number(env.REQUEST_TIMEOUT_MS ?? 10_000);
 
+      if (request.method === 'GET' && (path === '/privacy' || path === '/terms')) {
+        return Response.redirect(`https://anidashweb.vercel.app${path}`, 302);
+      }
       // Public discovery endpoints (RFC 9728 + RFC 8414)
       if (
         request.method === 'GET' &&
@@ -90,7 +91,7 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
       if (request.method === 'GET' && path === '/health') {
         return jsonResponse(
           {
-            status: 'ok',
+            status: depsFactory || (env.ANIDASH_GUARD && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && (env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY)) ? 'ok' : 'not_configured',
             service: 'anidash-mcp-server',
             version: '2.0.0',
             transport: 'streamable-http',
@@ -106,15 +107,17 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
         if (depsFactory) {
           deps = depsFactory(env);
         } else {
-          if (!defaultLimiter) {
-            defaultLimiter = new SlidingWindowRateLimiter(
-              Number(env.RATE_LIMIT_PER_MINUTE ?? 60),
-            );
-          }
+          const namespace = env.ANIDASH_GUARD;
+          if (!namespace || !(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY)) throw new Error('Missing Worker bindings');
           deps = {
             store: new SupabaseDataStore(env),
             metadata: new PublicAnimeMetadataProvider(env),
-            rateLimiter: defaultLimiter,
+            rateLimiter: { async allow(key) {
+              const digest = await sha256Hex(`rate:${key}`);
+              const shard = namespace.get(namespace.idFromName(`anidash-v1-${digest.slice(0,2)}`));
+              const rate = await shard.checkRate(digest, Number(env.RATE_LIMIT_PER_MINUTE ?? 60), 60_000);
+              return { allowed: rate.allowed, retryAfterSec: rate.retryAfter };
+            }},
           };
         }
       } catch {
@@ -125,10 +128,10 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
         );
       }
 
-      // Dynamic Client Registration (RFC 7591)
-      if (request.method === 'POST' && path === '/oauth/register') {
+      // Rate-limit OAuth entry points across isolates; fail closed when the guard is unavailable.
+      if (['/oauth/register', '/oauth/authorize', '/oauth/token', '/oauth/revoke'].includes(path)) {
         const ip = request.headers.get('cf-connecting-ip') ?? 'local';
-        const limit = deps.rateLimiter.allow(`register:${ip}`);
+        const limit = await Promise.resolve().then(() => deps.rateLimiter.allow(`oauth:${ip}`)).catch(() => ({ allowed: false, retryAfterSec: 5 }));
         if (!limit.allowed) {
           return jsonResponse(
             { error: 'rate_limit_exceeded', retry_after: limit.retryAfterSec },
@@ -136,6 +139,8 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
             { ...baseCors, 'Retry-After': String(limit.retryAfterSec) },
           );
         }
+      }
+      if (request.method === 'POST' && path === '/oauth/register') {
         const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
         const result = await registerOAuthClient(deps.store, body);
         return jsonResponse(result.payload, result.status, baseCors);
@@ -367,7 +372,7 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
           );
         }
 
-        const rate = deps.rateLimiter.allow(`user:${auth.userId}`);
+        const rate = await Promise.resolve().then(() => deps.rateLimiter.allow(`user:${auth.userId}`)).catch(() => ({ allowed: false, retryAfterSec: 5 }));
         if (!rate.allowed) {
           await deps.store.logAudit({
             user_id: auth.userId,

@@ -7,7 +7,7 @@ Cloudflare Worker remote MCP. The production issuer/resource remains the existin
 1. Run `npm ci`, `npm run typecheck`, `npm test` and `npx wrangler deploy --dry-run`.
 2. Verify the existing production Worker bindings and secrets (including any Durable Object binding) and back up the Supabase project. Ensure the two December 27 migrations are already applied; do not rerun them on production.
 3. Apply the reviewed v2 migration before changing the Worker, and test RLS and the transactional RPC on staging. Confirm the existing issuer / OAuth metadata URLs remain unchanged.
-4. Deploy only after the prior version's rate limiting and any Durable Object class compatibility are confirmed. Verify unauthenticated health and OAuth metadata; reconnect a test user, sync, and verify read scopes, then separately opt in to writes. Never test writes on a user's real watch history without their explicit approval.
+4. Deploy only after the existing Durable Object migration history is confirmed (the class, binding and shard schema are preserved). Verify unauthenticated health and OAuth metadata; reconnect a test user, sync, and verify read scopes, then separately opt in to writes. Never test writes on a user's real watch history without their explicit approval.
 5. Existing OAuth clients may need reauthorization for newly introduced write scopes.
 
 ## Import workflow

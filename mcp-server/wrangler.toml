@@ -1,5 +1,5 @@
 name = "anidash-mcp-server"
-main = "src/index.ts"
+main = "src/worker.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
 
@@ -22,3 +22,12 @@ ANIZIP_API_URL = "https://api.ani.zip"
 # Secrets (set via `wrangler secret put <NAME>` — NEVER commit real values!):
 # - SUPABASE_SERVICE_ROLE_KEY
 # - OAUTH_SIGNING_SECRET
+
+# Existing production SQLite Durable Object. Preserve its migration history; do not create a new class.
+[[durable_objects.bindings]]
+name = "ANIDASH_GUARD"
+class_name = "AniDashGuard"
+
+[exports.AniDashGuard]
+type = "durable-object"
+storage = "sqlite"

@@ -70,6 +70,7 @@ export type StoryWatchMode =
 export type PlatformKind = 'chatgpt' | 'claude' | 'gemini' | 'codex' | 'mcp';
 
 export interface Env {
+  ANIDASH_GUARD?: DurableObjectNamespace<import('./guard').AniDashGuard>;
   PUBLIC_BASE_URL: string;
   MCP_PATH?: string;
   SUPABASE_URL?: string;
