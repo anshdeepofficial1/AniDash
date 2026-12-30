@@ -11,6 +11,6 @@
     <a href='/features' class='text-muted-foreground hover:text-foreground transition-colors max-sm:ml-auto'>Features</a>
     <a href='/downloads' class='text-muted-foreground hover:text-foreground transition-colors'>Download</a>
     <a href='https://github.com/anshdeepofficial1/AniDash' target='_blank' rel='noopener noreferrer' aria-label='GitHub'><Github class='size-4 inline text-muted-foreground hover:text-foreground transition-colors' /></a>
-    <a href='/about' class='text-[#fa68b6] select:text-[#fa68b6] max-sm:hidden' aria-label='About AniDash'><Heart size={18} fill='currentColor' class='drop-shadow-[0_0_1rem_#fa68b6] animate-[hearbeat_1s_ease-in-out_infinite_alternate]' /></a>
+    <a href='/about' class='text-neutral-200 hover:text-white max-sm:hidden' aria-label='About AniDash'><Heart size={18} fill='currentColor' class='animate-[hearbeat_1s_ease-in-out_infinite_alternate]' /></a>
   </nav>
 </header>
