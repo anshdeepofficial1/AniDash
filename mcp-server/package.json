@@ -1,0 +1,23 @@
+{
+  "name": "anidash-mcp-server",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AniDash Universal Remote MCP Server (Cloudflare Workers + OAuth 2.1 + Streamable HTTP)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250920.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.16.0"
+  }
+}
