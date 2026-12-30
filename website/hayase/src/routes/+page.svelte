@@ -1,74 +1,183 @@
 <script lang='ts'>
-  import Rocket from 'lucide-svelte/icons/rocket'
-  import ListChecks from 'lucide-svelte/icons/list-checks'
+  import Hammer from 'lucide-svelte/icons/hammer'
   import Link from 'lucide-svelte/icons/link'
+  import Rocket from 'lucide-svelte/icons/rocket'
   import { Button } from '$lib/components/ui/button/index.ts'
   import Hero from '$lib/components/ui/hero/hero.svelte'
   import Video from '$lib/components/ui/video/video.svelte'
-  import WindowsSvg from '$lib/components/ui/icons/WindowsSVG.svelte'
-  import MacOssvg from '$lib/components/ui/icons/MacOSSVG.svelte'
-  import LinuxSvg from '$lib/components/ui/icons/LinuxSVG.svelte'
   import AndroidSvg from '$lib/components/ui/icons/AndroidSVG.svelte'
+  import LinuxSvg from '$lib/components/ui/icons/LinuxSVG.svelte'
+  import MacOssvg from '$lib/components/ui/icons/MacOSSVG.svelte'
+  import WindowsSvg from '$lib/components/ui/icons/WindowsSVG.svelte'
   import IosSvg from '$lib/components/ui/icons/iOSSVG.svelte'
-  import Card from '$lib/components/ui/features/card.svelte'
+  import ShowcaseCard from '$lib/components/ui/cards/anidash-showcase.svelte'
+  import EpisodeList from '$lib/components/ui/episodelist/anidash-library.svelte'
 </script>
+
 <Hero />
-<div class='w-full max-w-screen-xl mx-auto relative'><Video /></div>
-<div class='relative'><div class='glow size-[800px] top-0 right-0 absolute pointer-events-none'></div></div>
+
+<div class='w-full max-w-screen-xl mx-auto relative'>
+  <Video />
+</div>
+
+<div class='relative'>
+  <div class='glow size-[800px] top-0 right-0 absolute pointer-events-none' />
+</div>
+
 <div class='w-full max-w-screen-xl mx-auto border-b border-gradient'>
   <div class='my-5 pb-14' id='about'>
-    <h2 class='font-bold text-center text-4xl sm:text-5xl m-6 leading-tight'>Your anime routine, simplified.</h2>
-    <p class='text-muted-foreground text-center pb-5 m-6'>Discover new series, keep track of your library, enjoy supported playback and read manga.<br />Use local features without an account or enable optional cloud sync.</p>
+    <h1 class='font-bold text-center text-5xl max-sm:text-3xl m-6 leading-tight'>Anime discovery and tracking made simple.</h1>
+    <p class='text-muted-foreground font-size-18 text-center pb-5 m-6'>AniDash helps you discover, organize and keep up with your anime.<br />Your favorite series, watch history and library, together in one app.</p>
+    <div class='max-w-3xl mx-auto px-6'>
+      <p class='text-xs uppercase tracking-[0.25em] text-center text-muted-foreground/80'>Your library, your way</p>
+      <p class='text-muted-foreground text-sm text-center mt-2'>AniDash does not host media. Use sources you are authorized to access.</p>
+    </div>
     <div class='grid grid-cols-12 pt-5'>
-      <div class='md:col-span-4 col-span-12'><div class='m-6'><div class='flex flex-row items-center mb-6'><Rocket size='2rem' /><h3 class='font-bold text-xl ml-5'>Discover and watch</h3></div><p class='text-muted-foreground text-sm'>Browse trending and upcoming anime, explore episode information, then use supported media sources.</p></div></div>
-      <div class='md:col-span-4 col-span-12'><div class='m-6'><div class='flex flex-row items-center mb-6'><ListChecks size='2rem' /><h3 class='font-bold text-xl ml-5'>Your personal library</h3></div><p class='text-muted-foreground text-sm'>Track progress, ratings, favorites and watchlists. Sync compatible data across your devices.</p></div></div>
-      <div class='md:col-span-4 col-span-12'><div class='m-6'><div class='flex flex-row items-center mb-6'><Link size='2rem' /><h3 class='font-bold text-xl ml-5'>AI Connect</h3></div><p class='text-muted-foreground text-sm'>Connect a supported AI assistant through custom MCP and selectively grant read or write access to your own anime data.</p></div></div>
+      <div class='md:col-span-4 col-span-12'>
+        <div class='m-6'>
+          <div class='flex flex-row items-center mb-6'>
+            <Rocket size='2rem' />
+            <h4 class='font-bold text-xl ml-5'>Discover and watch</h4>
+          </div>
+          <p class='text-muted-foreground text-sm'>Search and browse anime, explore episode information and enjoy supported playback.</p>
+        </div>
+      </div>
+      <div class='md:col-span-4 col-span-12'>
+        <div class='m-6'>
+          <div class='flex flex-row items-center mb-6'>
+            <Link size='2rem' />
+            <h4 class='font-bold text-xl ml-5'>Your personal library</h4>
+          </div>
+          <p class='text-muted-foreground text-sm'>Keep track of watching, completed and planned anime, ratings and favorites.</p>
+        </div>
+      </div>
+      <div class='md:col-span-4 col-span-12'>
+        <div class='m-6'>
+          <div class='flex flex-row items-center mb-6'>
+            <Hammer size='2rem' />
+            <h4 class='font-bold text-xl ml-5'>AI Connect</h4>
+          </div>
+          <p class='text-muted-foreground text-sm'>Connect compatible AI assistants and manage your watch progress with optional write permissions.</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
-<div class='relative'><div class='glow size-[800px] top-0 left-0 absolute pointer-events-none'></div></div>
+
+<div class='relative z-30'>
+  <div class='glow size-[800px] top-0 left-0 absolute z-30 pointer-events-none' />
+</div>
+
 <div class='overflow-clip my-5 relative'>
-  <div class='w-full max-w-screen-xl mx-auto grid grid-cols-12 items-center'>
-    <div class='md:col-span-7 col-span-12 items-center flex'><div class='m-6 pr-1'><h2 class='w-full font-bold text-white mb-4 mt-2 text-4xl sm:text-5xl leading-snug'>All in one spot.</h2><p class='text-muted-foreground text-base'>Your home, discovery and watchlist, designed around anime. Find your next title and return to exactly where you left off.</p><div class='mt-7'><Button href='/screens' variant='secondary' size='lg'>See app screenshots ↗</Button></div></div></div>
-    <div class='md:col-span-5 col-span-12 relative justify-center flex py-8 screenshot-stage'>
-      <img src='/assets/screenshots/discover.jpg' alt='AniDash discover screen' class='screen side' loading='lazy' />
-      <img src='/assets/screenshots/home.jpg' alt='AniDash homepage' class='screen center' loading='lazy' />
+  <div class='w-full max-w-screen-xl mx-auto'>
+    <div class='grid grid-cols-12'>
+      <div class='md:col-span-7 col-span-12 items-center flex'>
+        <div class='m-6 pr-1'>
+          <h1 class='w-full font-bold text-white mb-4 mt-2 text-5xl max-sm:text-3xl leading-snug'>
+            All in one spot.
+          </h1>
+          <p class='text-muted-foreground text-sm'>Browse and discover anime, manage your watchlist, read manga and resume where you left off. Everything is available in one familiar interface.</p>
+        </div>
+      </div>
+      <div class='md:col-span-5 col-span-12 overflow-clip h-[480px] relative justify-center md:justify-end flex'>
+        <ShowcaseCard />
+        <div class='overlay-gradient-top-bottom absolute top-0 left-0 w-full h-full z-[50] md:hidden pointer-events-none' />
+      </div>
     </div>
   </div>
+  <div class='overlay-gradient-top-bottom absolute top-0 right-0 w-1/2 h-full z-[100] hidden md:block pointer-events-none' />
 </div>
+
 <div class='w-full max-w-screen-xl mx-auto border-t border-gradient'>
-  <div class='my-5 py-16 px-6'>
-    <div class='lg:grid grid-cols-12 flex flex-col-reverse items-center gap-8'>
-      <div class='md:col-span-6 col-span-12 grid grid-cols-2 gap-4'>
-        <Card title='Library' description='Track your series and progress.' image='/assets/screenshots/library.jpg' class='!h-[420px]' />
-        <Card title='Downloads' description='Save supported episodes for offline viewing.' image='/assets/screenshots/downloads.jpg' class='!h-[420px]' />
+  <div class='my-5 py-20'>
+    <div class='lg:grid grid-cols-12 flex flex-col-reverse'>
+      <div class='md:col-span-6 col-span-12'>
+        <div class='m-6'>
+          <EpisodeList />
+        </div>
       </div>
-      <div class='md:col-span-6 col-span-12 items-center flex'><div class='m-6'><h2 class='w-full font-bold text-white mb-4 mt-2 text-4xl sm:text-5xl leading-snug'>Built around your library.</h2><p class='text-muted-foreground text-base'>Keep your anime organized, read supported manga and manage authorized downloads. No account is needed for local features.</p><div class='mt-6'><Button href='/features' variant='secondary' size='lg'>Explore all features ↗</Button></div></div></div>
+      <div class='md:col-span-6 col-span-12 items-center flex'>
+        <div class='m-6'>
+          <h1 class='w-full font-bold text-white mb-4 mt-2 text-5xl max-sm:text-3xl leading-snug'>
+            It already does that.
+          </h1>
+          <p class='text-muted-foreground text-sm'>Feature rich, with a balance of simplicity and customization. Save supported media for offline viewing, personalize themes and keep your watch progress in sync. Local features work without a cloud account.</p>
+        </div>
+      </div>
     </div>
   </div>
+
   <div class='border-y border-gradient'>
-    <div class='my-5 py-16 px-6 text-center'>
-      <h2 class='font-bold text-white mb-4 mt-2 text-4xl sm:text-5xl leading-snug'>AI Connect.</h2>
-      <p class='text-muted-foreground max-w-2xl mx-auto mb-8'>Ask compatible AI assistants about your progress and viewing statistics, or let them update your library only when you explicitly grant write permissions.</p>
-      <div class='grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto text-left'>
-        <div class='bg-neutral-950 border border-neutral-800 rounded-lg p-6'><h3 class='text-white font-bold text-xl mb-2'>Read your anime data</h3><p class='text-muted-foreground text-sm'>Watch history, preferences, lists, personalized stats and spoiler-aware recommendations.</p></div>
-        <div class='bg-neutral-950 border border-neutral-800 rounded-lg p-6'><h3 class='text-white font-bold text-xl mb-2'>Optional write access</h3><p class='text-muted-foreground text-sm'>Mark episodes watched, update watchlists or import supported watch history, with your permission.</p></div>
+    <div class='my-5 py-20'>
+      <div class='m-6'>
+        <h1 class='w-full font-bold text-white mb-4 mt-2 text-5xl max-sm:text-3xl leading-snug text-center'>
+          Available everywhere.
+        </h1>
+        <p class='text-muted-foreground text-sm text-center'>Download native packages for supported platforms, or use AniDash Go in your browser.<br />Choose the version that works for your device.</p>
       </div>
-      <div class='mt-6'><Button href='/features#ai-connect' size='lg'>AI Connect setup ↗</Button></div>
+      <div class='platform-grid grid gap-8 p-5 text-white justify-center'>
+        <WindowsSvg class='size-10' />
+        <MacOssvg class='size-10' />
+        <LinuxSvg class='size-10' />
+        <AndroidSvg class='size-10' />
+        <IosSvg class='size-10' />
+        <a href='/watch' class='size-10 flex items-center justify-center' aria-label='Browser app'><Link size='2rem' /></a>
+      </div>
     </div>
   </div>
-  <div class='border-b border-gradient'>
-    <div class='my-5 py-16 text-center px-6'><h2 class='w-full font-bold text-white mb-4 mt-2 text-4xl sm:text-5xl leading-snug'>Available on your devices.</h2><p class='text-muted-foreground text-base max-w-2xl mx-auto'>Download native releases where available, or open AniDash Go in your browser.</p></div>
-    <div class='flex flex-wrap gap-8 px-5 pb-14 text-white justify-center'><a href='/downloads' aria-label='Windows releases'><WindowsSvg class='size-10' /></a><a href='/downloads' aria-label='macOS releases'><MacOssvg class='size-10' /></a><a href='/watch' aria-label='Linux browser access'><LinuxSvg class='size-10' /></a><a href='/downloads' aria-label='Android APK'><AndroidSvg class='size-10' /></a><a href='/watch' aria-label='iPhone browser access'><IosSvg class='size-10' /></a></div>
+
+  <div class='mt-16 py-5'>
+    <h1 class='w-full font-bold text-white mb-4 mt-2 text-5xl max-sm:text-3xl leading-snug m-6'>AI Connect.</h1>
+    <div class='grid grid-cols-1 md:grid-cols-2 gap-4 mx-6 mb-12'>
+      <div class='bg-neutral-950 rounded-lg p-8'><h3 class='font-bold text-xl'>Read your anime data</h3><p class='text-muted-foreground text-sm mt-3'>Ask about your progress, viewing statistics, history and preferences.</p></div>
+      <div class='bg-neutral-950 rounded-lg p-8'><h3 class='font-bold text-xl'>Optional write access</h3><p class='text-muted-foreground text-sm mt-3'>Update watchlists, mark episodes watched and import supported history with permission.</p></div>
+    </div>
+    <div class='m-6 pb-8'><Button href='/features#ai-connect' size='lg'>Learn more</Button></div>
   </div>
 </div>
-<div class='bg-neutral-950 border-t border-gradient'>
-  <div class='w-full max-w-screen-xl mx-auto py-16 text-center px-6'><h2 class='w-full font-bold text-white mb-4 text-4xl sm:text-5xl leading-snug'>Ready to get started?</h2><p class='text-muted-foreground text-base mb-6'>Choose the right version of AniDash for your device.</p><div class='flex justify-center flex-wrap gap-4'><Button href='/downloads' class='font-bold text-base' size='lg'>Download AniDash</Button><Button href='/faq' variant='secondary' size='lg'>Questions & answers</Button></div></div>
+
+<div class='w-full max-w-screen-xl mx-auto border-t border-gradient'>
+  <div class='my-5 py-16 text-center m-6'>
+    <h1 class='font-bold text-white text-5xl max-sm:text-3xl py-3'>Built in the open.</h1>
+    <p class='text-muted-foreground text-sm mb-6'>Explore the project, report issues and follow new releases.</p>
+    <div class='flex flex-wrap justify-center gap-4'><Button href='https://github.com/anshdeepofficial1/AniDash' variant='secondary' size='lg'>GitHub</Button><Button href='/screens' variant='secondary' size='lg'>Screenshots</Button><Button href='/changelogs' variant='secondary' size='lg'>Changelog</Button></div>
+  </div>
 </div>
+
+<div class='bg-neutral-950 border-t border-gradient'>
+  <div class='w-full max-w-screen-xl mx-auto pt-5'>
+    <div class='pt-5'>
+      <div class='m-6 my-0 items-center flex flex-col'>
+        <h1 class='w-full font-bold text-white mb-4 mt-2 text-5xl max-sm:text-3xl leading-snug text-center'>
+          ANIDASH
+        </h1>
+        <p class='text-muted-foreground text-sm text-center mb-5'>Start exploring your anime library right here. Right now. Get started by<br />clicking the download button below.</p>
+        <Button href='/downloads' class='font-bold text-lg' size='lg'>Download</Button>
+        <div class='h-[180px] w-full overflow-clip mt-5 pt-5'>
+          <div class='flex justify-center gap-5'><img src='/assets/screenshots/home.jpg' alt='AniDash home' class='w-44 rounded-lg' /><img src='/assets/screenshots/discover.jpg' alt='AniDash discover' class='w-44 rounded-lg' /><img src='/assets/screenshots/library.jpg' alt='AniDash library' class='w-44 rounded-lg hidden sm:block' /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <style>
-  .glow{background-image:radial-gradient(circle farthest-side,rgba(166,116,219,.13),hsla(0,0%,100%,0))}
-  .glow.left-0{transform:translate(-70%,-20%)}.glow.right-0{transform:translate(70%,-60%)}
-  .screen{width:min(45%,210px);height:auto;object-fit:contain;border-radius:18px;border:4px solid #26232b;box-shadow:0 20px 50px #0009}
-  .side{transform:rotate(-9deg) translate(8px,14px);z-index:1}.center{transform:rotate(6deg) translate(-8px,0);z-index:2}
-  @media(max-width:640px){.screenshot-stage{padding-top:0}.screen{width:42%;max-width:170px}.glow{display:none}}
+  @media(max-width:640px){.glow{display:none}}
+  .glow {
+    background-image: radial-gradient(circle farthest-side,rgba(255,0,182,.15),hsla(0,0%,100%,0));
+  }
+  .glow.left-0 {
+    transform: translate(-70%, -20%);
+  }
+  .glow.right-0 {
+    transform: translate(70%, -60%);
+  }
+  .overlay-gradient-top-bottom {
+    background: linear-gradient(0deg, #000 0%, #0000 25%, #0000 75%, #000);
+  }
+
+  .platform-grid {
+    grid-template-columns: 4rem 4rem 4rem;
+    grid-template-rows: 4rem 4rem;
+  }
 </style>

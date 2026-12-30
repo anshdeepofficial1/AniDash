@@ -2,25 +2,32 @@
   import { Button } from '../button/index.ts'
 </script>
 
-<div class='flex relative justify-center items-center hero flex-col px-6'>
-  <div class='absolute ghost text-nowrap text-black pointer-events-none' aria-hidden='true' data-nosnippet>
-    ANIDASH ANIDASH ANIDASH
+<div class='flex relative justify-center items-center hero h-[60vh] flex-col'>
+  <div class='absolute ghost text-nowrap font-molot text-[18rem] text-black pointer-events-none' data-nosnippet>
+    ANIDASH ANIDASH ANIDASH ANIDASH ANIDASH ANIDASH ANIDASH ANIDASH ANIDASH
   </div>
-  <h1 class='relative text-center text-white font-bold leading-tight max-w-4xl'>
-    Your anime.<br />One place for it all.
-  </h1>
-  <p class='relative mt-4 max-w-2xl text-center text-base font-medium text-muted-foreground'>
-    Discover anime, track every episode, read manga and continue where you left off. Independent, open-source and built for anime fans.
+  <div class='h-50'></div>
+  <div class='relative text-center text-white font-bold text-5xl leading-snug max-sm:text-3xl px-5'>
+    Discover, watch and track anime,<br /> all in one place.
+  </div>
+  <p class='relative mt-4 max-w-2xl text-center text-sm font-medium text-muted-foreground px-6'>
+    AniDash is your anime companion. Discover your next series, track your progress, read manga and sync your library across supported devices.
   </p>
-  <div class='relative pt-6 flex flex-wrap justify-center gap-4'>
-    <Button href='/downloads' class='font-bold text-base' size='lg'>Download AniDash</Button>
-    <Button href='#about' variant='secondary' class='font-bold text-base' size='lg'>Learn More</Button>
+  <div class='relative pt-5 h-10 flex gap-10 max-sm:gap-4'>
+    <Button href='/downloads' class='font-bold text-lg' size='lg'>Download</Button>
+    <Button href='#about' variant='secondary' class='font-bold text-lg' size='lg'>
+      Learn More
+    </Button>
   </div>
 </div>
 
 <style>
-  .hero{min-height:460px;padding-block:100px 64px;overflow:hidden;isolation:isolate}
-  .hero h1{font-size:clamp(2.6rem,6vw,5rem);letter-spacing:-.055em}
-  .ghost{font-family:molotregular,Impact,'Arial Black',system-ui,sans-serif;font-size:clamp(8rem,21vw,20rem);font-weight:1000;letter-spacing:-.045em;line-height:1;text-shadow:.6px .6px 0 #3b3345,-.6px .6px 0 #3b3345,.6px -.6px 0 #3b3345,-.6px -.6px 0 #3b3345;opacity:.72}
-  @media(max-width:640px){.hero{min-height:340px;padding-top:60px;padding-bottom:44px}.ghost{font-size:11rem}}
+  @media(max-width:640px){.hero{min-height:340px;height:55vh}.ghost{font-size:10rem}}
+  .ghost {
+    text-shadow:
+    0.4px 0.4px 0 #3a3a3a,
+    -0.4px 0.4px 0 #3a3a3a,
+    -0.4px -0.4px 0 #3a3a3a,
+    0.4px -0.4px 0 #3a3a3a;
+  }
 </style>
