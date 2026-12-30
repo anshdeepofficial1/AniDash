@@ -214,7 +214,7 @@ export async function onRequest ({ params, request }) {
         variables: {
           id
         }
-      }).replace('\n', ',')
+      })
     })
     if (!res.ok) {
       const html = /* html */`
@@ -242,9 +242,37 @@ export async function onRequest ({ params, request }) {
 
     const { data } = await res.json()
 
-    const title = data.Media.title.english ?? data.Media.title.userPreferred ?? 'Anime'
+    const escapeAttr = (value) =>
+      String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
 
-    const strippedDescription = data.Media.description?.replace(/<[^>]+>/g, '') ?? ''
+    const stripHtmlTags = (input) => {
+      let out = ''
+      let inTag = false
+      const text = String(input ?? '')
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i]
+        if (ch === '<') {
+          inTag = true
+          continue
+        }
+        if (ch === '>') {
+          inTag = false
+          continue
+        }
+        if (!inTag) out += ch
+      }
+      return out
+    }
+
+    const title = escapeAttr(data.Media.title.english ?? data.Media.title.userPreferred ?? 'Anime')
+
+    const strippedDescription = escapeAttr(stripHtmlTags(data.Media.description ?? ''))
+    const safeColor = escapeAttr(data.Media.coverImage.color ?? '#17191C')
 
     const html = /* html */`
 <!DOCTYPE html>
@@ -252,12 +280,12 @@ export async function onRequest ({ params, request }) {
   <head>
     <meta http-equiv=refresh content="5; url=https://hayase.watch">
     <meta property="og:title" content="${title}">
-    <meta property="og:description" content="${strippedDescription ?? 'Stream anime torrents, real-time with no waiting for downloads.'}">
+    <meta property="og:description" content="${strippedDescription || 'Stream anime torrents, real-time with no waiting for downloads.'}">
     <meta property="og:site_name" content="Hayase">
     <meta property="og:image" content=https://img.anili.st/media/${id}>
     <meta property="og:url" content=hayase://anime/${id}>
     <meta data-vmid="twitter:card" name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="${data.Media.coverImage.color ?? '#17191C'}">
+    <meta name="theme-color" content="${safeColor}">
   </head>
   <body>
   </body>

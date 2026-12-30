@@ -4,8 +4,15 @@ const esc = (value) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 
+const stripTrailingSlashes = (value) => {
+  const s = String(value || '');
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47) end--;
+  return s.slice(0, end);
+};
+
 export function consentPage({ clientName, redirectUri, scopeItems, scopeLabels, ticket }, env) {
-  const supaOrigin = (env.SUPABASE_URL || '').replace(/\/+$/, '');
+  const supaOrigin = stripTrailingSlashes(env.SUPABASE_URL || '');
   const pubKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || '';
   const items =
     Array.isArray(scopeItems) && scopeItems.length > 0

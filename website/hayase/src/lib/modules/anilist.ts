@@ -97,8 +97,26 @@ export function duration (media: Pick<Media, 'duration'>) {
   return `${media.duration} Minute${media.duration > 1 ? 's' : ''}`
 }
 
+function stripHtmlTags (input: string) {
+  let out = ''
+  let inTag = false
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i]
+    if (ch === '<') {
+      inTag = true
+      continue
+    }
+    if (ch === '>') {
+      inTag = false
+      continue
+    }
+    if (!inTag) out += ch
+  }
+  return out
+}
+
 export function desc (media: Pick<Media, 'description'>) {
-  return notes(media.description?.replace(/<[^>]+>/g, '').replace(/\n+/g, '\n') ?? 'No description available.')
+  return notes(stripHtmlTags(media.description ?? 'No description available.').replace(/\n+/g, '\n'))
 }
 
 export function notes (string: string) {

@@ -104,7 +104,9 @@ export class SupabaseDataStore implements DataStore {
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
       throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required');
     }
-    this.baseUrl = env.SUPABASE_URL.replace(/\/+$/, '');
+    let baseEnd = env.SUPABASE_URL.length;
+    while (baseEnd > 0 && env.SUPABASE_URL.charCodeAt(baseEnd - 1) === 47) baseEnd--;
+    this.baseUrl = env.SUPABASE_URL.slice(0, baseEnd);
     this.serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   }
 

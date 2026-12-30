@@ -134,18 +134,29 @@ export function sanitizeToolPayload<T>(value: T): T {
   return clean as T;
 }
 
+const DISALLOWED_REDIRECT_SCHEMES = new Set([
+  'javascript:',
+  'data:',
+  'vbscript:',
+  'file:',
+  'blob:',
+  'http:',
+  'ftp:',
+]);
+
 export function isValidRedirectUri(uri: string): boolean {
   try {
     const parsed = new URL(uri);
-    if (parsed.protocol === 'https:') return true;
+    const protocol = parsed.protocol.toLowerCase();
+    if (protocol === 'https:') return true;
     if (
-      parsed.protocol === 'http:' &&
+      protocol === 'http:' &&
       (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
     ) {
       return true;
     }
     // Custom URI schemes allowed for native desktop/CLI MCP clients (e.g. cursor://, vscode://)
-    return /^[a-z][a-z0-9+.-]*:$/.test(parsed.protocol) && parsed.protocol !== 'javascript:' && parsed.protocol !== 'data:';
+    return /^[a-z][a-z0-9+.-]*:$/.test(protocol) && !DISALLOWED_REDIRECT_SCHEMES.has(protocol);
   } catch {
     return false;
   }

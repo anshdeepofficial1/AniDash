@@ -112,10 +112,15 @@ export class PublicAnimeMetadataProvider implements MetadataProvider {
   private readonly timeoutMs: number;
 
   constructor(env: Env) {
+    const trimSlash = (value: string): string => {
+      let end = value.length;
+      while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+      return value.slice(0, end);
+    };
     this.anilistUrl = env.ANILIST_GRAPHQL_URL ?? 'https://graphql.anilist.co';
-    this.jikanUrl = (env.JIKAN_API_URL ?? 'https://api.jikan.moe/v4').replace(/\/+$/, '');
-    this.anizipUrl = (env.ANIZIP_API_URL ?? 'https://api.ani.zip').replace(/\/+$/, '');
-    this.kitsuUrl = (env.KITSU_API_URL ?? 'https://kitsu.io/api/edge').replace(/\/+$/, '');
+    this.jikanUrl = trimSlash(env.JIKAN_API_URL ?? 'https://api.jikan.moe/v4');
+    this.anizipUrl = trimSlash(env.ANIZIP_API_URL ?? 'https://api.ani.zip');
+    this.kitsuUrl = trimSlash(env.KITSU_API_URL ?? 'https://kitsu.io/api/edge');
     this.timeoutMs = Math.min(4000, Math.max(500, Number(env.REQUEST_TIMEOUT_MS ?? 10000) / 2.5 || 4000));
   }
 

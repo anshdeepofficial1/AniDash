@@ -19,8 +19,14 @@ const ACCESS_TOKEN_TTL_SEC = 3600; // 1 hour short-lived access tokens
 const REFRESH_TOKEN_TTL_SEC = 60 * 60 * 24 * 30; // 30 days rotating refresh tokens
 const AUTH_CODE_TTL_SEC = 300; // 5 minutes
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return value.slice(0, end);
+}
+
 export function getPublicBaseUrl(env: Env): string {
-  return (env.PUBLIC_BASE_URL || 'https://mcp.anshdeepofficial1.tech').replace(/\/+$/, '');
+  return stripTrailingSlashes(env.PUBLIC_BASE_URL || 'https://mcp.anshdeepofficial1.tech');
 }
 
 export function getMcpPath(env: Env): string {
@@ -214,7 +220,7 @@ export async function issueAuthorizationCode(params: {
     return { ok: false, error: 'invalid_request', description: 'redirect_uri is not registered.' };
   }
   const canonicalResource = getMcpResourceUrl(env);
-  const requestedResource = (params.resource ?? canonicalResource).replace(/\/+$/, '');
+  const requestedResource = stripTrailingSlashes(params.resource ?? canonicalResource);
   if (requestedResource !== canonicalResource) {
     return { ok: false, error: 'invalid_target', description: 'Unsupported resource parameter.' };
   }
@@ -460,7 +466,7 @@ export async function authenticateBearerToken(
   }
 
   const canonicalResource = getMcpResourceUrl(env);
-  if (token.resource && token.resource.replace(/\/+$/, '') !== canonicalResource) {
+  if (token.resource && stripTrailingSlashes(token.resource) !== canonicalResource) {
     return null;
   }
 
@@ -503,7 +509,7 @@ export async function verifySupabaseUserJwt(env: Env, userJwt: string): Promise<
   const publicKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || '';
   if (!env.SUPABASE_URL || !publicKey || !userJwt) return null;
   try {
-    const res = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/auth/v1/user`, {
+    const res = await fetch(`${stripTrailingSlashes(env.SUPABASE_URL)}/auth/v1/user`, {
       headers: {
         apikey: publicKey,
         Authorization: `Bearer ${userJwt}`,

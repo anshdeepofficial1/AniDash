@@ -63,7 +63,9 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
       const url = new URL(request.url);
-      const path = url.pathname.replace(/\/+$/, '') || '/';
+      let pathEnd = url.pathname.length;
+      while (pathEnd > 0 && url.pathname.charCodeAt(pathEnd - 1) === 47) pathEnd--;
+      const path = url.pathname.slice(0, pathEnd) || '/';
       const origin = request.headers.get('origin');
       const baseCors = corsHeaders(origin);
 
@@ -152,7 +154,10 @@ export function createWorkerHandler(depsFactory?: (env: Env) => ServerDeps) {
         const responseType = url.searchParams.get('response_type');
         const clientId = url.searchParams.get('client_id') ?? '';
         const redirectUri = url.searchParams.get('redirect_uri') ?? '';
-        const resource = (url.searchParams.get('resource') ?? getMcpResourceUrl(env)).replace(/\/+$/, '');
+        const rawResource = url.searchParams.get('resource') ?? getMcpResourceUrl(env);
+        let resEnd = rawResource.length;
+        while (resEnd > 0 && rawResource.charCodeAt(resEnd - 1) === 47) resEnd--;
+        const resource = rawResource.slice(0, resEnd);
         const codeChallenge = url.searchParams.get('code_challenge') ?? '';
         const codeChallengeMethod = url.searchParams.get('code_challenge_method') ?? '';
         const state = url.searchParams.get('state') ?? '';
