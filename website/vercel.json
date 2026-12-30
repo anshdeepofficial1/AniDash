@@ -34,5 +34,9 @@
         }
       ]
     }
-  ]
+  ],
+  "installCommand": "npm --prefix hayase ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "npm --prefix hayase run build:site",
+  "outputDirectory": "hayase/build",
+  "framework": null
 }

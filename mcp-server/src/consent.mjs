@@ -70,17 +70,17 @@ button{cursor:pointer;margin-top:9px;font-weight:700;min-height:48px;border-radi
 @media(max-width:420px){body{padding:12px}main{padding:21px;border-radius:26px}.scope-group{padding:13px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Cinema edition, shared visual language with AniDash website. */
-:root{--bg:#0c1019;--panel:#151c29;--surface:#1c2635;--text:#f5f6fa;--muted:#a8b0bf;--line:#303847;--accent:#b8f082;--mint:#86e0c0}
-body{background:radial-gradient(ellipse at 50% 0%,#22382d,transparent 45%),var(--bg);padding:40px 20px}
+:root{--bg:#000000;--panel:#111111;--surface:#1b1b1e;--text:#fafafa;--muted:#a1a1aa;--line:#303035;--accent:#fafafa;--mint:#86e0c0}
+body{background:radial-gradient(ellipse at 50% 0%,#33223e,transparent 45%),var(--bg);padding:40px 20px}
 main{max-width:900px;border-radius:24px;padding:clamp(22px,5vw,44px)}
 .brand img{border-radius:10px}h1{font-size:clamp(2rem,5vw,3.2rem);margin-top:30px;letter-spacing:-.06em}
 .auth-layout{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:24px;align-items:start;margin:24px 0}
-.auth-panel{padding:22px;border:1px solid var(--line);background:#101823;border-radius:16px;position:sticky;top:20px}
+.auth-panel{padding:22px;border:1px solid var(--line);background:#0a0a0a;border-radius:16px;position:sticky;top:20px}
 .auth-panel h2{font-size:20px;margin:0 0 14px;letter-spacing:-.04em}
 label.field{font-size:13px}input[type=email],input[type=password]{display:block;margin-top:7px;border-radius:10px;padding:13px 14px}
-button{border-radius:11px}button[type=submit],#allow{color:#142319;background:var(--accent)}button[type=submit]:hover,#allow:hover{background:#d1ffa7}
-.scope-group{margin:0 0 12px;padding:18px;background:#101823;border-radius:14px}.scope-group:last-child{margin-bottom:0}.write-group{background:#1b2b25;border-color:#385143}.badge{border-radius:5px}.badge.write{background:#b8f0821c;color:#c6f5a5}.badge.read{color:#a4e3d0}.scope-note{color:#bec8d4}
-label.scope:has(input:disabled){opacity:.7}#identity{background:#20372b;color:#c6f5a5;border-radius:10px}#cancel{border-color:#485567}
+button{border-radius:11px}button[type=submit],#allow{color:#09090b;background:var(--accent)}button[type=submit]:hover,#allow:hover{background:#d4d4d8}
+.scope-group{margin:0 0 12px;padding:18px;background:#0a0a0a;border-radius:14px}.scope-group:last-child{margin-bottom:0}.write-group{background:#17141a;border-color:#49404e}.badge{border-radius:5px}.badge.write{background:#fafafa1c;color:#ddd1ef}.badge.read{color:#a4e3d0}.scope-note{color:#bec8d4}
+label.scope:has(input:disabled){opacity:.7}#identity{background:#24202a;color:#ddd1ef;border-radius:10px}#cancel{border-color:#45414a}
 .footer{border-top:1px solid var(--line);padding-top:18px}#msg:empty{display:none}
 @media(max-width:700px){body{padding:15px 10px}main{padding:20px;border-radius:20px}.auth-layout{grid-template-columns:1fr;gap:14px}.auth-panel{position:static;padding:16px}.scope-group{padding:15px}}
 </style><main><div class="brand"><img src="https://anidashweb.vercel.app/assets/icon-192.png" alt=""><div>AniDash<small>AI Connect</small></div></div>
