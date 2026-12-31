@@ -1615,12 +1615,39 @@ export function registerAniDashTools(
       }),
   );
 
+  // The Android tracker and AniDash Cloud are separate stores. An MCP write
+  // confirms the cloud row only; it cannot confirm a device or tracker sync.
+  const cloudWriteReceipt = {
+    sync_target: 'anidash_cloud',
+    external_tracker_synced: false,
+    device_sync_verified: false,
+    sync_note: 'Saved to AniDash Cloud. External AniList/MAL and device visibility are not confirmed by this operation.',
+  } as const;
+
+  // Best-effort cover hydration uses the canonical AniList ID, never an
+  // arbitrary caller-supplied URL, and must not block a valid cloud write.
+  async function hydrateWatchlistCover(anilistId: number | null, existingCover: string | null): Promise<string | null> {
+    if (existingCover || anilistId === null) return existingCover;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 4000); });
+      const result = await Promise.race([metadata.getAnimeDetails(anilistId), timeout]);
+      if (!result?.ok || result.data.anilist_id !== anilistId || !result.data.cover_image) return null;
+      const cover = new URL(result.data.cover_image);
+      return cover.protocol === 'https:' && !cover.username && !cover.password ? cover.href : null;
+    } catch {
+      return null;
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+  }
+
   // =========================================================================
   // GRANULAR WRITE TOOLS (SEPARATE WRITE SCOPES)
   // =========================================================================
   server.tool(
     'add_to_watchlist',
-    'Add an anime to the user watchlist/library without overwriting newer existing progress.',
+    'Add an anime to AniDash Cloud without overwriting existing episode counts. External tracker and device sync are not confirmed.',
     {
       anime_id: z.string().min(1),
       anime_title: z.string().min(1),
@@ -1634,19 +1661,25 @@ export function registerAniDashTools(
       episodes_completed: z.number().int().min(0).default(0),
       total_episodes: z.number().int().min(0).default(0),
     },
-    WRITE_IDEMPOTENT,
+    { ...WRITE_IDEMPOTENT, openWorldHint: true },
     async (args) =>
       guard('add_to_watchlist', 'write_watchlists', async () => {
-        const current = await store.getWatchlist(auth.userId, { limit: 100, offset: 0 });
+        const current = await fullWatchlist(store, auth.userId);
         const existing = current.items.find((i) => i.anime_id === args.anime_id);
+        // Do not overwrite an unseen row in a library larger than the read cap.
+        if (!existing && current.items.length < current.total) {
+          return { status: 'unavailable', message: 'Could not safely verify whether this anime is already in the library.' };
+        }
+        const anilistId = args.anilist_id ?? existing?.anilist_id ?? null;
+        const cover = await hydrateWatchlistCover(anilistId, existing?.anime_cover ?? null);
         const now = new Date().toISOString();
         const item: WatchlistItemRecord = {
           anime_id: args.anime_id,
           anime_title: args.anime_title,
-          anilist_id: args.anilist_id ?? existing?.anilist_id ?? null,
+          anilist_id: anilistId,
           mal_id: args.mal_id ?? existing?.mal_id ?? null,
           anime_format: args.anime_format,
-          anime_cover: existing?.anime_cover ?? null,
+          anime_cover: cover,
           list_status: args.list_status,
           score: args.score !== undefined ? args.score : (existing?.score ?? null),
           episodes_completed: Math.max(existing?.episodes_completed ?? 0, args.episodes_completed),
@@ -1654,7 +1687,7 @@ export function registerAniDashTools(
           updated_at: now,
         };
         await store.upsertWatchlistItems(auth.userId, [item]);
-        return { status: 'ok', item, existed_previously: Boolean(existing) };
+        return { status: 'ok', item, existed_previously: Boolean(existing), ...cloudWriteReceipt };
       }),
   );
 

@@ -120,7 +120,7 @@ function createFakeMetadata(opts?: { failSearch?: boolean }): MetadataProvider {
           average_score: 90,
           genres: ['Action'],
           description: 'Details',
-          cover_image: null,
+          cover_image: 'https://example.com/verified-cover.jpg',
           next_airing_episode: null,
           relations: [
             {
@@ -597,7 +597,7 @@ describe('AniDash Universal MCP Server v2.0', () => {
     }
 
     // Add to watchlist + rate + custom collection
-    await rpcCall(handler, access_token, 'tools/call', {
+    const addResponse = await rpcCall(handler, access_token, 'tools/call', {
       name: 'add_to_watchlist',
       arguments: {
         anime_id: '154587',
@@ -608,6 +608,25 @@ describe('AniDash Universal MCP Server v2.0', () => {
         total_episodes: 28,
       },
     });
+    const added = JSON.parse(addResponse.body.result!.content![0]!.text);
+    expect(added.status).toBe('ok');
+    expect(added.item.anime_cover).toBe('https://example.com/verified-cover.jpg');
+    expect(added.external_tracker_synced).toBe(false);
+    expect(added.device_sync_verified).toBe(false);
+    const persisted = await store.getWatchlist('user-a', { limit: 100 });
+    expect(persisted.items.find((item) => item.anime_id === '154587')?.anime_cover).toBe('https://example.com/verified-cover.jpg');
+    const retry = JSON.parse((await rpcCall(handler, access_token, 'tools/call', {
+      name: 'add_to_watchlist',
+      arguments: {
+        anime_id: '154587',
+        anime_title: 'Frieren',
+        anilist_id: 154587,
+        list_status: 'watching',
+        episodes_completed: 0,
+      },
+    })).body.result!.content![0]!.text);
+    expect(retry.item.episodes_completed).toBe(12);
+    expect(retry.item.anime_cover).toBe('https://example.com/verified-cover.jpg');
     await rpcCall(handler, access_token, 'tools/call', {
       name: 'update_anime_rating',
       arguments: { anime_id: '154587', score: 9.5 },
